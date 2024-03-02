@@ -1,9 +1,10 @@
 # Profcom
 
-## Запусе проекта: 
+## Запуск проекта: 
 - 'python -m venv venv' - создание виртуального окружения
 - 'venv/scripts/activate.ps1' - войти в виртуальное окружение (windows)
 - 'pip install -r requirements.txt' - установка зависимостей
+- 'python manage.py runserver' - запуск сервера
 
 
 # Разработчики: 
