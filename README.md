@@ -5,9 +5,10 @@
 - 'venv/scripts/activate.ps1' - войти в виртуальное окружение (windows)
 - 'pip install -r requirements.txt' - установка зависимостей
 - 'python manage.py runserver' - запуск сервера
+- 'python manage.py makemigrations' - создание миграции
+- 'python manage.py migrate' - залив миграции в базу данных
 
-
-# Разработчики: 
+## Разработчики: 
 - Субуханкулов Булат Ильшатович 11-208
 - Мартемьянов Данил Максимович 11-206
 - Халопова Татьяна Алексеевна 11-203
