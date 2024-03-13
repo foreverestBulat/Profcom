@@ -1,0 +1,15 @@
+{% extends 'web/base.html' %}
+{% block content %}
+    <h1>Регистрация</h1>
+    {% if is_success %}
+        <p><b>Спасибо за регистрацию </b></p>
+    {% else %}
+        <form action="" method="post">
+            <div class="mb-3">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button>Зарегистрироваться</button>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}
