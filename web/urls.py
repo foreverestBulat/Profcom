@@ -15,5 +15,4 @@ urlpatterns = [
     path('registration/', registration_view, name='registration'),
     path('table_need/state_employees/', table_need_categories_state_employees_view, name='table_need_state_employees'),
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members')
-
 ]
