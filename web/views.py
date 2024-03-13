@@ -4,13 +4,14 @@ from django.db.models import Q
 
 from web.forms import (
     AuthForm, 
-    RegistrationForm
+    RegistrationForm,
+    PersonalDataForm
 )
 
 from web.models import (
     User, 
     CategoriesNeed,
-    PesonalData
+    PersonalData
 )
 
 
@@ -96,9 +97,10 @@ def table_need_categories_union_members_view(request):
 
 
 def university_aid_view(request):
-    form = PesonalData()
+    # класс PersonalData из моделей юзай
+    form = PersonalDataForm()
     if request.method == 'POST':
-        form = PesonalData(data=request.POST)
+        form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
     return render(request, 'web/university_aid_form.html', {'form': form})

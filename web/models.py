@@ -6,8 +6,22 @@ class Application(models.Model):
 
 
 class PersonalData(models.Model):
-    date_birth = models.DateField(verbose_name='Дата рождения', default=None)
+    name = models.CharField(verbose_name='Имя', max_length=100, default=None)
+    middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None)
+    surname = models.CharField(verbose_name='Фамилия', max_length=100, default=None)
+    birth_date = models.DateField(verbose_name='Дата рождения', default=None)
     address = models.CharField(max_length=256, verbose_name='Адрес проживания', default=None)
+    passport_serial = models.IntegerField(verbose_name='Серия', default=None)
+    passport_number = models.IntegerField(verbose_name='Номер', default=None)
+    issue_date = models.DateField(verbose_name='Дата выдачи', default=None)
+    issue_by_whom = models.CharField(verbose_name='Кем выдан', default=None)
+    inn = models.IntegerField(verbose_name='ИНН', default=None)
+    snils = models.IntegerField(verbose_name='СНИЛС', default=None)
+    disability = models.CharField(verbose_name='Инвалидность', default=None)
+    state_provision = models.BooleanField(verbose_name='Государственное обеспечение', default=None)
+    contact_number = models.CharField(verbose_name='Контактный номер', default=None)
+    cours = models.IntegerField(verbose_name='Курс', default=None)
+    group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
 
 
 class User(models.Model):

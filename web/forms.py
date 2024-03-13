@@ -4,7 +4,7 @@ from web.models import User
 from django.forms import DateInput, TextInput
 
 
-class PesonalData(forms.Form):
+class PersonalDataForm(forms.Form):
     cours = forms.ChoiceField(choices=[(1, 'Курс 1'), (2, 'Курс 2'), (3, 'Курс 3'), (4, 'Курс 4')],
                               widget=forms.RadioSelect,
                               label='Курс')
