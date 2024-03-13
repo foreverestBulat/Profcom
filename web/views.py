@@ -2,8 +2,15 @@ from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.db.models import Q
 
-from web.forms import AuthForm, RegistrationForm, CategoriesNeed
-from web.models import User
+from web.forms import (
+    AuthForm, 
+    RegistrationForm
+)
+
+from web.models import (
+    User, 
+    CategoriesNeed
+)
 
 
 def main_view(request):
@@ -72,6 +79,7 @@ def table_need_categories_state_employees_view(request):
                 'categories': categories
             }
         )
+
 
 def table_need_categories_union_members_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
