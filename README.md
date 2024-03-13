@@ -7,6 +7,7 @@
 - 'python manage.py runserver' - запуск сервера
 - 'python manage.py makemigrations' - создание миграции
 - 'python manage.py migrate' - залив миграции в базу данных
+- 'python manage.py fill_categories' - заполнение таблицы CategoryNeed
 
 ## Разработчики: 
 - Субуханкулов Булат Ильшатович 11-208

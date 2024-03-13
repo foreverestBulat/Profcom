@@ -1,7 +1,9 @@
+<<<<<<< web/views.py
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
+from django.db.models import Q
 
-from web.forms import AuthForm, RegistrationForm
+from web.forms import AuthForm, RegistrationForm, CategoriesNeed
 from web.models import User
 
 
@@ -58,3 +60,30 @@ def registration_view(request):
     return render(request, 'web/registration.html', {
         "form": form, "is_success": is_success
     })
+
+
+def table_need_categories_state_employees_view(request):
+    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
+    if request.method == 'GET':
+        return render(
+            request, 
+            'web/table_need.html', 
+            {
+                'table_name': 'Бюджетники',
+                'categories': categories
+            }
+        )
+
+def table_need_categories_union_members_view(request):
+    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
+    if request.method == 'GET':
+        return render(
+            request, 
+            'web/table_need.html', 
+            {
+                'table_name': 'Члены профсоюза',
+                'categories': categories
+            }
+        )
+        
+>>>>>>> web/views.py
