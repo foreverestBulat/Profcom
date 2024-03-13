@@ -9,7 +9,8 @@ from web.forms import (
 
 from web.models import (
     User, 
-    CategoriesNeed
+    CategoriesNeed,
+    PesonalData
 )
 
 
@@ -92,5 +93,12 @@ def table_need_categories_union_members_view(request):
                 'categories': categories
             }
         )
-        
 
+
+def university_aid_view(request):
+    form = PesonalData()
+    if request.method == 'POST':
+        form = PesonalData(data=request.POST)
+        if form.is_valid():
+            print(form.cleaned_data)
+    return render(request, 'web/university_aid_form.html', {'form': form})
