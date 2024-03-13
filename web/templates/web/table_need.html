@@ -1,0 +1,36 @@
+{% extends 'web/base.html' %}
+{% block content %}
+<div class="table-need">
+    <h1>{{ table_name }}</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    <div>
+                        Категории
+                    </div>
+                </th>
+                <th>
+                    <div>
+                        Подтверждающие документы
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            
+            {% for category in categories%}
+            <tr>
+                <td>
+                    {{ category.name }}
+                </td>
+                <td>
+                    {{ category.documents }}
+                </td>
+            </tr>   
+            {% endfor %}
+            
+        </tbody>
+    </table>
+</div>
+{% endblock %}
