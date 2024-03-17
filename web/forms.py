@@ -67,8 +67,8 @@ class PersonalDataForm(forms.Form):
 
 
 class AuthForm(forms.Form):
-    email = forms.CharField(widget=forms.EmailInput)
-    password = forms.CharField(widget=forms.PasswordInput)
+    email = forms.EmailField(required=True)
+    password = forms.CharField(widget=forms.PasswordInput, required=True)
 
 
 class RegistrationForm(forms.ModelForm):
