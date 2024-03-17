@@ -4,17 +4,13 @@ from django.db.models import Q
 
 
 from web.forms import (
-    AuthForm, 
+    AuthForm,
     RegistrationForm,
-    PersonalDataForm
+    PersonalDataForm,
+    UnionGrantApplicationForm,
 )
 
-from web.models import (
-    User, 
-    CategoriesNeed,
-    PersonalData,
-    AssistanceTypes
-)
+from web.models import User, CategoriesNeed, PersonalData, AssistanceTypes
 
 
 def main_view(request):
@@ -25,15 +21,16 @@ def main_view(request):
         if form.is_valid():
             user = authenticate(**form.cleaned_data)
             if user is None:
-                form.add_error(None, 'Введены неверные данные')
+                form.add_error(None, "Введены неверные данные")
             else:
                 login(request, user)
-                return redirect('main')
+                return redirect("main")
     type_of_authorization = "Авторизация через аккаунт КФУ"
-    return render(request, 'web/auth.html', {
-        "form": form,
-        "type_of_authorization": type_of_authorization
-    })
+    return render(
+        request,
+        "web/auth.html",
+        {"form": form, "type_of_authorization": type_of_authorization},
+    )
 
 
 def auth_view(request):
@@ -43,102 +40,102 @@ def auth_view(request):
         if form.is_valid():
             user = authenticate(**form.cleaned_data)
             if user is None:
-                form.add_error(None, 'Введены неверные данные')
+                form.add_error(None, "Введены неверные данные")
             else:
                 login(request, user)
-                return redirect('main')
+                return redirect("main")
     type_of_authorization = "Авторизация"
-    return render(request, 'web/auth.html', {
-        "form": form,
-        "type_of_authorization": type_of_authorization
-    })
+    return render(
+        request,
+        "web/auth.html",
+        {"form": form, "type_of_authorization": type_of_authorization},
+    )
 
 
 def registration_view(request):
     form = RegistrationForm()
     is_success = False
-    if request.method == 'POST':
+    if request.method == "POST":
         form = RegistrationForm(data=request.POST)
         if form.is_valid():
-            user = User(username=form.cleaned_data["username"],
-                        email=form.cleaned_data["email"]
-                        )
+            user = User(
+                username=form.cleaned_data["username"], email=form.cleaned_data["email"]
+            )
             user.set_password(form.cleaned_data["password"])
             user.save()
             print(form.cleaned_data)
             is_success = True
-    return render(request, 'web/registration.html', {
-        "form": form, "is_success": is_success
-    })
+    return render(
+        request, "web/registration.html", {"form": form, "is_success": is_success}
+    )
 
 
 def table_need_categories_state_employees_view(request):
-    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
-    if request.method == 'GET':
+    categories = CategoriesNeed.objects.filter(
+        Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC)
+    )
+    if request.method == "GET":
         return render(
-            request, 
-            'web/table_need.html', 
-            {
-                'table_name': 'Бюджетники',
-                'categories': categories
-            }
+            request,
+            "web/table_need.html",
+            {"table_name": "Бюджетники", "categories": categories},
         )
 
 
 def table_need_categories_union_members_view(request):
-    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
-    if request.method == 'GET':
+    categories = CategoriesNeed.objects.filter(
+        Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC)
+    )
+    if request.method == "GET":
         return render(
-            request, 
-            'web/table_need.html', 
-            {
-                'table_name': 'Члены профсоюза',
-                'categories': categories
-            }
+            request,
+            "web/table_need.html",
+            {"table_name": "Члены профсоюза", "categories": categories},
         )
 
 
 def source_view(request):
-    return render(
-        request,
-        "web/source.html"
-    )
+    return render(request, "web/source.html")
 
 
 def choose_type_view(request):
-    assistances = AssistanceTypes.objects.filter(source='U')
+    assistances = AssistanceTypes.objects.filter(source="U")
     type = None
-    if 'U' in request.POST:
-        assistances = AssistanceTypes.objects.filter(source='U')
-        type = 'U'
-    elif 'P' in request.POST:
-        assistances = AssistanceTypes.objects.filter(source='P')
-        type = 'P'
+    if "U" in request.POST:
+        assistances = AssistanceTypes.objects.filter(source="U")
+        type = "U"
+    elif "P" in request.POST:
+        assistances = AssistanceTypes.objects.filter(source="P")
+        type = "P"
     return render(
-        request,
-        "web/app_types.html",
-        {
-            "assistances": assistances,
-            "type": type
-        }
+        request, "web/app_types.html", {"assistances": assistances, "type": type}
     )
 
 
 def generator_view(request):
-    assistance_name = request.POST.get('assistance_name')
-    type = request.POST.get('type')
+    assistance_name = request.POST.get("assistance_name")
+    type = request.POST.get("type")
     return render(
         request,
         "web/generator.html",
-        {"assistance_name": assistance_name, "type": type}
+        {"assistance_name": assistance_name, "type": type},
     )
 
 
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
-    if request.method == 'POST':
+    if request.method == "POST":
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
-    return render(request, 'web/university_aid_form.html', {'form': form})
+    return render(request, "web/university_aid_form.html", {"form": form})
+
+
+def union_grant_view(request):
+    form = UnionGrantApplicationForm()
+    if request.method == "POST":
+        form = UnionGrantApplicationForm(data=request.POST)
+        if form.is_valid():
+            print(form.cleaned_data)
+    return render(request, "web/union_grant_form.html", {"form": form})
