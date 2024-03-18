@@ -1,29 +1,36 @@
-{%extends 'web/base.html' %}
+{% extends 'web/base_e.html' %}
 {% block content %}
-<center>
-<div class="container min-vh-100">
-    <div class="row min-vh-100 justify-content-center align-items-center">
-        <div class="col">
-            <form action="{% url 'choose_type' %}" method="post">
-                {% csrf_token %}
-                <b>Материальная помощь от университета</b>
-                <br>
-                <b>(Только для студентов бюджетной формы обучения)</b>
-                <br>
-                <input class="btn btn-outline-primary" name="U" type="submit" value="Выбрать" />
-            </form>
-        </div>
-        <div class="col">
-            <form action="{% url 'choose_type' %}" method="post">
-                {% csrf_token %}
-                <b>Материальная помощь от профкома</b>
-                <br>
-                <b>(Для всех членов Профсоюза)</b>
-                <br>
-                <input class="btn btn-outline-primary" name="P" type="submit" value="Выбрать" />
-            </form>
-        </div>
-    </div>
+<div class="table-need">
+    <h1>{{ table_name }}</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>
+                    <div>
+                        Категории
+                    </div>
+                </th>
+                <th>
+                    <div>
+                        Подтверждающие документы
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for category in categories%}
+            <tr>
+                <td>
+                    {{ category.name }}
+                </td>
+                <td>
+                    {{ category.documents }}
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
 </div>
-    </center>
 {% endblock %}
