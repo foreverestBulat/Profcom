@@ -1,9 +1,18 @@
 {% extends 'web/base.html' %}
 {% block content %}
-    <form method="post" action="">
-        <h1>Форма на заполнение профсоюзной помощи</h1>
-        {% csrf_token %}
-        {{ form.as_p}}
-        <input type="submit" value="Сгенерировать" class="btn btn-primary">
-    </form>
+    <div class="container">
+        <div class="row">
+            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd">
+                <form method="post" action="">
+                <h1>Форма на заполнение профсоюзной помощи</h1>
+                {% csrf_token %}
+                {{ form.as_p}}
+                <input type="submit" value="Сгенерировать" class="btn btn-primary">
+                </form>
+            </div>
+        </div>
+    </div>
 {% endblock %}
+
+
+
