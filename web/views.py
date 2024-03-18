@@ -2,15 +2,14 @@ from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.db.models import Q
 
-
 from web.forms import (
-    AuthForm, 
+    AuthForm,
     RegistrationForm,
     PersonalDataForm
 )
 
 from web.models import (
-    User, 
+    User,
     CategoriesNeed,
     PersonalData,
     AssistanceTypes
@@ -76,8 +75,8 @@ def table_need_categories_state_employees_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
         return render(
-            request, 
-            'web/table_need.html', 
+            request,
+            'web/table_need.html',
             {
                 'table_name': 'Бюджетники',
                 'categories': categories
@@ -89,8 +88,8 @@ def table_need_categories_union_members_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
         return render(
-            request, 
-            'web/table_need.html', 
+            request,
+            'web/table_need.html',
             {
                 'table_name': 'Члены профсоюза',
                 'categories': categories
@@ -141,4 +140,5 @@ def university_aid_view(request):
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
+            form.save()
     return render(request, 'web/university_aid_form.html', {'form': form})

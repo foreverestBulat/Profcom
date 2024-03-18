@@ -1,48 +1,48 @@
 from django import forms
 
-from web.models import User
-from django.forms import DateInput, TextInput
+from web.models import User, PersonalData
+from django.forms import DateInput, TextInput, NumberInput, RadioSelect
 
 
-class PersonalDataForm(forms.Form):
-    cours = forms.ChoiceField(choices=[(1, 'Курс 1'), (2, 'Курс 2'), (3, 'Курс 3'), (4, 'Курс 4')],
-                              widget=forms.RadioSelect,
-                              label='Курс')
-    group_number = forms.CharField(widget=forms.TextInput(attrs={'list': 'group', 'class': ' form-control'}),
-                                   label='Группа')
-    surname = forms.CharField(max_length=100,
-                              label='Фамилия',
-                              widget=forms.TextInput(attrs={'class': 'form-control form-label'}))
-    name = forms.CharField(max_length=100,
-                           label='Имя',
-                           widget=forms.TextInput(attrs={'class': 'form-control form-label'}))
-    middle_name = forms.CharField(max_length=100,
-                                  label='Отчество',
-                                  widget=forms.TextInput(attrs={'class': 'form-control form-label'}))
-    birth_date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-                                 label='Дата рождения', )
-    passport_serial = forms.IntegerField(label='Серия паспорта',
-                                         widget=forms.NumberInput(attrs={'class': 'form-control form-label'}))
-    passport_number = forms.IntegerField(label='Номер паспорта',
-                                         widget=forms.NumberInput(attrs={'class': 'form-control form-label'}))
-    issue_date = forms.DateField(label='Дата выдачи',
-                                 widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}))
-    issue_by_whom = forms.CharField(label='Кем выдано', max_length=100,
-                                    widget=forms.TextInput(attrs={'class': 'form-control'}))
-    inn = forms.IntegerField(label='ИНН',
-                             widget=forms.NumberInput(attrs={'class': 'form-control form-label'}))
-    snils = forms.IntegerField(label='СНИЛС',
-                               widget=forms.NumberInput(attrs={'class': 'form-control form-label'}))
-    disability = forms.CharField(max_length=100,
-                                 required=False, label='Инвалидность',
-                                 widget=forms.TextInput(attrs={'class': 'form-control'}))
-    state_provision = forms.ChoiceField(choices=[('да', 'Да'), ('нет', 'Нет')],
-                                        widget=forms.RadioSelect(attrs={'class': 'form-check form-label'}),
-                                        label='Государственное обеспечение')
+class PersonalDataForm(forms.ModelForm):
+    DISABILITY_GROUP_CHOICES = {
+        'нет': 'Нет',
+        '1': '1 группа',
+        '2': '2 группа'
+    }
 
-    contact_number = forms.CharField(max_length=512,
-                                     label='Контактный номер телефона',
-                                     widget=forms.NumberInput(attrs={'class': 'form-control form-label'}))
+    YES_NO_CHOICES = {
+        'да': 'Да',
+        'нет': 'Нет',
+    }
+
+    class Meta:
+        model = PersonalData
+        fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address',
+                  'passport_serial', 'passport_number', 'issue_date', 'issue_by_whom', 'snils',
+                  'inn', 'disability', 'state_provision', 'contact_number', ]
+        widgets = {
+            'name': TextInput(attrs={'class': 'form-control form-label'}),
+            'middle_name': TextInput(attrs={'class': 'form-control form-label'}),
+            'surname': TextInput(attrs={'class': 'form-control form-label'}),
+            'issue_by_whom': TextInput(attrs={'class': 'form-control form-label'}),
+            'address': TextInput(attrs={'class': 'form-control form-label'}),
+            'passport_number': NumberInput(attrs={'class': 'form-control form-label'}),
+            'passport_serial': NumberInput(attrs={'class': 'form-control form-label'}),
+            'cours': NumberInput(attrs={'class': 'form-control form-label'}),
+            'group_number': TextInput(attrs={'class': 'form-control form-label'}),
+            'snils': NumberInput(attrs={'class': 'form-control form-label'}),
+            'contact_number': NumberInput(attrs={'class': 'form-control form-label'}),
+            'inn': NumberInput(attrs={'class': 'form-control form-label'}),
+            'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'state_provision': RadioSelect(
+                attrs={'class': 'form-check form-label'},
+                choices=[('да', 'Да'), ('нет', 'Нет')]),
+            'disability': RadioSelect(
+                attrs={'class': 'form-check form-label'},
+                choices=[('0', 'Нет'), ('1', '1 группа'), ('2', '2 группа')])
+        }
 
     def clean(self):
         cleaned_data = super().clean()
