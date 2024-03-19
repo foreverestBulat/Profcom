@@ -18,7 +18,7 @@ urlpatterns = [
     path("source/", source_view, name="source"),
     path("choose_type/", choose_type_view, name="choose_type"),
     path("generator_form/", generator_view, name="generator"),
-    path('generator_form/university_aid/', university_aid_view, name="generator_university")
+    path('generator_form/university_aid/', university_aid_view, name="generator_university"),
     # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
     path('generator_form/university_aid/', university_aid_view),
     path('generator_form/export_docx/', generator_view, name='export_docx')
