@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
+from django.http import HttpResponse
 from django.db.models import Q
 
 
@@ -15,6 +16,8 @@ from web.models import (
     PersonalData,
     AssistanceTypes
 )
+
+from web.services.generator import Generator
 
 
 def main_view(request):
@@ -126,11 +129,29 @@ def choose_type_view(request):
 
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
+    print(assistance_name)
+    
+    user = User.objects.get(id=1)
+    # Generator.Context['type_financial_assistace'] = assistance_name
+    # Generator.generate(template='2.2', user=user)
+    
+    if ('export' in request.GET):
+        print('export')
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'  # Изменение Content-Disposition
+        gen = Generator(user, '2.2')
+        gen.generate()
+        gen.save_get(response)
+        return response
+    
     type = request.POST.get('type')
     return render(
         request,
         "web/generator.html",
-        {"assistance_name": assistance_name, "type": type}
+        {
+            "assistance_name": assistance_name, 
+            "type": type
+        }
     )
 
 
