@@ -57,14 +57,8 @@ class Generator:
 
 
     def generate(self):
-        # path = f'web/services/template_docx/{Generator.Docxs[template]}'
-        # print(path)
-        # template_2.2.docx
-        # doc = DocxTemplate(path)
-        # print(123)
         Generator.set_context(self.data)
         self.doc.render(Generator.Context)
-        # doc.save('web/services/result/generated.docx')
     
     def save_get(self, response: HttpResponse):
         self.doc.save(response)

@@ -20,6 +20,7 @@ from web.models import (
 )
 
 from web.services.generator import Generator
+# from web.services.auth import login_with_unienv_user_profile
 
 
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
@@ -135,8 +136,12 @@ def generator_view(request):
     print(assistance_name)
     
     user = User.objects.get(id=1)
-    # Generator.Context['type_financial_assistace'] = assistance_name
-    # Generator.generate(template='2.2', user=user)
+    gen = Generator(user)
+    Generator.Context['type_financial_assistace'] = assistance_name
+    gen.generate()
+    # gen = Generator.generate(template='2.2', user=user)
+    # # login_with_unienv_user_profile(request, 
+    # print(get_profile(get))
     
     if ('export' in request.GET):
         print('export')
