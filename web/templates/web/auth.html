@@ -1,11 +1,32 @@
 {% extends 'web/base.html' %}
 {% block content %}
-    <h1><b>{{ type_of_authorization }}</b></h1>
-    <form action="" method="post">
-        <div class="mb-3">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button>Войти</button>
+<div class="container py-5">
+    <div class="d-flex justify-content-center align-items-center container ">
+        <div class="row ">
+            <form action="" method="post">
+                {% csrf_token %}
+                <div class="form-group" style="text-align:center">
+                    <h3>Вход в личный кабинет</h3>
+                    <br>
+                </div>
+                <div class="form-group">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                </div>
+                <br>
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">Войти</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <a href="{{ unienv_auth_link }}" class="btn btn-outline-primary mt-1 btn-lg">
+                        Войти через аккаунт КФУ</a>
+                </div>
+            </form>
         </div>
-    </form>
+    </div>
+</div>
 {% endblock %}
