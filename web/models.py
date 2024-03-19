@@ -21,8 +21,7 @@ class PersonalData(models.Model):
     inn = models.CharField(verbose_name='ИНН', default=None)
     snils = models.CharField(verbose_name='СНИЛС', default=None)
     disability = models.CharField(verbose_name='Инвалидность', default=None)
-    # Необходимо заменить данное поле (Булат) -PositiveSmallIntegerField
-    state_provision = models.BooleanField(verbose_name='Государственное обеспечение', default=None)
+    state_provision = models.CharField(verbose_name='Государственное обеспечение', default=None)
     contact_number = models.CharField(verbose_name='Контактный номер', default=None)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
