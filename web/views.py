@@ -141,7 +141,7 @@ def generator_view(request):
     if ('export' in request.GET):
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'  # Изменение Content-Disposition
+        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         gen = Generator(user, '2.2')
         gen.generate()
         gen.save_get(response)
