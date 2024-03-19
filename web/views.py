@@ -1,17 +1,19 @@
 from django.contrib.auth import authenticate, login
+from django.contrib.sites import requests
+from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.db.models import Q
-
+from django.urls import reverse
 
 from web.forms import (
-    AuthForm, 
+    AuthForm,
     RegistrationForm,
     PersonalDataForm
 )
 
 from web.models import (
-    User, 
+    User,
     CategoriesNeed,
     PersonalData,
     AssistanceTypes
@@ -20,8 +22,46 @@ from web.models import (
 from web.services.generator import Generator
 
 
+UNIENV_HOST = "https://uenv-core.kpfu.ru"
+
+
+def _get_redirect_uri(request):
+    return request.build_absolute_uri(reverse("source"))
+
+
+def get_authorization_start_url(request):
+    return (
+        f"{UNIENV_HOST}/oauth/authorize/?"
+        f"response_type=code&"
+        f"client_id=aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8&"
+        f"redirect_uri={_get_redirect_uri(request)}"
+    )
+
+
+def get_token(request: HttpRequest, code: str) -> str:
+    response = requests.post(
+        f"{UNIENV_HOST}/oauth/token/",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={
+            "client_id": "aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8",
+            "client_secret": "x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr",
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": _get_redirect_uri(request),
+        },
+    )
+    response.raise_for_status()
+    response_data = response.json()
+    return response_data["access_token"]
+
+
+def get_profile(token: str) -> dict:
+    response = requests.get(f"{UNIENV_HOST}/api/v1.0/profile/", headers={"Authorization": f"Bearer {token}"})
+    response.raise_for_status()
+    return response.json()
+
+
 def main_view(request):
-    # здесь предполагается реализация авторизвция через UniEnv
     form = AuthForm()
     if request.method == "POST":
         form = AuthForm(data=request.POST)
@@ -32,46 +72,9 @@ def main_view(request):
             else:
                 login(request, user)
                 return redirect('main')
-    type_of_authorization = "Авторизация через аккаунт КФУ"
     return render(request, 'web/auth.html', {
         "form": form,
-        "type_of_authorization": type_of_authorization
-    })
-
-
-def auth_view(request):
-    form = AuthForm()
-    if request.method == "POST":
-        form = AuthForm(data=request.POST)
-        if form.is_valid():
-            user = authenticate(**form.cleaned_data)
-            if user is None:
-                form.add_error(None, 'Введены неверные данные')
-            else:
-                login(request, user)
-                return redirect('main')
-    type_of_authorization = "Авторизация"
-    return render(request, 'web/auth.html', {
-        "form": form,
-        "type_of_authorization": type_of_authorization
-    })
-
-
-def registration_view(request):
-    form = RegistrationForm()
-    is_success = False
-    if request.method == 'POST':
-        form = RegistrationForm(data=request.POST)
-        if form.is_valid():
-            user = User(username=form.cleaned_data["username"],
-                        email=form.cleaned_data["email"]
-                        )
-            user.set_password(form.cleaned_data["password"])
-            user.save()
-            print(form.cleaned_data)
-            is_success = True
-    return render(request, 'web/registration.html', {
-        "form": form, "is_success": is_success
+        "unienv_auth_link": get_authorization_start_url(request)
     })
 
 
@@ -79,8 +82,8 @@ def table_need_categories_state_employees_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
         return render(
-            request, 
-            'web/table_need.html', 
+            request,
+            'web/table_need.html',
             {
                 'table_name': 'Бюджетники',
                 'categories': categories
@@ -92,8 +95,8 @@ def table_need_categories_union_members_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
         return render(
-            request, 
-            'web/table_need.html', 
+            request,
+            'web/table_need.html',
             {
                 'table_name': 'Члены профсоюза',
                 'categories': categories
@@ -162,4 +165,6 @@ def university_aid_view(request):
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
+            form.save()
+
     return render(request, 'web/university_aid_form.html', {'form': form})
