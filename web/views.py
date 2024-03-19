@@ -143,4 +143,6 @@ def university_aid_view(request):
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
+            form.save()
+
     return render(request, 'web/university_aid_form.html', {'form': form})
