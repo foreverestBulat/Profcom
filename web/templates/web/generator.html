@@ -6,5 +6,8 @@
     <b>{{assistance_name}}</b>
     <br>
     <b>{{type}}</b>
+    <form action="{% url "export_docx" %}" method="get">
+        <button type="submit" name="export" value="export">Сгенерировать</button>
+    </form>
 </div>
 {% endblock %}
