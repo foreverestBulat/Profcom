@@ -6,6 +6,8 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
 
+from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token
+
 from web.forms import (
     AuthForm,
     RegistrationForm,
@@ -20,46 +22,6 @@ from web.models import (
 )
 
 from web.services.generator import Generator
-# from web.services.auth import login_with_unienv_user_profile
-
-
-UNIENV_HOST = "https://uenv-core.kpfu.ru"
-
-
-def _get_redirect_uri(request):
-    return request.build_absolute_uri(reverse("source"))
-
-
-def get_authorization_start_url(request):
-    return (
-        f"{UNIENV_HOST}/oauth/authorize/?"
-        f"response_type=code&"
-        f"client_id=aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8&"
-        f"redirect_uri={_get_redirect_uri(request)}"
-    )
-
-
-def get_token(request: HttpRequest, code: str) -> str:
-    response = requests.post(
-        f"{UNIENV_HOST}/oauth/token/",
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        data={
-            "client_id": "aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8",
-            "client_secret": "x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr",
-            "grant_type": "authorization_code",
-            "code": code,
-            "redirect_uri": _get_redirect_uri(request),
-        },
-    )
-    response.raise_for_status()
-    response_data = response.json()
-    return response_data["access_token"]
-
-
-def get_profile(token: str) -> dict:
-    response = requests.get(f"{UNIENV_HOST}/api/v1.0/profile/", headers={"Authorization": f"Bearer {token}"})
-    response.raise_for_status()
-    return response.json()
 
 
 def main_view(request):
@@ -73,6 +35,7 @@ def main_view(request):
             else:
                 login(request, user)
                 return redirect('main')
+            
     return render(request, 'web/auth.html', {
         "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
@@ -106,6 +69,15 @@ def table_need_categories_union_members_view(request):
 
 
 def source_view(request):
+    print(f'GET CODE -- {request.GET.get("code")}')
+    # print(request.GET.get('code'))
+    # token = get_token(request, request.GET.get('code'))
+    # print(token)
+    # login_with_unienv_user_profile(request, get_profile(get_token(request, request.GET.get("code"))))
+    token = get_token(request, code=request.GET.get("code"))
+    profile = get_profile(token)
+    login_with_unienv_user_profile(request, profile)
+    
     return render(
         request,
         "web/source.html"
