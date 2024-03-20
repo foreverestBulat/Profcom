@@ -1,36 +1,51 @@
-{% extends 'web/base_e.html' %}
+{%extends 'web/base_e.html' %}
 {% block content %}
-<div class="table-need">
-    <h1>{{ table_name }}</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>
-                    <div>
-                        Категории
-                    </div>
-                </th>
-                <th>
-                    <div>
-                        Подтверждающие документы
-                    </div>
-                </th>
-            </tr>
-        </thead>
-        <tbody>
 
-            {% for category in categories%}
-            <tr>
-                <td>
-                    {{ category.name }}
-                </td>
-                <td>
-                    {{ category.documents }}
-                </td>
-            </tr>
-            {% endfor %}
+<center>
+    <div class="row justify-content-md-center">
+        <div class="col-8 mt-5">
+            <h1 class="text-center">Добро пожаловать!</h1>
+        </div>
+        <div class="col-8 mt-2">
+            <p class="text-center fw-light fs-5">Вы находитесь на главной странице профкома, предоставляющего возможность
+            автозаполнения заявлений на различные выплаты.</p>
+        </div>
+        <div class="col-8 mt-2">
+            <p class="text-center fw-light fs-5">Выберите ниже, на какой вид помощи вы хотите подать заявления</p>
+        </div>
+    </div>
 
-        </tbody>
-    </table>
-</div>
+    <div class="container mt-5 ">
+    <div class="row justify-content-md-center mt-5 mb-5 ">
+      <div class="col-sm-5 mb-3 mb-sm-0">
+        <div class="card border-2 shadow" style="border-color: #0069d9;">
+          <div class="card-body">
+            <h5 class="card-title">Материальная помощь от университета</h5>
+            <p class="card-text">Только для студентов бюджетной формы обучения.</p>
+              <form action="{% url 'choose_type' %}" method="post">
+                  {% csrf_token %}
+                  <div class="d-grid gap-2 col-6 mx-auto">
+                    <input class="btn btn-outline-primary" style="border-color: #0069d9;" name="U" type="submit" value="Выбрать" />
+                  </div>
+              </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-5">
+        <div class="card border-2 shadow" style="border-color: #0069d9">
+          <div class="card-body">
+            <h5 class="card-title">Материальная помощь от профкома</h5>
+            <p class="card-text">Для всех членов Профсоюза.</p>
+              <form action="{% url 'choose_type' %}" method="post">
+                  {% csrf_token %}
+                  <div class="d-grid gap-2 col-6 mx-auto">
+                    <input class="btn btn-outline-primary d-grid gap-2" name="P" type="submit" value="Выбрать" />
+                  </div>
+              </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    </center>
 {% endblock %}

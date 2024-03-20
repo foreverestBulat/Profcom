@@ -27,9 +27,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-37$^q#pdmre08(@91rq9qrrh)!-bthxu+0sl)fpi&o%0u582#_"
 
 # SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
+
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -74,22 +76,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "profcom.wsgi.application"
 
-
-# Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-# "ENGINE": "django.db.backends.postgresql",
-#         "NAME": "profcom",
-#         "USER": "postgres",
-#         "PASSWORD": "subuhankulov",
-#         "HOST": "localhost",
-#         "PORT": 5432,
 
 DATABASES = {
     "default": {
@@ -142,4 +128,9 @@ STATIC_URL = "static/"
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+UNIENV_HOST = "https://uenv-core.kpfu.ru"
+UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'
+UNIENV_CLIENT_SECRET = 'x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr'
