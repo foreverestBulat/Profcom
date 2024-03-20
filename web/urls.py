@@ -8,18 +8,22 @@ from web.views import (
     source_view,
     choose_type_view,
     generator_view,
-    university_aid_view
+    university_aid_view,
+    unienv_auth_callback,
+    logout_request
 )
 
 urlpatterns = [
     path('', main_view, name='main'),
     path('table_need/state_employees/', table_need_categories_state_employees_view, name='table_need_state_employees'),
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members'),
-    path("source/", source_view, name="source"),
+    path("source/", unienv_auth_callback, name="unienv-auth-callback"),
+    path("sources/", source_view, name="source"),
     path("choose_type/", choose_type_view, name="choose_type"),
     path("generator_form/", generator_view, name="generator"),
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
     # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
     path('generator_form/university_aid/', university_aid_view),
-    path('generator_form/export_docx/', generator_view, name='export_docx')
+    path('generator_form/export_docx/', generator_view, name='export_docx'),
+    path("logout/", logout_request, name="logout")
 ]

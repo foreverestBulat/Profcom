@@ -5,8 +5,9 @@ from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 
-from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token
+from web.services.auth import login_with_unienv_user_profile, get_token, get_authorization_start_url, get_profile
 
 from web.forms import (
     AuthForm,
@@ -35,13 +36,13 @@ def main_view(request):
             else:
                 login(request, user)
                 return redirect('main')
-            
     return render(request, 'web/auth.html', {
         "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
 
+@login_required()
 def table_need_categories_state_employees_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
@@ -55,6 +56,7 @@ def table_need_categories_state_employees_view(request):
         )
 
 
+@login_required()
 def table_need_categories_union_members_view(request):
     categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
     if request.method == 'GET':
@@ -68,22 +70,35 @@ def table_need_categories_union_members_view(request):
         )
 
 
-def source_view(request):
-    print(f'GET CODE -- {request.GET.get("code")}')
-    # print(request.GET.get('code'))
-    # token = get_token(request, request.GET.get('code'))
-    # print(token)
-    # login_with_unienv_user_profile(request, get_profile(get_token(request, request.GET.get("code"))))
-    token = get_token(request, code=request.GET.get("code"))
+def unienv_auth_callback(request):
+    token = get_token(request, request.GET.get("code"))
     profile = get_profile(token)
     login_with_unienv_user_profile(request, profile)
-    
+    return redirect("source")
+
+
+@login_required
+def source_view(request):
+    # print(f'GET CODE -- {request.GET.get("code")}')
+    # print(request.GET.get('code'))
+    # token = get_token(request, request.GET.get('code'))
+    # print(request.user)
+    # login_with_unienv_user_profile(request, get_profile(get_token(request, request.GET.get("code"))))
+    # token = get_token(request, code=request.GET.get("code"))
+    # profile = get_profile(token)
+    # login_with_unienv_user_profile(request, profile)
+
     return render(
         request,
         "web/source.html"
     )
 
+@login_required
+def logout_request(request):
+    logout(request)
+    return redirect("")
 
+@login_required
 def choose_type_view(request):
     assistances = AssistanceTypes.objects.filter(source='U')
     type = None
@@ -103,10 +118,11 @@ def choose_type_view(request):
     )
 
 
+@login_required()
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     print(assistance_name)
-    
+
     user = User.objects.get(id=1)
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
@@ -114,7 +130,7 @@ def generator_view(request):
     # gen = Generator.generate(template='2.2', user=user)
     # # login_with_unienv_user_profile(request, 
     # print(get_profile(get))
-    
+
     if ('export' in request.GET):
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -123,18 +139,19 @@ def generator_view(request):
         gen.generate()
         gen.save_get(response)
         return response
-    
+
     type = request.POST.get('type')
     return render(
         request,
         "web/generator.html",
         {
-            "assistance_name": assistance_name, 
+            "assistance_name": assistance_name,
             "type": type
         }
     )
 
 
+@login_required()
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
