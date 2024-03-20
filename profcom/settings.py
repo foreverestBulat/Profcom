@@ -76,22 +76,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'profcom.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-# "ENGINE": "django.db.backends.postgresql",
-#         "NAME": "profcom",
-#         "USER": "postgres",
-#         "PASSWORD": "subuhankulov",
-#         "HOST": "localhost",
-#         "PORT": 5432,
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -148,5 +132,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
-UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8&'
+UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'
 UNIENV_CLIENT_SECRET = 'x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr'

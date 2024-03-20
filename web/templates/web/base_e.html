@@ -26,8 +26,8 @@
             Категории нуждаемости
           </a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="table_need/state_employees/">Университетская помощь</a></li>
-            <li><a class="dropdown-item" href="table_need/union_members/">Профсоюзная помощь</a></li>
+            <li><a class="dropdown-item" href={% url "table_need_state_employees" %}>Университетская помощь</a></li>
+            <li><a class="dropdown-item" href={% url "table_need_union_members" %}>Профсоюзная помощь</a></li>
           </ul>
         </li>
         {% if not user.is_anonymous %}

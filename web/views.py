@@ -1,12 +1,12 @@
 from django.contrib.auth import authenticate, login
-from django.contrib.sites import requests
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
 
-from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token
+from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token, login_my
 
 from web.forms import (
     AuthForm,
@@ -25,19 +25,19 @@ from web.services.generator import Generator
 
 
 def main_view(request):
-    form = AuthForm()
-    if request.method == "POST":
-        form = AuthForm(data=request.POST)
-        if form.is_valid():
-            user = authenticate(**form.cleaned_data)
-            if user is None:
-                form.add_error(None, 'Введены неверные данные')
-            else:
-                login(request, user)
-                return redirect('main')
+    # form = AuthForm()
+    # if request.method == "POST":
+    #     form = AuthForm(data=request.POST)
+    #     if form.is_valid():
+    #         user = authenticate(**form.cleaned_data)
+    #         if user is None:
+    #             form.add_error(None, 'Введены неверные данные')
+    #         else:
+    #             login(request, user)
+    #             return redirect('main')
             
     return render(request, 'web/auth.html', {
-        "form": form,
+        # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
@@ -69,14 +69,15 @@ def table_need_categories_union_members_view(request):
 
 
 def source_view(request):
-    print(f'GET CODE -- {request.GET.get("code")}')
-    # print(request.GET.get('code'))
-    # token = get_token(request, request.GET.get('code'))
-    # print(token)
-    # login_with_unienv_user_profile(request, get_profile(get_token(request, request.GET.get("code"))))
-    token = get_token(request, code=request.GET.get("code"))
-    profile = get_profile(token)
-    login_with_unienv_user_profile(request, profile)
+    try:
+        token = get_token(request, code=request.GET.get("code"))
+        profile = get_profile(token)
+        login_my(request, profile)
+        
+    except:
+        return redirect('main')
+    
+    print(request.user.name)
     
     return render(
         request,
@@ -84,7 +85,9 @@ def source_view(request):
     )
 
 
+# @login_required
 def choose_type_view(request):
+    print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
     type = None
     if 'U' in request.POST:
@@ -102,12 +105,14 @@ def choose_type_view(request):
         }
     )
 
-
+# @login_required
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     print(assistance_name)
     
-    user = User.objects.get(id=1)
+    print(request.user.is_authenticated)
+    
+    user = request.user
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
     gen.generate()
@@ -134,7 +139,7 @@ def generator_view(request):
         }
     )
 
-
+# @login_required
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
