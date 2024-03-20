@@ -139,15 +139,18 @@ def generator_view(request):
         }
     )
 
+
 # @login_required
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
-    if request.method == "POST":
+    if request.method == 'POST':
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
-    return render(request, "web/university_aid_form.html", {"form": form})
+            form.save()
+
+    return render(request, 'web/university_aid_form.html', {'form': form})
 
 
 def union_grant_view(request):
