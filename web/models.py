@@ -1,11 +1,13 @@
 from django.db import models
 
+
 class Source(models.TextChoices):
     PROFCOM = "P", "p"
     UNIVERSITY = "U", "u"
 
+
 class Application(models.Model):
-    date = models.DateField(verbose_name='Дата подачи', default=None)
+    date = models.DateField(verbose_name="Дата подачи", default=None)
 
 
 class PersonalData(models.Model):
@@ -37,9 +39,16 @@ class User(models.Model):
 
 
 class AssistanceTypes(models.Model):
-    name = models.CharField(max_length=100, verbose_name='Название', default=None)
-    source = models.CharField(max_length=1, choices=Source.choices, verbose_name='Источник помощи', default=None)
-    identifier = models.CharField(max_length=10, verbose_name='Номер', default=None, null=True)
+    name = models.CharField(max_length=100, verbose_name="Название", default=None)
+    source = models.CharField(
+        max_length=1,
+        choices=Source.choices,
+        verbose_name="Источник помощи",
+        default=None,
+    )
+    identifier = models.CharField(
+        max_length=10, verbose_name="Номер", default=None, null=True
+    )
 
 
 class CategoriesNeed(models.Model):
@@ -48,7 +57,6 @@ class CategoriesNeed(models.Model):
         SE = "State employees", "Бюджетники"
         GC = "General category", "Общая категория"
 
-    role = models.CharField(choices=Select.choices, verbose_name='Роль')
-    name = models.CharField(verbose_name='Имя категории')
-    documents = models.CharField(verbose_name='Подтверждающие документы')
-
+    role = models.CharField(choices=Select.choices, verbose_name="Роль")
+    name = models.CharField(verbose_name="Имя категории")
+    documents = models.CharField(verbose_name="Подтверждающие документы")

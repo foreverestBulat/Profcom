@@ -11,7 +11,8 @@ from web.services.auth import get_authorization_start_url, login_with_unienv_use
 from web.forms import (
     AuthForm,
     RegistrationForm,
-    PersonalDataForm
+    PersonalDataForm,
+    UnionGrantApplicationForm,
 )
 
 from web.models import (
@@ -43,8 +44,10 @@ def main_view(request):
 
 
 def table_need_categories_state_employees_view(request):
-    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC))
-    if request.method == 'GET':
+    categories = CategoriesNeed.objects.filter(
+        Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC)
+    )
+    if request.method == "GET":
         return render(
             request,
             'web/table_need.html',
@@ -56,8 +59,10 @@ def table_need_categories_state_employees_view(request):
 
 
 def table_need_categories_union_members_view(request):
-    categories = CategoriesNeed.objects.filter(Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC))
-    if request.method == 'GET':
+    categories = CategoriesNeed.objects.filter(
+        Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC)
+    )
+    if request.method == "GET":
         return render(
             request,
             'web/table_need.html',
@@ -90,19 +95,14 @@ def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
     type = None
-    if 'U' in request.POST:
-        assistances = AssistanceTypes.objects.filter(source='U')
-        type = 'U'
-    elif 'P' in request.POST:
-        assistances = AssistanceTypes.objects.filter(source='P')
-        type = 'P'
+    if "U" in request.POST:
+        assistances = AssistanceTypes.objects.filter(source="U")
+        type = "U"
+    elif "P" in request.POST:
+        assistances = AssistanceTypes.objects.filter(source="P")
+        type = "P"
     return render(
-        request,
-        "web/app_types.html",
-        {
-            "assistances": assistances,
-            "type": type
-        }
+        request, "web/app_types.html", {"assistances": assistances, "type": type}
     )
 
 # @login_required
@@ -143,10 +143,17 @@ def generator_view(request):
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
-    if request.method == 'POST':
+    if request.method == "POST":
         form = PersonalDataForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
-            form.save()
+    return render(request, "web/university_aid_form.html", {"form": form})
 
-    return render(request, 'web/university_aid_form.html', {'form': form})
+
+def union_grant_view(request):
+    form = UnionGrantApplicationForm()
+    if request.method == "POST":
+        form = UnionGrantApplicationForm(data=request.POST)
+        if form.is_valid():
+            print(form.cleaned_data)
+    return render(request, "web/union_grant_form.html", {"form": form})
