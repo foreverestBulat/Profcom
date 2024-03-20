@@ -1,18 +1,19 @@
 from django.contrib.auth import authenticate, login
+from django.contrib.sites import requests
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 
 from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token, login_my
 
 from web.forms import (
     AuthForm,
     RegistrationForm,
-    PersonalDataForm,
-    UnionGrantApplicationForm,
+    PersonalDataForm
 )
 
 from web.models import (
@@ -38,11 +39,12 @@ def main_view(request):
     #             return redirect('main')
             
     return render(request, 'web/auth.html', {
-        # "form": form,
+        "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
 
+@login_required()
 def table_need_categories_state_employees_view(request):
     categories = CategoriesNeed.objects.filter(
         Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC)
@@ -73,6 +75,14 @@ def table_need_categories_union_members_view(request):
         )
 
 
+def unienv_auth_callback(request):
+    token = get_token(request, request.GET.get("code"))
+    profile = get_profile(token)
+    login_with_unienv_user_profile(request, profile)
+    return redirect("source")
+
+
+@login_required
 def source_view(request):
     try:
         token = get_token(request, code=request.GET.get("code"))
@@ -90,9 +100,8 @@ def source_view(request):
     )
 
 
-# @login_required
+@login_required
 def choose_type_view(request):
-    print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
     type = None
     if "U" in request.POST:
@@ -102,13 +111,21 @@ def choose_type_view(request):
         assistances = AssistanceTypes.objects.filter(source="P")
         type = "P"
     return render(
-        request, "web/app_types.html", {"assistances": assistances, "type": type}
+        request,
+        "web/app_types.html",
+        {
+            "assistances": assistances,
+            "type": type
+        }
     )
 
-# @login_required
+
+@login_required()
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     print(assistance_name)
+
+    user = User.objects.get(id=1)
     
     print(request.user.is_authenticated)
     
@@ -140,7 +157,7 @@ def generator_view(request):
     )
 
 
-# @login_required
+@login_required()
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
