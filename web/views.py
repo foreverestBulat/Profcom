@@ -27,16 +27,16 @@ from web.services.generator import Generator
 
 
 def main_view(request):
-    # form = AuthForm()
-    # if request.method == "POST":
-    #     form = AuthForm(data=request.POST)
-    #     if form.is_valid():
-    #         user = authenticate(**form.cleaned_data)
-    #         if user is None:
-    #             form.add_error(None, 'Введены неверные данные')
-    #         else:
-    #             login(request, user)
-    #             return redirect('main')
+    form = AuthForm()
+    if request.method == "POST":
+        form = AuthForm(data=request.POST)
+        if form.is_valid():
+            user = authenticate(**form.cleaned_data)
+            if user is None:
+                form.add_error(None, 'Введены неверные данные')
+            else:
+                login(request, user)
+                return redirect('main')
             
     return render(request, 'web/auth.html', {
         "form": form,
@@ -99,6 +99,9 @@ def source_view(request):
         "web/source.html"
     )
 
+def logout_view(request):
+    logout(request)
+    return redirect('main')
 
 @login_required
 def choose_type_view(request):

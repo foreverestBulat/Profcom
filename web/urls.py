@@ -12,7 +12,7 @@ from web.views import (
     union_grant_view,
     university_aid_view,
     unienv_auth_callback,
-    logout_request
+    logout_view
 )
 
 urlpatterns = [
@@ -27,7 +27,7 @@ urlpatterns = [
     # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
     path('generator_form/university_aid/', university_aid_view),
     path('generator_form/export_docx/', generator_view, name='export_docx'),
-    path("generator_form/union_grant/", union_grant_view)
+    path("generator_form/union_grant/", union_grant_view),
     path('generator_form/export_docx/', generator_view, name='export_docx'),
-    path("logout/", logout_request, name="logout")
+    path("logout/", logout_view, name="logout")
 ]
