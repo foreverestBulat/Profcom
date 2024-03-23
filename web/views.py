@@ -8,7 +8,7 @@ from django.db.models import Q
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 
-from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token, login_my
+from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token
 
 from web.forms import (
     AuthForm,
@@ -27,19 +27,19 @@ from web.services.generator import Generator
 
 
 def main_view(request):
-    form = AuthForm()
-    if request.method == "POST":
-        form = AuthForm(data=request.POST)
-        if form.is_valid():
-            user = authenticate(**form.cleaned_data)
-            if user is None:
-                form.add_error(None, 'Введены неверные данные')
-            else:
-                login(request, user)
-                return redirect('main')
-            
+    # form = AuthForm()
+    # if request.method == "POST":
+    #     form = AuthForm(data=request.POST)
+    #     if form.is_valid():
+    #         user = authenticate(**form.cleaned_data)
+    #         if user is None:
+    #             form.add_error(None, 'Введены неверные данные')
+    #         else:
+    #             login(request, user)
+    #             return redirect('main')
+
     return render(request, 'web/auth.html', {
-        "form": form,
+        # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
@@ -79,29 +79,21 @@ def unienv_auth_callback(request):
     token = get_token(request, request.GET.get("code"))
     profile = get_profile(token)
     login_with_unienv_user_profile(request, profile)
-    return redirect("source")
+    return redirect('source')
 
 
 @login_required
 def source_view(request):
-    try:
-        token = get_token(request, code=request.GET.get("code"))
-        profile = get_profile(token)
-        login_my(request, profile)
-        
-    except:
-        return redirect('main')
-    
-    print(request.user.name)
-    
     return render(
         request,
         "web/source.html"
     )
 
+
 def logout_view(request):
     logout(request)
     return redirect('main')
+
 
 @login_required
 def choose_type_view(request):
@@ -129,9 +121,9 @@ def generator_view(request):
     print(assistance_name)
 
     user = User.objects.get(id=1)
-    
+
     print(request.user.is_authenticated)
-    
+
     user = request.user
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
@@ -139,7 +131,7 @@ def generator_view(request):
     # gen = Generator.generate(template='2.2', user=user)
     # # login_with_unienv_user_profile(request, 
     # print(get_profile(get))
-    
+
     if ('export' in request.GET):
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -148,13 +140,13 @@ def generator_view(request):
         gen.generate()
         gen.save_get(response)
         return response
-    
+
     type = request.POST.get('type')
     return render(
         request,
         "web/generator.html",
         {
-            "assistance_name": assistance_name, 
+            "assistance_name": assistance_name,
             "type": type
         }
     )
