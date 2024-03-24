@@ -29,7 +29,7 @@ from web.services.generator import Generator
 def main_view(request):
     form = AuthForm()
     #if not request.user.is_authenticated:
-    #     return redirect("source")
+    #      return redirect("source")
     if request.method == "POST":
         form = AuthForm(data=request.POST)
         if form.is_valid():
@@ -81,11 +81,13 @@ def unienv_auth_callback(request):
     token = get_token(request, request.GET.get("code"))
     profile = get_profile(token)
     login_with_unienv_user_profile(request, profile)
+    print(request.user)
     return redirect('source')
 
 
 @login_required
 def source_view(request):
+    print(request.user)
     return render(
         request,
         "web/source.html"
