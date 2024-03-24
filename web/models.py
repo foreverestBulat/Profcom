@@ -1,3 +1,4 @@
+from django.contrib.auth.models import AbstractUser, Permission, Group
 from django.db import models
 
 
@@ -29,13 +30,20 @@ class PersonalData(models.Model):
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
 
 
-class User(models.Model):
+class User(AbstractUser):
     email = models.EmailField(max_length=254, default='')
     id_kfu = models.IntegerField(verbose_name='ID кфу', default=None)
     name = models.CharField(max_length=256, verbose_name='Имя', default=None)
     last_name = models.CharField(max_length=256, verbose_name='Фамилия', default=None)
     personal_data = models.ForeignKey(PersonalData, on_delete=models.CASCADE, verbose_name='Персональные данные', default=None)
     last_login = models.DateTimeField(auto_now_add=True, null=True)
+    groups = models.ManyToManyField(
+        Group, related_name="web_user_groups", verbose_name=""
+    )
+    user_permissions = models.ManyToManyField(
+        Permission, related_name="web_user_permissions"
+    )
+
 
 
 class AssistanceTypes(models.Model):

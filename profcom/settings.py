@@ -130,6 +130,12 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AUTH_USER_MODEL = "web.User"
+
 
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
 UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'

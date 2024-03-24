@@ -73,24 +73,22 @@ def table_need_categories_union_members_view(request):
         )
 
 
+def unienv_auth_callback(request):
+    token = get_token(request, request.GET.get('code'))
+    profile = get_profile(token)
+    login_my(request, profile)
+    return redirect('source')
+
+
+@login_required
 def source_view(request):
-    try:
-        token = get_token(request, code=request.GET.get("code"))
-        profile = get_profile(token)
-        login_my(request, profile)
-        
-    except:
-        return redirect('main')
-    
-    print(request.user.name)
-    
     return render(
         request,
         "web/source.html"
     )
 
 
-# @login_required
+@login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
@@ -105,7 +103,7 @@ def choose_type_view(request):
         request, "web/app_types.html", {"assistances": assistances, "type": type}
     )
 
-# @login_required
+@login_required
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     print(assistance_name)
@@ -140,7 +138,7 @@ def generator_view(request):
     )
 
 
-# @login_required
+@login_required
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()
@@ -153,6 +151,7 @@ def university_aid_view(request):
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
+@login_required
 def union_grant_view(request):
     form = UnionGrantApplicationForm()
     if request.method == "POST":
