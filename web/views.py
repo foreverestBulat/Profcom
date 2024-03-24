@@ -1,4 +1,4 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.sites import requests
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
@@ -27,19 +27,21 @@ from web.services.generator import Generator
 
 
 def main_view(request):
-    # form = AuthForm()
-    # if request.method == "POST":
-    #     form = AuthForm(data=request.POST)
-    #     if form.is_valid():
-    #         user = authenticate(**form.cleaned_data)
-    #         if user is None:
-    #             form.add_error(None, 'Введены неверные данные')
-    #         else:
-    #             login(request, user)
-    #             return redirect('main')
+    form = AuthForm()
+    #if not request.user.is_authenticated:
+    #     return redirect("source")
+    if request.method == "POST":
+        form = AuthForm(data=request.POST)
+        if form.is_valid():
+            user = authenticate(**form.cleaned_data)
+            if user is None:
+                form.add_error(None, 'Введены неверные данные')
+            else:
+                login(request, user)
+                return redirect('main')
 
     return render(request, 'web/auth.html', {
-        # "form": form,
+        "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
@@ -152,7 +154,7 @@ def generator_view(request):
     )
 
 
-@login_required()
+# @login_required()
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = PersonalDataForm()

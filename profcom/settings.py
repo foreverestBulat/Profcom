@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-37$^q#pdmre08(@91rq9qrrh)!-bthxu+0sl)fpi&o%0u582#_"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 DEBUG = True
 
@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "web",
+    "web"
 ]
 
 MIDDLEWARE = [
@@ -130,6 +130,9 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+
+# LOGIN_URL = "main"
+# LOGIN_REDIRECT_URL = "sources"
 
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
 UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'

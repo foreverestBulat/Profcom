@@ -18,7 +18,7 @@ def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: di
     group_number = unienv_user_profile["student_group"]["title"]
     personalData, _ = PersonalData.objects.get_or_create(name=name, middle_name=middle_name, surname=last_name,
                                                          cours=cours, group_number=group_number)
-    user, _ = User.objects.get_or_create(email=email, id_kfu=int(id_kfu), name=name, last_name=last_name,
+    user, _ = User.objects.get_or_create(email=email, id_kfu=id_kfu, name=name, last_name=last_name,
                                          personal_data=personalData)
     login(request, user)
 
@@ -58,23 +58,22 @@ def get_profile(token: str) -> dict:
     response.raise_for_status()
     return response.json()
 
-
-# def login_my(request: HttpRequest, profile: dict) -> User:
-#     print(profile['id'])
-#     user = User.objects.filter(id_kfu=profile['id']).first()
-#     if user is None:
-#         user = User.objects.create(
-#             id_kfu=profile['id'],
-#             email=profile['email'],
-#             name=profile['first_name'],
-#             last_name=profile['last_name'],
-#             personal_data=PersonalData.objects.create(
-#                 name=profile['first_name'],
-#                 surname=profile['last_name'],
-#                 middle_name=profile['middle_name'],
-#                 group_number=profile['student_group']['title'],
-#                 cours=profile['course_number']
-#             )
-#         )
-#
-#     login(request, user)
+    # def login_my(request: HttpRequest, profile: dict) -> User:
+    #     print(profile['id'])
+    #     user = User.objects.filter(id_kfu=profile['id']).first()
+    #     if user is None:
+    #         user = User.objects.create(
+    #             id_kfu=profile['id'],
+    #             email=profile['email'],
+    #             name=profile['first_name'],
+    #             last_name=profile['last_name'],
+    #             personal_data=PersonalData.objects.create(
+    #                 name=profile['first_name'],
+    #                 surname=profile['last_name'],
+    #                 middle_name=profile['middle_name'],
+    #                 group_number=profile['student_group']['title'],
+    #                 cours=profile['course_number']
+    #             )
+    #         )
+    #
+    #     login(request, user)
