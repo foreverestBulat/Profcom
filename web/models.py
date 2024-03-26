@@ -22,12 +22,13 @@ class PersonalData(models.Model):
     issue_date = models.DateField(verbose_name='Дата выдачи', default=None, null=True)
     issue_by_whom = models.CharField(verbose_name='Кем выдан', default=None, null=True)
     inn = models.CharField(verbose_name='ИНН', default=None, null=True)
-    snils = models.CharField(verbose_name='СНИЛС', default=None, null=True)
+    snils = models.PositiveBigIntegerField(verbose_name='СНИЛС', default=None, null=True)
     disability = models.CharField(verbose_name='Инвалидность', default=None, null=True)
     state_provision = models.CharField(verbose_name='Государственное обеспечение', default=None, null=True)
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
+    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None)
 
 
 class User(AbstractUser):
