@@ -28,7 +28,9 @@ class PersonalData(models.Model):
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
+    study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')])
     details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None)
+
 
 
 class User(AbstractUser):
