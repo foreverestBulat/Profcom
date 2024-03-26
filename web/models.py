@@ -31,6 +31,9 @@ class PersonalData(models.Model):
     study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')])
     details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None)
 
+    def get_none_fields(self):
+        none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
+        return none_fields
 
 
 class User(AbstractUser):

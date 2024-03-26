@@ -81,6 +81,7 @@ def unienv_auth_callback(request):
 
 
 def source_view(request):
+    print(request.user.name)
     return render(
         request,
         "web/source.html"
@@ -105,19 +106,17 @@ def choose_type_view(request):
 @login_required
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
-    print(assistance_name)
-    
-    print(request.user.is_authenticated)
-    
     user = request.user
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
-    gen.generate()
-    # gen = Generator.generate(template='2.2', user=user)
-    # # login_with_unienv_user_profile(request, 
-    # print(get_profile(get))
-    
-    if ('export' in request.GET):
+    none_fields = user.personal_data.get_none_fields()    
+    is_none_fields = False
+    if len(none_fields) > 0:
+        is_none_fields = True
+    else:
+        Generator.set_context(user)
+        
+    if 'export' in request.GET:
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
@@ -132,7 +131,9 @@ def generator_view(request):
         "web/generator.html",
         {
             "assistance_name": assistance_name, 
-            "type": type
+            "type": type,
+            "is_none_fields": is_none_fields,
+            "none_fields": none_fields
         }
     )
 

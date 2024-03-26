@@ -22,8 +22,8 @@ urlpatterns = [
     path("generator_form/", generator_view, name="generator"),
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
     # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
-    path('generator_form/university_aid/', university_aid_view),
+    path('generator_form/university_aid/', university_aid_view, name='gen_form_budget'),
     path('generator_form/export_docx/', generator_view, name='export_docx'),
-    path("generator_form/union_grant/", union_grant_view),
+    path("generator_form/union_grant/", union_grant_view, name="gen_union_grant"),
     path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback")
 ]
