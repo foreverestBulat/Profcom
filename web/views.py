@@ -12,7 +12,7 @@ from web.forms import (
     AuthForm,
     RegistrationForm,
     PersonalDataForm,
-    UnionGrantApplicationForm,
+    UnionGrantApplicationForm, UniversityForm,
 )
 
 from web.models import (
@@ -80,7 +80,6 @@ def unienv_auth_callback(request):
     return redirect('source')
 
 
-@login_required
 def source_view(request):
     print(request.user.name)
     return render(
@@ -142,13 +141,14 @@ def generator_view(request):
 @login_required
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
-    form = PersonalDataForm()
+    form = UniversityForm()
     if request.method == 'POST':
-        form = PersonalDataForm(data=request.POST)
+        form = UniversityForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
             form.save()
-
+            return HttpResponse("good")
+        return HttpResponse(form.errors.values())
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 

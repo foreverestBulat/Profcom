@@ -22,20 +22,22 @@ class PersonalData(models.Model):
     issue_date = models.DateField(verbose_name='Дата выдачи', default=None, null=True)
     issue_by_whom = models.CharField(verbose_name='Кем выдан', default=None, null=True)
     inn = models.CharField(verbose_name='ИНН', default=None, null=True)
-    snils = models.CharField(verbose_name='СНИЛС', default=None, null=True)
+    snils = models.PositiveBigIntegerField(verbose_name='СНИЛС', default=None, null=True)
     disability = models.CharField(verbose_name='Инвалидность', default=None, null=True)
     state_provision = models.CharField(verbose_name='Государственное обеспечение', default=None, null=True)
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
-    
+    study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')])
+    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None)
+
     def get_none_fields(self):
         none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
         return none_fields
 
 
 class User(AbstractUser):
-    email = models.EmailField(max_length=254, default='')
+    email = models.EmailField(max_length=254, default='', verbose_name='Почта')
     id_kfu = models.IntegerField(verbose_name='ID кфу', default=None)
     name = models.CharField(max_length=256, verbose_name='Имя', default=None)
     last_name = models.CharField(max_length=256, verbose_name='Фамилия', default=None)

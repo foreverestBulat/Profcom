@@ -1,10 +1,11 @@
 {% extends 'web/base_e.html' %}
 {% block content %}
-<div class="table-need">
-    <h1>{{ table_name }}</h1>
-    <table>
+<div class="container">
+<div class="table-need ">
+    <h1 class="mt-5 text-center">{{ table_name }}</h1>
+    <table class="table table-hover mt-5">
         <thead>
-            <tr>
+            <tr class="table-primary">
                 <th>
                     <div>
                         Категории
@@ -17,7 +18,7 @@
                 </th>
             </tr>
         </thead>
-        <tbody>
+        <tbody class="table-group-divider" style="border-top-color:#0069d9">
 
             {% for category in categories%}
             <tr>
@@ -32,5 +33,6 @@
 
         </tbody>
     </table>
+</div>
 </div>
 {% endblock %}
