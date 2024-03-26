@@ -28,6 +28,10 @@ class PersonalData(models.Model):
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
+    
+    def get_none_fields(self):
+        none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
+        return none_fields
 
 
 class User(AbstractUser):
