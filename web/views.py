@@ -152,7 +152,7 @@ def university_aid_view(request):
 
     return render(request, 'web/university_aid_form.html', {'form': form})
 
-
+# @login_required
 def union_grant_view(request):
     form = UnionGrantApplicationForm()
     if request.method == "POST":
