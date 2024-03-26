@@ -14,7 +14,7 @@ def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: di
     login(request, user)
     
 def _get_redirect_uri(request):
-    return request.build_absolute_uri(reverse("source"))
+    return request.build_absolute_uri(reverse("unienv-auth-callback"))
 
 
 def get_authorization_start_url(request):
@@ -49,7 +49,6 @@ def get_profile(token: str) -> dict:
     return response.json()
 
 def login_my(request: HttpRequest, profile: dict) -> User:
-    print(profile['id'])
     user = User.objects.filter(id_kfu=profile['id']).first()
     if user is None:
         user = User.objects.create(
