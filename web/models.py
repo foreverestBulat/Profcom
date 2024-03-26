@@ -31,7 +31,7 @@ class PersonalData(models.Model):
 
 
 class User(AbstractUser):
-    email = models.EmailField(max_length=254, default='')
+    email = models.EmailField(max_length=254, default='', verbose_name='Почта')
     id_kfu = models.IntegerField(verbose_name='ID кфу', default=None)
     name = models.CharField(max_length=256, verbose_name='Имя', default=None)
     last_name = models.CharField(max_length=256, verbose_name='Фамилия', default=None)

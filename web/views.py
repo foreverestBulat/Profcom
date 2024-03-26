@@ -80,7 +80,6 @@ def unienv_auth_callback(request):
     return redirect('source')
 
 
-@login_required
 def source_view(request):
     return render(
         request,
