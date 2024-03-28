@@ -1,18 +1,21 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.sites import requests
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 
-from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token, login_my
+from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
 
 from web.forms import (
     AuthForm,
     RegistrationForm,
     PersonalDataForm,
-    UnionGrantApplicationForm, UniversityForm,
+    UnionGrantApplicationForm,
+    UniversityForm,
 )
 
 from web.models import (
@@ -88,6 +91,11 @@ def source_view(request):
     )
 
 
+def logout_view(request):
+    logout(request)
+    return redirect('main')
+
+
 @login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
@@ -100,7 +108,12 @@ def choose_type_view(request):
         assistances = AssistanceTypes.objects.filter(source="P")
         type = "P"
     return render(
-        request, "web/app_types.html", {"assistances": assistances, "type": type}
+        request,
+        "web/app_types.html",
+        {
+            "assistances": assistances,
+            "type": type
+        }
     )
 
 @login_required
@@ -109,13 +122,13 @@ def generator_view(request):
     user = request.user
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
-    none_fields = user.personal_data.get_none_fields()    
+    none_fields = user.personal_data.get_none_fields()
     is_none_fields = False
     if len(none_fields) > 0:
         is_none_fields = True
     else:
         Generator.set_context(user)
-        
+
     if 'export' in request.GET:
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -138,7 +151,7 @@ def generator_view(request):
     )
 
 
-@login_required
+# @login_required
 def university_aid_view(request):
     # класс PersonalData из моделей юзай
     form = UniversityForm()
@@ -152,7 +165,6 @@ def university_aid_view(request):
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
-@login_required
 def union_grant_view(request):
     form = UnionGrantApplicationForm()
     if request.method == "POST":

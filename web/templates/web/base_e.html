@@ -36,18 +36,18 @@
         </li>
         {% endif %}
 
-      </ul>
-      {% if user.is_anonymous %}
-      <div class="d-flex nav-underline">
-        <a class="nav-link me-2 fw-medium" href="auth/">Вход</a>
-      </div>
-      {% else %}
-      <div class="d-flex nav-underline">
-        <a class="nav-link me-2 fw-medium" href="#">Выход</a>
-      </div>
-      {% endif %}
+            </ul>
+            {% if user.is_anonymous %}
+            <div class="d-flex nav-underline">
+                <a class="nav-link me-2 fw-medium" href="">Вход</a>
+            </div>
+            {% else %}
+            <div class="d-flex nav-underline">
+                <a class="nav-link me-2 fw-medium" href="{% url 'logout' %}">Выход</a>
+            </div>
+            {% endif %}
+        </div>
     </div>
-  </div>
 </nav>
 {% endblock %}
 {% block content %} {% endblock %}
