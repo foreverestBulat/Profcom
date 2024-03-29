@@ -84,7 +84,7 @@ def unienv_auth_callback(request):
 
 
 def source_view(request):
-    print(request.user.name)
+    # print(request.user.name)
     return render(
         request,
         "web/source.html"
@@ -96,7 +96,7 @@ def logout_view(request):
     return redirect('main')
 
 
-@login_required
+#@login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
@@ -116,7 +116,8 @@ def choose_type_view(request):
         }
     )
 
-@login_required
+
+#@login_required
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     user = request.user
