@@ -1,18 +1,21 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.sites import requests
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.db.models import Q
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
 
-from web.services.auth import get_authorization_start_url, login_with_unienv_user_profile, get_profile, get_token, login_my
+from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
 
 from web.forms import (
     AuthForm,
     RegistrationForm,
     PersonalDataForm,
-    UnionGrantApplicationForm, UniversityForm,
+    UnionGrantApplicationForm,
+    UniversityForm,
 )
 
 from web.models import (
@@ -81,14 +84,19 @@ def unienv_auth_callback(request):
 
 
 def source_view(request):
-    print(request.user.name)
+    # print(request.user.name)
     return render(
         request,
         "web/source.html"
     )
 
 
-@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('main')
+
+
+#@login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
@@ -100,16 +108,22 @@ def choose_type_view(request):
         assistances = AssistanceTypes.objects.filter(source="P")
         type = "P"
     return render(
-        request, "web/app_types.html", {"assistances": assistances, "type": type}
+        request,
+        "web/app_types.html",
+        {
+            "assistances": assistances,
+            "type": type
+        }
     )
 
-@login_required
+
+#@login_required
 def generator_view(request):
     assistance_name = request.POST.get('assistance_name')
     user = request.user
     gen = Generator(user)
     Generator.Context['type_financial_assistace'] = assistance_name
-    none_fields = user.personal_data.get_none_fields()    
+    none_fields = user.personal_data.get_none_fields()
     is_none_fields = False
     if len(none_fields) > 0:
         is_none_fields = True

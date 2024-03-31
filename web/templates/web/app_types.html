@@ -29,8 +29,17 @@
                                 <br>
                                 {% endfor %}
                                 <div class="d-grid gap-2">
-                                <button class="btn btn-outline-primary" type="submit" value="Выбрать">Выбрать</button>
-                                </div>
+                                    {% if type == "U" %}
+                                    <div>
+                                        <a href="{% url "gen_form_budget" %}" class="btn btn-outline-primary">Выбрать</a>
+                                    </div>
+                                    {% else %}
+                                    <div>
+                                        <a href="{% url "gen_union_grant" %}" class="btn btn-outline-primary">Выбрать</a>
+                                    </div>
+                                    {%endif %}
+                                <!-- <button class="btn btn-outline-primary" type="submit" value="Выбрать">Выбрать</button>
+                                </div> -->
                             </form>
                         </div>
                     </div>
