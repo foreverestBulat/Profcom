@@ -6,8 +6,29 @@
     <b>{{assistance_name}}</b>
     <br>
     <b>{{type}}</b>
-    <form action="{% url "export_docx" %}" method="get">
-        <button type="submit" name="export" value="export">Сгенерировать</button>
-    </form>
+
+    {% if is_none_fields  %}
+        <div>Вы не заполнили поля:</div>
+        
+        <div>
+            {% for field in none_fields %}
+                <div>
+                    - {{ field }}
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div>
+            <a href="{% url "gen_form_budget" %}">Перейти заполнить на материальною помощь от Университета</a>
+        </div>
+
+        <div>
+            <a href="{% url "gen_union_grant" %}">Перейти заполнить на материальною помощь от Профсоюза</a>
+        </div>
+    {% else %}
+        <form action="{% url "export_docx" %}" method="get">
+            <button type="submit" name="export" value="export">Сгенерировать</button>
+        </form>
+    {% endif %}
 </div>
 {% endblock %}

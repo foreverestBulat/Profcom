@@ -4,8 +4,21 @@
         <div class="row" style="padding: 5%">
             <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd;">
                 <form method="post" action="">
+                    {{ form.non_field_errors }}
                     <h1>Форма на заполнение университетской помощи</h1>
                     {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Форма содержит ошибки:</strong>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
                     <div class="row ">
                         <div class="col">
                             <label for="{{ form.surname.id_for_label }}">Фамилия</label>
@@ -77,9 +90,11 @@
                         </div>
                         <div class="col">
                             <label for="{{ form.state_provision.id_for_label }}">Полное гос. обеспечение</label>
-                            <div class="inline">
+                            <div style="margin-left: 15%; margin-top: 3%">
                                 {% for radio in form.state_provision %}
+                                    <div class="form-check-inline btn-xs" style="margin-right: 15%">
                                     {{ radio }}
+                                    </div>
                                 {% endfor %}
                             </div>
                         </div>
@@ -90,7 +105,7 @@
                             {{ form.disability }}
                         </div>
                         <div class="col">
-                            <label for="{{ form.details_disability.id_for_label }}">Подробности инвалидности</label>
+                            <label for="{{ form.details_disability.id_for_label }}">Инвалидность по </label>
                             {{ form.details_disability }}
                         </div>
                     </div>

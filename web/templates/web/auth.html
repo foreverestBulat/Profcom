@@ -1,31 +1,41 @@
 {% extends 'web/base_e.html' %}
 {% block content %}
 <div class="container py-5">
-    <div class="d-flex justify-content-center align-items-center container ">
-        <div class="row ">
-            <form action="" method="post">
-                {% csrf_token %}
-                <div class="form-group" style="text-align:center">
-                    <h3>Вход в личный кабинет</h3>
-                    <br>
+    <div class="d-flex justify-content-md-center align-items-center container ">
+        <div class="row justify-content-md-center mt-5 mb-5 ">
+            <div class="card text-center border-2 shadow" style="border-color: #0069d9;">
+                <div class="card-header">
+                    <img src="/web/images/kfu.png"  alt="Logo" width="150" height="60" class="d-inline-block align-text-center">
+                    <h4 style="color: #0069d9">
+                        Профком
+                    </h4>
                 </div>
-                <div class="form-group">
+              <div class="card-body items-align-center">
+                  <form action="" method="post">
                     {% csrf_token %}
-                    {{ form.as_p }}
-                </div>
-                <br>
-                <div class="form-group">
-                    <div class="row">
-                        <div class="col text-center">
-                            <button type="submit" class="btn btn-primary btn-lg">Войти</button>
+                    <div class="form-group card-title mt-4" style="text-align:center">
+                        <h3>Вход в личный кабинет</h3>
+                    </div>
+                    <div class="form-group">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                    </div>
+                    <div class="form-group mt-5">
+                        <div class="row">
+                            <div class="d-grid gap-2 col-11 mx-auto">
+                                <a href= {% url "source" %} class="btn btn-primary btn-lg">
+                                    Войти</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="text-center">
-                    <a href="{{ unienv_auth_link }}" class="btn btn-outline-primary mt-1 btn-lg">
-                        Войти через аккаунт КФУ</a>
-                </div>
-            </form>
+                    <div class="text-center">
+                        <a href="{{ unienv_auth_link }}" class="btn btn-outline-primary mt-1 btn-lg d-grid gap-2 col-11 mx-auto">
+                            Войти через аккаунт КФУ</a>
+                    </div>
+                </form>
+              </div>
+
+            </div>
         </div>
     </div>
 </div>

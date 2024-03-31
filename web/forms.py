@@ -1,8 +1,8 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
-
 
 
 class UniversityForm(forms.ModelForm):
@@ -16,65 +16,45 @@ class UniversityForm(forms.ModelForm):
         model = PersonalData
         fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address',
                   'passport_serial', 'passport_number', 'issue_date', 'issue_by_whom', 'snils',
-                  'inn', 'disability', 'details_disability', 'state_provision', 'contact_number', ]
+                  'inn', 'disability', 'state_provision', 'contact_number', 'details_disability']
         widgets = {
-            'name': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Имя', 'style': 'width:30%;', }, ),
-            'middle_name': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Отчество', 'style': 'width:30%;'}),
-            'surname': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Фамилия', 'style': 'width:30%;'}),
-            'issue_by_whom': TextInput(attrs={'class': 'form-control form-label', 'placeholder': 'Кем выдан', }),
-            'address': TextInput(attrs={'class': 'form-control form-label', 'placeholder': 'Адрес регистрации'}),
-            'passport_number': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'номер', 'style': 'width:30%;'}),
-            'passport_serial': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'серия', 'style': 'width:30%;'}),
-            'cours': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Курс', 'style': 'width:30%;'}),
-            'group_number': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Номер группы', 'style': 'width:30%; margin-top: 5px'}),
-            'snils': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'СНИЛС', 'style': 'width:30%;'}),
-            'contact_number': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Контактный номер',
-                       'style': 'width:30%;'}),
-            'inn': NumberInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'ИНН', 'style': 'width:30%;'}),
-            'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control mx-2', 'placeholder': 'Дата рождения',
-                                           'style': 'width:30%; height:50%;'}),
-            'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control mx-2', 'placeholder': 'Дата выдачи',
-                                           'style': 'width:30%; height:50%;'}),
-            'state_provision': TextInput(
-                attrs={'class': 'form-control form-label', 'placeholder': 'Государственное обеспечение',
-                       'style': 'width:30%;'}),
-            'disability': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Инвалидность', 'style': 'width:30%;'}),
-            'details_disability': TextInput(
-                attrs={'class': 'form-control form-label mx-2', 'placeholder': 'Подробности инвалидности',
-                       'style': 'width:30%;'}),
+            'name': TextInput(attrs={'class': 'form-control form-label'}),
+            'middle_name': TextInput(attrs={'class': 'form-control form-label'}),
+            'surname': TextInput(attrs={'class': 'form-control form-label'}),
+            'issue_by_whom': TextInput(attrs={'class': 'form-control form-label'}),
+            'address': TextInput(attrs={'class': 'form-control form-label'}),
+            'passport_number': NumberInput(attrs={'class': 'form-control form-label'}),
+            'passport_serial': NumberInput(attrs={'class': 'form-control form-label'}),
+            'cours': NumberInput(attrs={'class': 'form-control form-label'}),
+            'group_number': TextInput(attrs={'class': 'form-control form-label'}),
+            'snils': NumberInput(attrs={'class': 'form-control form-label'}),
+            'contact_number': NumberInput(attrs={'class': 'form-control form-label'}),
+            'inn': NumberInput(attrs={'class': 'form-control form-label'}),
+            'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'state_provision': RadioSelect(
+                attrs={'class': 'form-label'},
+                choices=[('да', 'Да'), ('нет', 'Нет')]),
+            'disability': forms.Select(
+                attrs={'class': 'form-check form-label form-select'},
+                choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
+            'details_disability': TextInput(attrs={'class': 'form-control form-label'})
+
         }
 
     def clean(self):
         cleaned_data = super().clean()
-        if len(str(cleaned_data['passport_serial'])) > 4:
-            self.add_error('passport_serial', 'Серия не может быть больше 4 цифр')
-        else:
-            self.add_error('passport_serial', 'Серия не может быть меньше 4 цифр')
-        if len(str(cleaned_data['passport_number'])) > 6:
-            self.add_error('passport_number', 'Номер не может быть больше 6 цифр')
-        else:
-            self.add_error('passport_number', 'Номер не может быть меньше 6 цифр')
-        if len(str(cleaned_data['inn'])) > 11:
-            self.add_error('inn', 'ИНН не может быть больше 10 цифр')
-        else:
-            self.add_error('inn', 'ИНН не может быть меньше 10 цифр')
-        if len(str(cleaned_data['snils'])) > 11:
-            self.add_error('snils', 'СНИЛС не может быть больше 11 цифр')
-        else:
-            self.add_error('snils', 'СНИЛС не может быть меньше 11 цифр')
-        if cleaned_data['contact_number'][0] != '8':
-            self.add_error('contact_number', 'Номер должен начинаться с 8')
+        if len(str(cleaned_data['passport_serial'])) != 4:
+            self.add_error('passport_serial', 'Серия должна состоять из 4 цифр')
+        if len(str(cleaned_data['passport_number'])) != 6:
+            self.add_error('passport_number', 'Номер должен состоять из 6 цифр')
+        if len(str(cleaned_data['inn'])) != 10:
+            self.add_error('inn', 'ИНН должен состоять из  10 цифр')
+        if len(str(cleaned_data['snils'])) != 11:
+            self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
+        # if cleaned_data.get('contact_number'[0]) != '8':
+        #     self.add_error('contact_number', 'Номер должен начинаться с 8')
+
 
 
 class AuthForm(forms.Form):
@@ -191,7 +171,6 @@ class PersonalDataForm(forms.Form):
             self.add_error("contact_number", "Номер должен начинаться с 8")
 
 class UnionGrantApplicationForm(forms.ModelForm):
-
     group_number = forms.CharField(
         max_length=10,
         label="Группа",
