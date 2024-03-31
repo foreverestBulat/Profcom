@@ -74,4 +74,5 @@ class CategoriesNeed(models.Model):
 
     role = models.CharField(choices=Select.choices, verbose_name="Роль")
     name = models.CharField(verbose_name="Имя категории")
+    short_name = models.CharField(verbose_name="Краткое название", null=True)
     documents = models.CharField(verbose_name="Подтверждающие документы")
