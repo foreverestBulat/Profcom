@@ -2,69 +2,85 @@
 {% block content %}
     <br>
     <div class="container">
-        <div class="row">
-            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd">
+        <div class="row" style="padding: 5%">
+            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd; outline-offset: 12px;">
                 <form method="post" action="">
                     <h1>Форма на заполнение профсоюзной помощи</h1>
                     {% csrf_token %}
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="id_group_number">Группа :</label>
-                            {{ form.group_number }}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Форма содержит ошибки:</strong>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
                         </div>
+                    {% endif %}
+                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="id_surname">Фамилия :</label>
                             {{ form.surname }}
                         </div>
-                    </div>
-                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="id_name">Имя :</label>
                             {{ form.name }}
                         </div>
+                    </div>
+                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="id_middle_name">Отчество :</label>
                             {{ form.middle_name }}
                         </div>
-                    </div>
-                    <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="id_study_type">Форма обучения :</label>
-                            {{ form.study_type }}
-                        </div>
-                        <div class="col-md-6">
-                            <label for="id_contact_number">Контактный номер телефона :</label>
-                            {{ form.contact_number }}
+                            <label for="id_birth_date">Дата рождения :</label>
+                            {{ form.birth_date }}
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
+                            <label for="id_cours">Курс :</label>
+                            {{ form.cours }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_group_number">Группа :</label>
+                            {{ form.group_number }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
                             <label for="id_passport_serial">Серия паспорта :</label>
                             {{ form.passport_serial }}
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label for="id_passport_number">Номер паспорта :</label>
                             {{ form.passport_number }}
                         </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="id_issue_by_whom">Кем выдано :</label>
-                            {{ form.issue_by_whom }}
-                        </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label for="id_issue_date">Дата выдачи :</label>
                             {{ form.issue_date }}
                         </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
+                            <label for="id_issue_by_whom">Кем выдано :</label>
+                            {{ form.issue_by_whom }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="id_study_type">Форма обучения :</label>
+                            {{ form.study_type }}
+                        </div>
+                        <div class="col-md-4">
                             <label for="id_inn">ИНН :</label>
                             {{ form.inn }}
                         </div>
-                        <div class="col-md-6">
-                            <label for="id_birth_date">Дата рождения :</label>
-                            {{ form.birth_date }}
+                        <div class="col-md-4">
+                            <label for="id_contact_number">Номер телефона :</label>
+                            {{ form.contact_number }}
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -73,7 +89,7 @@
                             {{ form.address }}
                         </div>
                     </div>
-                    <input type="submit" value="Сгенерировать" class="btn btn-primary">
+                    <input type="submit" value="Сгенерировать" class="btn btn-primary" style="margin: auto; display: block; margin-top: 20px;">
                 </form>
             </div>
         </div>

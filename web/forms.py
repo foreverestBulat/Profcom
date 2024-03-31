@@ -6,18 +6,13 @@ from django.forms import DateInput, TextInput, NumberInput, RadioSelect
 
 
 class UniversityForm(forms.ModelForm):
-    DISABILITY_GROUP_CHOICES = {
-        'нет': 'Нет',
-        '1': '1 группа',
-        '2': '2 группа'
-    }
-
-    YES_NO_CHOICES = {
-        'да': 'Да',
-        'нет': 'Нет',
-    }
-
     class Meta:
+        YES_NO_CHOICES = (('да', 'Да'), ('нет', 'Нет'))
+        DISABILITY_GROUP_CHOICES = {
+            'нет': 'Нет',
+            '1': '1 группа',
+            '2': '2 группа'
+        }
         model = PersonalData
         fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address',
                   'passport_serial', 'passport_number', 'issue_date', 'issue_by_whom', 'snils',
@@ -44,11 +39,11 @@ class UniversityForm(forms.ModelForm):
                 attrs={'class': 'form-check form-label form-select'},
                 choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
             'details_disability': TextInput(attrs={'class': 'form-control form-label'})
+
         }
 
     def clean(self):
         cleaned_data = super().clean()
-
         if len(str(cleaned_data['passport_serial'])) != 4:
             self.add_error('passport_serial', 'Серия должна состоять из 4 цифр')
         if len(str(cleaned_data['passport_number'])) != 6:
@@ -175,11 +170,15 @@ class PersonalDataForm(forms.Form):
         if cleaned_data["contact_number"][0] != "8":
             self.add_error("contact_number", "Номер должен начинаться с 8")
 
-
 class UnionGrantApplicationForm(forms.ModelForm):
     group_number = forms.CharField(
         max_length=10,
         label="Группа",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    cours = forms.CharField(
+        max_length=10,
+        label="Курс",
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     surname = forms.CharField(
@@ -257,6 +256,7 @@ class UnionGrantApplicationForm(forms.ModelForm):
         model = PersonalData
         fields = [
             "group_number",
+            "cours",
             "surname",
             "name",
             "middle_name",

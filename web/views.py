@@ -171,4 +171,6 @@ def union_grant_view(request):
         form = UnionGrantApplicationForm(data=request.POST)
         if form.is_valid():
             print(form.cleaned_data)
+        else:
+            return render(request, "web/union_grant_form.html", {"form": form})
     return render(request, "web/union_grant_form.html", {"form": form})
