@@ -69,6 +69,11 @@ class Generator:
         Generator.Context['surname'] = user.personal_data.surname
         Generator.Context['group_number'] = user.personal_data.group_number
         Generator.Context['cours'] = user.personal_data.cours
+        
+        print(user.personal_data.passport_serial)
+        
+        
+        
         Generator.Context['passport_serial'] = user.personal_data.passport_serial
         Generator.Context['passport_number'] = user.personal_data.passport_number
         Generator.Context['issue_date'] = user.personal_data.issue_date
@@ -84,3 +89,10 @@ class Generator:
         # Generator.Context['type_financial_assistace'] = ''
         # Generator.Context['category_need_documents'] = ''
         # Generator.Context[''] = ''
+        
+    def check_none_values(user: User):
+        print('check')
+        for key, value in user.__dict__.items():
+            print(key)
+            print(value)
+        print('check')

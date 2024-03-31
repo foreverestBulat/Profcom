@@ -1,10 +1,11 @@
 from django import forms
+from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
 
 
-class PersonalDataForm(forms.ModelForm):
+class UniversityForm(forms.ModelForm):
     DISABILITY_GROUP_CHOICES = {
         'нет': 'Нет',
         '1': '1 группа',
@@ -20,7 +21,7 @@ class PersonalDataForm(forms.ModelForm):
         model = PersonalData
         fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address',
                   'passport_serial', 'passport_number', 'issue_date', 'issue_by_whom', 'snils',
-                  'inn', 'disability', 'state_provision', 'contact_number', ]
+                  'inn', 'disability', 'state_provision', 'contact_number', 'details_disability']
         widgets = {
             'name': TextInput(attrs={'class': 'form-control form-label'}),
             'middle_name': TextInput(attrs={'class': 'form-control form-label'}),
@@ -37,33 +38,28 @@ class PersonalDataForm(forms.ModelForm):
             'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'state_provision': RadioSelect(
-                attrs={'class': 'form-check form-label'},
+                attrs={'class': 'form-label'},
                 choices=[('да', 'Да'), ('нет', 'Нет')]),
-            'disability': RadioSelect(
-                attrs={'class': 'form-check form-label'},
-                choices=[('0', 'Нет'), ('1', '1 группа'), ('2', '2 группа')])
+            'disability': forms.Select(
+                attrs={'class': 'form-check form-label form-select'},
+                choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
+            'details_disability': TextInput(attrs={'class': 'form-control form-label'})
         }
 
     def clean(self):
         cleaned_data = super().clean()
-        if len(str(cleaned_data['passport_serial'])) > 4:
-            self.add_error('passport_serial', 'Серия не может быть больше 4 цифр')
-        else:
-            self.add_error('passport_serial', 'Серия не может быть меньше 4 цифр')
-        if len(str(cleaned_data['passport_number'])) > 4:
-            self.add_error('passport_number', 'Номер не может быть больше 6 цифр')
-        else:
-            self.add_error('passport_number', 'Номер не может быть меньше 6 цифр')
-        if len(str(cleaned_data['inn'])) > 4:
-            self.add_error('inn', 'ИНН не может быть больше 12 цифр')
-        else:
-            self.add_error('inn', 'ИНН не может быть меньше 12 цифр')
-        if len(str(cleaned_data['snils'])) > 4:
-            self.add_error('snils', 'СНИЛС не может быть больше 12 цифр')
-        else:
-            self.add_error('snils', 'СНИЛС не может быть меньше 12 цифр')
-        if cleaned_data['contact_number'][0] != '8':
-            self.add_error('contact_number', 'Номер должен начинаться с 8')
+
+        if len(str(cleaned_data['passport_serial'])) != 4:
+            self.add_error('passport_serial', 'Серия должна состоять из 4 цифр')
+        if len(str(cleaned_data['passport_number'])) != 6:
+            self.add_error('passport_number', 'Номер должен состоять из 6 цифр')
+        if len(str(cleaned_data['inn'])) != 10:
+            self.add_error('inn', 'ИНН должен состоять из  10 цифр')
+        if len(str(cleaned_data['snils'])) != 11:
+            self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
+        # if cleaned_data.get('contact_number'[0]) != '8':
+        #     self.add_error('contact_number', 'Номер должен начинаться с 8')
+
 
 
 class AuthForm(forms.Form):
@@ -181,7 +177,6 @@ class PersonalDataForm(forms.Form):
 
 
 class UnionGrantApplicationForm(forms.ModelForm):
-
     group_number = forms.CharField(
         max_length=10,
         label="Группа",

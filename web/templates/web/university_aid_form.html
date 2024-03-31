@@ -1,14 +1,118 @@
 {% extends 'web/base_e.html' %}
 {% block content %}
     <div class="container">
-        <div class="row">
-            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd">
+        <div class="row" style="padding: 5%">
+            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd;">
                 <form method="post" action="">
-                <h1>Форма на заполнение университетской помощи</h1>
-                {% csrf_token %}
-                {{ form.as_p }}
-                <input type="submit" value="Сгенерировать" class="btn btn-primary">
-            </form>
+                    {{ form.non_field_errors }}
+                    <h1>Форма на заполнение университетской помощи</h1>
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Форма содержит ошибки:</strong>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.surname.id_for_label }}">Фамилия</label>
+                            {{ form.surname }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.name.id_for_label }}">Имя</label>
+                            {{ form.name }}
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.middle_name.id_for_label }}">Отчество</label>
+                            {{ form.middle_name }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.birth_date.id_for_label }}">Дата рождения</label>
+                            {{ form.birth_date }}
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.cours.id_for_label }}">Курс</label>
+                            {{ form.cours }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.group_number.id_for_label }}">Группа</label>
+                            {{ form.group_number }}
+                        </div>
+                    </div>
+                    <div>
+                        <label for="{{ form.address.id_for_label }}">Адрес регистрации</label>
+                        {{ form.address }}
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.passport_serial.id_for_label }}">Серия паспорта</label>
+                            {{ form.passport_serial }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.passport_number.id_for_label }}">Номер паспорта</label>
+                            {{ form.passport_number }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.issue_date.id_for_label }}">Дата выдачи</label>
+                            {{ form.issue_date }}
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div>
+                            <label for="{{ form.issue_by_whom.id_for_label }}">Кем выдан</label>
+                            {{ form.issue_by_whom }}
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.inn.id_for_label }}">ИНН</label>
+                            {{ form.inn }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.snils.id_for_label }}">СНИЛС</label>
+                            {{ form.snils }}
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.contact_number.id_for_label }}">Контактный номер</label>
+                            {{ form.contact_number }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.state_provision.id_for_label }}">Полное гос. обеспечение</label>
+                            <div style="margin-left: 15%; margin-top: 3%">
+                                {% for radio in form.state_provision %}
+                                    <div class="form-check-inline btn-xs" style="margin-right: 15%">
+                                    {{ radio }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col">
+                            <label for="{{ form.disability.id_for_label }}">Инвалидность</label>
+                            {{ form.disability }}
+                        </div>
+                        <div class="col">
+                            <label for="{{ form.details_disability.id_for_label }}">Инвалидность по </label>
+                            {{ form.details_disability }}
+                        </div>
+                    </div>
+
+                    <input type="submit" value="Сгенерировать" class="btn btn-primary"
+                           style="margin: auto; display: flex; margin-top: 5%; margin-bottom: 5%">
+                </form>
             </div>
         </div>
     </div>
