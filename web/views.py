@@ -129,7 +129,7 @@ def generator_view(request):
         is_none_fields = True
     else:
         Generator.set_context(user)
-
+        
     if 'export' in request.GET:
         print('export')
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
@@ -159,13 +159,12 @@ def university_aid_view(request):
     if request.method == 'POST':
         form = UniversityForm(data=request.POST)
         if form.is_valid():
-            print(form.cleaned_data)
+            context = form.cleaned_data
             form.save()
-            return HttpResponse("good")
-        return HttpResponse(form.errors.values())
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
+@login_required
 def union_grant_view(request):
     form = UnionGrantApplicationForm()
     if request.method == "POST":

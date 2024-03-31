@@ -38,18 +38,18 @@ class UniversityForm(forms.ModelForm):
             'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'state_provision': RadioSelect(
-                attrs={'class': 'form-check form-label'},
+                attrs={'class': 'form-label'},
                 choices=[('да', 'Да'), ('нет', 'Нет')]),
             'disability': forms.Select(
                 attrs={'class': 'form-check form-label form-select'},
-                choices=[('0', 'Нет'), ('1', '1 группа'), ('2', '2 группа')]),
+                choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
             'details_disability': TextInput(attrs={'class': 'form-control form-label'})
         }
 
     def clean(self):
-        cleaned_data = super(UniversityForm, self).clean()
+        cleaned_data = super().clean()
 
-        if len(str(cleaned_data.get('passport_serial'))) !=4:
+        if len(str(cleaned_data['passport_serial'])) != 4:
             self.add_error('passport_serial', 'Серия должна состоять из 4 цифр')
         if len(str(cleaned_data['passport_number'])) != 6:
             self.add_error('passport_number', 'Номер должен состоять из 6 цифр')
@@ -57,13 +57,9 @@ class UniversityForm(forms.ModelForm):
             self.add_error('inn', 'ИНН должен состоять из  10 цифр')
         if len(str(cleaned_data['snils'])) != 11:
             self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
-        if cleaned_data.get('contact_number')[0] != '8':
-            raise ValidationError(("contact_number', 'Номер должен начинаться с 8"))
-            # self.add_error('contact_number', 'Номер должен начинаться с 8')
-        return cleaned_data
+        # if cleaned_data.get('contact_number'[0]) != '8':
+        #     self.add_error('contact_number', 'Номер должен начинаться с 8')
 
-    # def clean_contact_number(self):
-    #     cotact = self.cleaned_data['contact_number']
 
 
 class AuthForm(forms.Form):
@@ -181,7 +177,6 @@ class PersonalDataForm(forms.Form):
 
 
 class UnionGrantApplicationForm(forms.ModelForm):
-
     group_number = forms.CharField(
         max_length=10,
         label="Группа",
