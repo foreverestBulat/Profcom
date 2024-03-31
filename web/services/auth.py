@@ -10,7 +10,16 @@ from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
 
 def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: dict):
     email = unienv_user_profile["email"]
-    user, _ = User.objects.get_or_create(email=email)
+    id_kfu = unienv_user_profile["id"]
+    name = unienv_user_profile["first_name"]
+    last_name = unienv_user_profile["last_name"]
+    middle_name = unienv_user_profile["middle_name"]
+    cours = unienv_user_profile["course_number"]
+    group_number = unienv_user_profile["student_group"]["title"]
+    personalData, _ = PersonalData.objects.get_or_create(name=name, middle_name=middle_name, surname=last_name,
+                                                         cours=cours, group_number=group_number)
+    user, _ = User.objects.get_or_create(email=email, id_kfu=id_kfu, name=name, last_name=last_name,
+                                         personal_data=personalData)
     login(request, user)
     
 def _get_redirect_uri(request):
@@ -31,8 +40,8 @@ def get_token(request: HttpRequest, code: str) -> str:
         f"{UNIENV_HOST}/oauth/token/",
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         data={
-            "client_id": f'{UNIENV_CLIENT_ID}',
-            "client_secret": UNIENV_CLIENT_SECRET,
+            "client_id": f"{UNIENV_CLIENT_ID}",
+            "client_secret": f"{UNIENV_CLIENT_SECRET}",
             "grant_type": "authorization_code",
             "code": code,
             "redirect_uri": _get_redirect_uri(request),
@@ -56,7 +65,7 @@ def login_my(request: HttpRequest, profile: dict) -> User:
             email=profile['email'],
             name=profile['first_name'],
             last_name=profile['last_name'],
-            personal_data = PersonalData.objects.create(
+            personal_data=PersonalData.objects.create(
                 name=profile['first_name'],
                 surname=profile['last_name'],
                 middle_name=profile['middle_name'],

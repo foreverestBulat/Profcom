@@ -57,8 +57,8 @@ class UniversityForm(forms.ModelForm):
             self.add_error('inn', 'ИНН должен состоять из  10 цифр')
         if len(str(cleaned_data['snils'])) != 11:
             self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
-        if cleaned_data.get('contact_number'[0]) != '8':
-            raise ValidationError(_("contact_number', 'Номер должен начинаться с 8"))
+        if cleaned_data.get('contact_number')[0] != '8':
+            raise ValidationError(("contact_number', 'Номер должен начинаться с 8"))
             # self.add_error('contact_number', 'Номер должен начинаться с 8')
         return cleaned_data
 

@@ -10,14 +10,18 @@ from web.views import (
     generator_view,
     university_aid_view,
     union_grant_view,
-    unienv_auth_callback
+    unienv_auth_callback,
+    university_aid_view,
+    unienv_auth_callback,
+    logout_view
 )
 
 urlpatterns = [
+    path("source/", source_view, name="source"),
     path('', main_view, name='main'),
     path('table_need/state_employees/', table_need_categories_state_employees_view, name='table_need_state_employees'),
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members'),
-    path("source/", source_view, name="source"),
+    path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
     path("choose_type/", choose_type_view, name="choose_type"),
     path("generator_form/", generator_view, name="generator"),
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
@@ -25,5 +29,6 @@ urlpatterns = [
     path('generator_form/university_aid/', university_aid_view, name='gen_form_budget'),
     path('generator_form/export_docx/', generator_view, name='export_docx'),
     path("generator_form/union_grant/", union_grant_view, name="gen_union_grant"),
-    path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback")
+    path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback"),
+    path("logout/", logout_view, name="logout")
 ]
