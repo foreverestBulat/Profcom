@@ -54,23 +54,19 @@ class Generator:
 
 
     def set_categories(self, categories):
-        str_categories = f'{categories[0].name}'
-        for category in categories[1:]:
-            str_categories = f'{str_categories}, {category.name}'
+        str_categories = f''
+        for category in categories:
+            str_categories += f'{category.name},'
         self.data['names_categories'] = str_categories
 
 
-    def set_dop_documents(self, documents, categories):
-        if len(categories) == 0:
-            return
-        
-        str_categories = f'{categories[0].documents}'
-        for category in categories[1:]:
-            str_categories = f'{str_categories}, {category.documents}'
-        
+    def set_dop_documents(self, documents, categories):    
+        str_categories = f''
+        for category in categories:
+            str_categories += f'{category.documents},'
         str_documents = f'{str_categories}'
         for document in documents:
-            str_documents = f'{str_documents}, {document.document_name}'
+            str_documents += f'{document.document_name},'
         self.data['dop_documents'] = str_documents
         
 

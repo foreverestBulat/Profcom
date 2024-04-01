@@ -95,9 +95,14 @@
             </tbody>
         </table>
 
-        <p class="lead text-muted m-4">
+        <p class="lead text-muted m-3">
             Нажмите на категорию, чтобы убрать
         </p>
+        <p class="lead text-muted m-3">
+            Сначала сохраните категории, перед тем как скачать Word файл
+        </p>
+
+        <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить</button>
 
 
         {% if dop_documents != None %}
@@ -112,14 +117,18 @@
         {% endif %}
 
         <p class="lead text-muted m-4">
-            Скачайте файл, распечатайте и отнести заявление в Профбюро нашего института
+            Скачайте файл, распечатайте и отнесите заявление в Профбюро нашего института
         </p>
 
         {% csrf_token %}
         {% comment %} <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить категории</button> {% endcomment %}
         <form action="{% url "export_docx" %}" method>
-            <button type="submit" name="export" value="export" onClick="sendValues()" class="btn btn-primary btn-lg m-4">Скачать</button>
+            <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
         </form>
+
+        <p class="lead text-muted m-3">
+            <b>Предупреждение:</b> Скачайте файл, в течение 10 минут, иначе придется заново сгенерировать файл
+        </p>
     </div>
 
 </div>

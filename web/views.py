@@ -2,7 +2,9 @@ import json
 import urllib.parse
 from django.core.cache import cache
 # from django.apps import apps
-# from django.http import HttpRequest
+from django.contrib.sessions.backends.db import SessionStore
+from django.contrib.sessions.backends.base import SessionBase
+from django.http import HttpRequest
 from django.http import HttpResponse
 # from django.contrib.sites import requests
 # from django.contrib.sessions.models import Session
@@ -35,7 +37,7 @@ from web.models import (
 from web.services.generator import Generator
 
 
-def main_view(request):
+def main_view(request: HttpRequest):
     # form = AuthForm()
     # if request.method == "POST":
     #     form = AuthForm(data=request.POST)
@@ -46,7 +48,9 @@ def main_view(request):
     #         else:
     #             login(request, user)
     #             return redirect('main')
-            
+    
+    
+    request.session.create()
     return render(request, 'web/auth.html', {
         # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
@@ -125,84 +129,50 @@ def choose_type_view(request):
 
 
 #@login_required
-def generator_view(request):
-    data = cache.get('personal_data')
-    
-    print(request.user.is_anonymous)
-
-    assistance_name=cache.get('assistance_name')
-    # assistance_name = request.POST.get('assistance_name')
-    print(assistance_name)
+def generator_view(request: HttpRequest):
     selected_categories = []
     if request.user.is_authenticated:
         user_categories = UserCategories.objects.filter(user=request.user)
         for item in user_categories:
             selected_categories.append(item.category)
-    else:
-        pass
     
-    assis_type = AssistanceTypes.objects.get(identifier='2.2.7')
-    dop_documents = DopDocuments.objects.filter(assistance_type=assis_type)
-    
-    # for doc in documents:
-    #     print(doc.document_name)
-    # print(documents)
-    # context=cache.get('personal_data')
-    # print(context.get('type_form'))
-    gen = Generator(context=cache.get('personal_data'), assistance_type=assis_type)
-    
-    gen.set_data()
-    gen.set_categories(selected_categories)
-    gen.set_dop_documents(dop_documents, selected_categories)
-    
-    # print('names')
-    # print(gen.data['names_categories'])
-    # print('dop')
-    # print(gen.data['dop_documents'])
-    
-    
-    
-    # gen.set_documents(selected_categories)
-    # # gen.set_data()
-    # print('gen_CONTEXT')
-    # print(gen.data)
-    # user = request.user
-    # gen = Generator(user)
-    # Generator.Context['type_financial_assistace'] = assistance_name
-    # # none_fields = user.personal_data.get_none_fields()
-    # is_none_fields = False
-    # if len(none_fields) > 0:
-    #     is_none_fields = True
-    # else:
-    #     Generator.set_context(user)
-        
-    if 'export' in request.GET:
-        print('export')
-        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
-        # gen = Generator(user, '2.2')
-        # gen.generate()
-        gen.fill_template()
-        gen.save(response)
-        return response
-
     if request.method == 'POST':
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
         values = list(map(int, data.get('data[]', [])))
+        
+        cache.set(f'session_key_{request.session.session_key}_categories', values, timeout=600)
         
         if request.user.is_authenticated:
             for user_category in UserCategories.objects.filter(user=request.user):
                 if user_category.category.id not in values:
                     user_category.delete()
             for category_id in values:
-                UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=category_id))
-    
+                UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=category_id))    
+        
+    type = AssistanceTypes.objects.get(identifier='2.2.4')
+    dop_documents = DopDocuments.objects.filter(assistance_type=type)
+    if 'export' in request.GET:
+        values = cache.get(f'session_key_{request.session.session_key}_categories')
+        for category_id in values:
+            selected_categories.append(CategoriesNeed.objects.get(id=category_id))
+        print('export')
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
+        context = cache.get(f'session_key_{request.session.session_key}')
+        gen = Generator(context=context, assistance_type=type)
+        gen.set_data()
+        gen.set_categories(selected_categories)
+        gen.set_dop_documents(dop_documents, selected_categories)
+        gen.fill_template()
+        gen.save(response)
+        return response
+
     return render(
         request,
         "web/generator.html",
         {
-            "assistance_name": assistance_name,
+            # "assistance_name": assistance_name,
             "categories" : CategoriesNeed.objects.all(),
             "selected_categories" : selected_categories,
             "dop_documents" : dop_documents
@@ -213,14 +183,16 @@ def generator_view(request):
 # @login_required
 def university_aid_view(request):
     # cache.set('assistance_name', request.POST.get('assistance_name'))
+    
     form = UniversityForm()
     if request.method == 'POST':
         form = UniversityForm(data=request.POST)
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
-            cache.set('personal_data', form.cleaned_data)
-            form.save()
+            cache.set(f'session_key_{request.session.session_key}', form.cleaned_data, timeout=600)
+            if request.user.is_authenticated:
+                form.save()
             return redirect('generator')
         
     return render(request, 'web/university_aid_form.html', {'form': form})
@@ -235,7 +207,7 @@ def union_grant_view(request):
             # print(form.cleaned_data)
             context = form.cleaned_data
             context['type_form'] = 'grant'
-            cache.set('personal_data', form.cleaned_data)
+            cache.set(f'session_key_{request.session.session_key}', form.cleaned_data, timeout=600)
             return redirect('generator')
         else:
             return render(request, "web/union_grant_form.html", {"form": form})
