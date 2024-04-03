@@ -174,3 +174,22 @@ def union_grant_view(request):
         else:
             return render(request, "web/union_grant_form.html", {"form": form})
     return render(request, "web/union_grant_form.html", {"form": form})
+
+
+def profile_view(request):
+    return render(
+        request,
+        "web/profile.html"
+    )
+
+def primary_view(request):
+    return render(
+        request,
+        "web/primary.html"
+    )
+
+def additional_view(request):
+    return render(
+        request,
+        "web/additional.html"
+    )

@@ -13,12 +13,18 @@ from web.views import (
     unienv_auth_callback,
     university_aid_view,
     unienv_auth_callback,
-    logout_view
+    logout_view,
+    profile_view,
+    primary_view,
+    additional_view,
 )
 
 urlpatterns = [
     path("source/", source_view, name="source"),
     path('', main_view, name='main'),
+    path('profile/', profile_view, name='profile'),
+    path("profile/primary/", primary_view, name="primary"),
+    path("profile/additional/", additional_view, name="additional"),
     path('table_need/state_employees/', table_need_categories_state_employees_view, name='table_need_state_employees'),
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members'),
     path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
