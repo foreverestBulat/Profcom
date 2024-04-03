@@ -129,7 +129,11 @@ def choose_type_view(request):
 
 
 #@login_required
-def generator_view(request: HttpRequest):
+def generator_view(request: HttpRequest):    
+    
+    if not cache.has_key(f'session_key_{request.session.session_key}'):
+        return redirect('source')
+    
     selected_categories = []
     if request.user.is_authenticated:
         user_categories = UserCategories.objects.filter(user=request.user)

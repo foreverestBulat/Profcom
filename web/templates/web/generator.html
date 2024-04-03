@@ -55,11 +55,8 @@
 
 <div class="container">
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
-        <h1>Генератор</h1>
+        <h1 class="text-center">Генератор</h1>
 
-        <p class="lead m-4">
-            Выберите ваши категории и скачайте заявление
-        </p>
 
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle btn-lg m-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -73,6 +70,10 @@
                 {% endfor %}
             </ul>
         </div>
+
+        <p class="lead">
+            Выберите ваши категории и скачайте заявление
+        </p>
 
         <table class="table table-hover">
             <thead>
@@ -95,10 +96,10 @@
             </tbody>
         </table>
 
-        <p class="lead text-muted m-3">
+        <p class="lead text-muted">
             Нажмите на категорию, чтобы убрать
         </p>
-        <p class="lead text-muted m-3">
+        <p class="lead text-muted">
             Сначала сохраните категории, перед тем как скачать Word файл
         </p>
 
