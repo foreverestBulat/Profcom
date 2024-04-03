@@ -1,34 +1,136 @@
 {%extends 'web/base_e.html' %}
 {% block content %}
+
+<script>
+    function addItemToSelection(name, documents, value) {
+        let selectedItems = document.querySelector('.selectedCategories');
+        let existingItem = selectedItems.querySelector(`tr[value="${value}"]`);
+        
+        if (!existingItem) {
+            let tr = document.createElement('tr');
+            tr.setAttribute('value', value);
+            tr.setAttribute('onClick', `deleteItemToSelected(${value})`)
+            console.log(value);
+            let td1 = document.createElement('td');
+            td1.textContent = name;
+            
+            let td2 = document.createElement('td');
+            td2.textContent = documents;
+
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+
+            selectedItems.appendChild(tr);
+        }
+    }
+
+    function deleteItemToSelected(value){
+        let selectedItems = document.querySelector('.selectedCategories');
+        let element = document.querySelector(`.selectedCategories tr[value="${value}"]`);
+
+        if (element) {
+            selectedItems.removeChild(element);
+        }
+    }
+
+    function sendValues(){
+        const trElements = document.querySelectorAll('.selectedCategories tr');
+        const values = Array.from(trElements).map(tr => tr.getAttribute('value'));
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        console.log(values)
+
+        $.ajax({
+            type: 'POST',
+            url: '/generator_form/add_category/',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            data: {
+                'data': values,
+                'csrfmiddlewaretoken': csrftoken
+            }
+        });
+    }
+</script>
+
 <div class="container">
-    <b>ГЕНЕРАТОР</b>
-    <br>
-    <b>{{assistance_name}}</b>
-    <br>
-    <b>{{type}}</b>
+    <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
+        <h1 class="text-center">Генератор</h1>
 
-    {% if is_none_fields  %}
-        <div>Вы не заполнили поля:</div>
-        
-        <div>
-            {% for field in none_fields %}
-                <div>
-                    - {{ field }}
-                </div>
+
+        <div class="dropdown">
+            <button class="btn btn-primary dropdown-toggle btn-lg m-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Категории
+            </button>
+            <ul class="dropdown-menu">
+                {% for category in categories %}
+                <li>
+                    <a class="dropdown-item" onClick="addItemToSelection('{{ category.name }}', '{{ category.documents }}',{{ category.id }})">{{ category.short_name }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <p class="lead">
+            Выберите ваши категории и скачайте заявление
+        </p>
+
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th scope="col">Категория</th>
+                    <th scope="col">Документы</th>
+                </tr>
+            </thead>
+            <tbody class="selectedCategories">
+                {% for category in selected_categories %}
+                    <tr value="{{ category.id }}" onClick="deleteItemToSelected({{ category.id }})">
+                        <td>
+                            {{ category.name }}
+                        </td>
+                        <td>
+                            {{ category.documents }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="lead text-muted">
+            Нажмите на категорию, чтобы убрать
+        </p>
+        <p class="lead text-muted">
+            Сначала сохраните категории, перед тем как скачать Word файл
+        </p>
+
+        <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить</button>
+
+
+        {% if dop_documents != None %}
+        <h2>Дополнительные документы</h2>
+        <ul class="list-group m-4">
+            {% for document in dop_documents %}
+                <li class="list-group-item">
+                    {{ document.document_name }}
+                </li>
             {% endfor %}
-        </div>
-        
-        <div>
-            <a href="{% url "gen_form_budget" %}">Перейти заполнить на материальною помощь от Университета</a>
-        </div>
+        </ul>
+        {% endif %}
 
-        <div>
-            <a href="{% url "gen_union_grant" %}">Перейти заполнить на материальною помощь от Профсоюза</a>
-        </div>
-    {% else %}
-        <form action="{% url "export_docx" %}" method="get">
-            <button type="submit" name="export" value="export">Сгенерировать</button>
+        <p class="lead text-muted m-4">
+            Скачайте файл, распечатайте и отнесите заявление в Профбюро нашего института
+        </p>
+
+        {% csrf_token %}
+        {% comment %} <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить категории</button> {% endcomment %}
+        <form action="{% url "export_docx" %}" method>
+            <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
         </form>
-    {% endif %}
+
+        <p class="lead text-muted m-3">
+            <b>Предупреждение:</b> Скачайте файл, в течение 10 минут, иначе придется заново сгенерировать файл
+        </p>
+    </div>
+
 </div>
 {% endblock %}

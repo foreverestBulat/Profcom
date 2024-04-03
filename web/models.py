@@ -11,6 +11,18 @@ class Application(models.Model):
     date = models.DateField(verbose_name="Дата подачи", default=None)
 
 
+class CategoriesNeed(models.Model):
+    class Select(models.TextChoices):
+        UM = "Union members", "Члены профсоюза"
+        SE = "State employees", "Бюджетники"
+        GC = "General category", "Общая категория"
+
+    role = models.CharField(choices=Select.choices, verbose_name="Роль")
+    name = models.CharField(verbose_name="Имя категории")
+    short_name = models.CharField(verbose_name="Краткое название", null=True)
+    documents = models.CharField(verbose_name="Подтверждающие документы")
+
+
 class PersonalData(models.Model):
     name = models.CharField(verbose_name='Имя', max_length=100, default=None)
     middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None)
@@ -65,13 +77,13 @@ class AssistanceTypes(models.Model):
         max_length=10, verbose_name="Номер", default=None, null=True
     )
 
+    
+class UserCategories(models.Model):
+    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
+    category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    
 
-class CategoriesNeed(models.Model):
-    class Select(models.TextChoices):
-        UM = "Union members", "Члены профсоюза"
-        SE = "State employees", "Бюджетники"
-        GC = "General category", "Общая категория"
-
-    role = models.CharField(choices=Select.choices, verbose_name="Роль")
-    name = models.CharField(verbose_name="Имя категории")
-    documents = models.CharField(verbose_name="Подтверждающие документы")
+class DopDocuments(models.Model):
+    assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Вид помощи", on_delete=models.SET_NULL, null=True)
+    document_name = models.CharField(verbose_name="Доп. документ", null=True)
+    

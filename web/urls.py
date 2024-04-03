@@ -36,5 +36,6 @@ urlpatterns = [
     path('generator_form/export_docx/', generator_view, name='export_docx'),
     path("generator_form/union_grant/", union_grant_view, name="gen_union_grant"),
     path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback"),
-    path("logout/", logout_view, name="logout")
+    path("logout/", logout_view, name="logout"),
+    path("generator_form/add_category/", generator_view, name="add_category")
 ]
