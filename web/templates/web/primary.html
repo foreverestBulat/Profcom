@@ -1,0 +1,36 @@
+{%extends 'web/profile.html' %}
+{% block content %}
+{{ block.super }}
+<div class="row justify-content-md-center">
+<div class="table-need" style="width: 50rem;">
+    <table class="table table-hover table-bordered mt-5">
+        <tbody class="table-group-divider" style="border-top-color:#0069d9">
+            <tr>
+                <th scope="row">ФИО</th>
+                <td>
+                    {{ personaldata.surname }} {{ personaldata.name }} {{ personal.middle_name }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Факультет</th>
+                <td>
+                    {{ personaldata.institute}}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Курс</th>
+                <td>
+                    {{ personaldata.course_number }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Группа</th>
+                <td>
+                    {{ personaldata.student_group }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</div>
+{% endblock %}

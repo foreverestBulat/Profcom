@@ -1,0 +1,58 @@
+{%extends 'web/profile.html' %}
+{% block content %}
+{{ block.super }}
+<div class="row justify-content-md-center">
+<div class="table-need" style="width: 50rem;">
+    <table class="table table-hover table-bordered mt-5">
+        <tbody class="table-group-divider" style="border-top-color:#0069d9">
+            <tr>
+                <th scope="row">Дата рождения</th>
+                <td>
+                    {{ personaldata.institute}}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Паспорт</th>
+                <td>
+                    {{ personaldata.surname }} {{ personaldata.name }} {{ personal.middle_name }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">СНИЛС</th>
+                <td>
+                    {{ personaldata.institute}}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">ИНН</th>
+                <td>
+                    {{ personaldata.course_number }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Номер телефона</th>
+                <td>
+                    {{ personaldata.student_group }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Адрес прописки</th>
+                <td>
+                    {{ personaldata.student_group }}
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Адрес проживания</th>
+                <td>
+                    {{ personaldata.student_group }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="row justify-content-md-center">
+        <button class="btn btn-outline-primary" style="border-color: #0069d9;">Редактировать</button>
+    </div>
+</div>
+
+</div>
+{% endblock %}
