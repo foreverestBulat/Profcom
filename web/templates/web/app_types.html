@@ -1,5 +1,18 @@
 {%extends 'web/base_e.html' %}
 {% block content %}
+
+<script>
+    function editBtn(value, type){
+        let a = document.querySelector('.btn-outline-primary');
+        console.log(type)
+        if (type == 'U'){
+            a.setAttribute('href', `/generator_form/university_aid/${value}/`)
+        } else {
+            a.setAttribute('href', `/generator_form/union_grant/${value}/`)
+        }
+    }
+</script>
+
 <div class="container mt-5">
     <div class="row justify-content-md-center mt-5 mb-5 ">
     <div class="card shadow mb-3" style="width: 60rem; border-color: #0069d9">
@@ -19,7 +32,7 @@
                                 <input hidden name="type" value="{{type}}">
                                 {% for assistance in assistances%}
                                 <input class="form-check-input" type="radio" id="{{assistance.id}}" name="assistance_name" value="{{assistance.name}}">
-                                <label class="form-check-label" for="{{assistance.id}}">
+                                <label onClick="editBtn({{ assistance.id }}, '{{ type }}')" class="form-check-label" for="{{assistance.id}}">
                                     {% if assistance.identifier %}
                                         {{assistance.identifier}}
                                     {%endif%}
@@ -29,17 +42,10 @@
                                 <br>
                                 {% endfor %}
                                 <div class="d-grid gap-2">
-                                    {% if type == "U" %}
-                                    <div>
-                                        <a href="{% url "gen_form_budget" %}" class="btn btn-outline-primary">Выбрать</a>
+                                    <div class="funcBtn">
+                                        <a class="btn btn-outline-primary">Выбрать</a>
                                     </div>
-                                    {% else %}
-                                    <div>
-                                        <a href="{% url "gen_union_grant" %}" class="btn btn-outline-primary">Выбрать</a>
-                                    </div>
-                                    {%endif %}
-                                <!-- <button class="btn btn-outline-primary" type="submit" value="Выбрать">Выбрать</button>
-                                </div> -->
+                                </div>
                             </form>
                         </div>
                     </div>

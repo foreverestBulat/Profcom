@@ -1,13 +1,9 @@
 import json
 import urllib.parse
 from django.core.cache import cache
-# from django.apps import apps
-from django.contrib.sessions.backends.db import SessionStore
-from django.contrib.sessions.backends.base import SessionBase
+from django.views import View
 from django.http import HttpRequest
 from django.http import HttpResponse
-# from django.contrib.sites import requests
-# from django.contrib.sessions.models import Session
 from django.db.models import Q
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, redirect
@@ -31,7 +27,9 @@ from web.models import (
     PersonalData,
     AssistanceTypes,
     UserCategories,
-    DopDocuments
+    AssistanceDocuments,
+    CategoriesDocuments,
+    Document
 )
 
 from web.services.generator import Generator
@@ -50,7 +48,9 @@ def main_view(request: HttpRequest):
     #             return redirect('main')
     
     
-    request.session.create()
+    if request.session.session_key is None:
+        request.session.create()
+        request.session.set_expiry(86400)
     return render(request, 'web/auth.html', {
         # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
@@ -95,14 +95,14 @@ def unienv_auth_callback(request):
 
 
 def source_view(request):
-    # print(request.user.name)
     return render(
         request,
         "web/source.html"
     )
 
 
-def logout_view(request):
+def logout_view(request: HttpRequest):
+    request.session.delete()
     logout(request)
     return redirect('main')
 
@@ -128,90 +128,176 @@ def choose_type_view(request):
     )
 
 
-#@login_required
-def generator_view(request: HttpRequest):    
+class GeneratorView(View):
+    template_name = 'generator.html'
     
-    if not cache.has_key(f'session_key_{request.session.session_key}'):
-        return redirect('source')
+    def get(self, request):
+        if not cache.has_key(f'data_{request.session.session_key}'):
+            return redirect('source')
+        cache_data = cache.get(f'data_{request.session.session_key}')
+        if cache_data is None:
+            return redirect('source')
+        
+        selected_categories = []
+        if request.user.is_authenticated:
+            user_categories = UserCategories.objects.filter(user=request.user)
+            for item in user_categories:
+                selected_categories.append(item.category)
+
+        if 'values' in cache_data:
+            values = cache_data['values']
+            for category in selected_categories:
+                if category.id not in values:
+                    values.append(category.id)
+            for item in values:
+                category = CategoriesNeed.objects.get(id=item)
+                if category not in selected_categories:
+                    selected_categories.append(CategoriesNeed.objects.get(id=item))
+            cache_data['values'] = values
+            cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
+        
+        # if 'app_documents' in cache_data:
+        #     values = cache_data['app_documents']
+        #     print(values)
+        #     for id in values:
+        #         application_documents.append(Document.objects.get(id=id))
+
+        application_documents = []
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+        for doc in AssistanceDocuments.objects.filter(assistance_type=type):
+            if doc.document not in application_documents:
+                application_documents.append(doc.document)
+        
+        groups_select_documents = []
+        number_group = 0
+        for category in selected_categories:
+            category_documents = []
+            documents = CategoriesDocuments.objects.filter(category=category)
+            for doc in documents:
+                if not doc.document.is_choice:
+                    application_documents.append(doc.document)
+                else:
+                    category_documents.append(doc.document)
+            if len(category_documents) > 0:
+                groups_select_documents.append(category_documents)
+
+        
+        if 'export' in request.GET:
+            return self._export_docx(cache_data, selected_categories)
+        
+        selected_categories.remove(None)
+        category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
+        return render(
+            request,
+            f"web/{self.template_name}",
+            {
+                "assistance_type": type,
+                "categories" : CategoriesNeed.objects.filter(Q(role=category_role) | Q(role=CategoriesNeed.Select.GC)),
+                "selected_categories" : selected_categories,
+                "dop_documents" : application_documents,
+                "groups_select_documents": groups_select_documents
+            }
+        )
     
-    selected_categories = []
-    if request.user.is_authenticated:
-        user_categories = UserCategories.objects.filter(user=request.user)
-        for item in user_categories:
-            selected_categories.append(item.category)
+    def _add_category(self, request, cache_data, value):
+        if 'values' not in cache_data:
+            cache_data['values'] = [value, ]
+        else: 
+            cache_data['values'].append(value)
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
+        if request.user.is_authenticated:
+            UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=value))
     
-    if request.method == 'POST':
+    def _select_document(self, request, cache_data, value):
+        if 'app_documents' not in cache_data:
+            cache_data['app_documents'] = [value, ]
+        else:
+            cache_data['app_documents'].append(value)
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
+    
+    def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
-        values = list(map(int, data.get('data[]', [])))
+        value = int(data.get('data')[0])
+        cache_data = cache.get(f'data_{request.session.session_key}')
+        if cache_data is None:
+            return redirect('source')
+        if request.path.endswith('add_category/'):
+            self._add_category(request, cache_data, value)
+        elif request.path.endswith('select_document/'):
+            self._select_document(request, cache_data, value)
+        # print(cache_data)
+        return HttpResponse(status=200)
+    
+    def delete(self, request):
+        decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
+        data = json.loads(json.dumps(decoded_data))
+        value = int(data.get('data')[0])
+        cache_data = cache.get(f'data_{request.session.session_key}')
         
-        cache.set(f'session_key_{request.session.session_key}_categories', values, timeout=600)
-        
+        if cache_data is None:
+            return redirect('source')
+
+        if 'values' in cache_data and len(cache_data['values']) > 0:
+            cache_data['values'].remove(value)
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         if request.user.is_authenticated:
-            for user_category in UserCategories.objects.filter(user=request.user):
-                if user_category.category.id not in values:
-                    user_category.delete()
-            for category_id in values:
-                UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=category_id))    
+            UserCategories.objects.get(user=request.user, category=CategoriesNeed.objects.get(id=value)).delete()
+        return HttpResponse(status=200)
+    
+    def _export_docx(self, cache_data, selected_categories):
+        print(cache_data['app_documents'])
         
-    type = AssistanceTypes.objects.get(identifier='2.2.4')
-    dop_documents = DopDocuments.objects.filter(assistance_type=type)
-    if 'export' in request.GET:
-        values = cache.get(f'session_key_{request.session.session_key}_categories')
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+        dop_documents = [] # DopDocuments.objects.filter(assistance_type=type)
+        values = [] if 'values' not in cache_data else cache_data['values']
         for category_id in values:
-            selected_categories.append(CategoriesNeed.objects.get(id=category_id))
-        print('export')
+            category = CategoriesNeed.objects.get(id=category_id)
+            if category not in selected_categories:
+                selected_categories.append(CategoriesNeed.objects.get(id=category_id))
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
-        context = cache.get(f'session_key_{request.session.session_key}')
+        context = cache_data['context']
         gen = Generator(context=context, assistance_type=type)
         gen.set_data()
         gen.set_categories(selected_categories)
         gen.set_dop_documents(dop_documents, selected_categories)
         gen.fill_template()
         gen.save(response)
-        return response
-
-    return render(
-        request,
-        "web/generator.html",
-        {
-            # "assistance_name": assistance_name,
-            "categories" : CategoriesNeed.objects.all(),
-            "selected_categories" : selected_categories,
-            "dop_documents" : dop_documents
-        }
-    )
+        return response 
 
 
-# @login_required
-def university_aid_view(request):
-    # cache.set('assistance_name', request.POST.get('assistance_name'))
+def university_aid_view(request, id=None):
+    if id is None:
+        return redirect('source')
+    cache_data = { 'assistance_id': id, }
     
-    form = UniversityForm()
+    form = UniversityForm() if request.user.is_anonymous else UniversityForm(instance=request.user.personal_data)
     if request.method == 'POST':
-        form = UniversityForm(data=request.POST)
+        form = UniversityForm(data=request.POST) if request.user.is_anonymous else UniversityForm(data=request.POST, instance=request.user.personal_data)
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
-            cache.set(f'session_key_{request.session.session_key}', form.cleaned_data, timeout=600)
+            cache_data['context'] = context
+            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
             if request.user.is_authenticated:
                 form.save()
             return redirect('generator')
-        
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
-@login_required
-def union_grant_view(request):
+def union_grant_view(request, id=None):
+    if id is None:
+        return redirect('source')
+    cache_data = { 'assistance_id': id, }
     form = UnionGrantApplicationForm()
     if request.method == "POST":
         form = UnionGrantApplicationForm(data=request.POST)
         if form.is_valid():
-            # print(form.cleaned_data)
             context = form.cleaned_data
             context['type_form'] = 'grant'
-            cache.set(f'session_key_{request.session.session_key}', form.cleaned_data, timeout=600)
+            cache_data['context'] = context
+            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
             return redirect('generator')
         else:
             return render(request, "web/union_grant_form.html", {"form": form})
@@ -224,11 +310,13 @@ def profile_view(request):
         "web/profile.html"
     )
 
+
 def primary_view(request):
     return render(
         request,
         "web/primary.html"
     )
+
 
 def additional_view(request):
     return render(

@@ -18,10 +18,6 @@ class Generator:
         'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
         'documents', 'dop_documents', 'names_categories'
     ]
-    # templates = {
-    #     'university': 'template_2.2',
-    #     'prof': 'template_prof'
-    # } 
     
     def __init__(self, context, assistance_type: AssistanceTypes):
         # budget - True, prof - False
