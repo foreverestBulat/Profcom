@@ -72,6 +72,7 @@ class UniversityForm(forms.ModelForm):
             self.add_error('disability', 'Укажите подробности инвалидности')
 
 
+
 class AuthForm(forms.Form):
     email = forms.EmailField(required=True)
     password = forms.CharField(widget=forms.PasswordInput, required=True)
