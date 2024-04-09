@@ -5,6 +5,7 @@ from django.views import View
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.db.models import Q
+from django.core.serializers import serialize
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
@@ -107,7 +108,6 @@ def logout_view(request: HttpRequest):
     return redirect('main')
 
 
-#@login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
@@ -129,7 +129,7 @@ def choose_type_view(request):
 
 
 class GeneratorView(View):
-    template_name = 'generator.html'
+    template_name = 'generator_2.html'
     
     def get(self, request):
         if not cache.has_key(f'data_{request.session.session_key}'):
@@ -142,51 +142,45 @@ class GeneratorView(View):
         if request.user.is_authenticated:
             user_categories = UserCategories.objects.filter(user=request.user)
             for item in user_categories:
-                selected_categories.append(item.category)
+                if (item.category is not None):
+                    selected_categories.append(item.category)
 
-        if 'values' in cache_data:
-            values = cache_data['values']
+        if 'values' not in cache_data:
+            values = []
             for category in selected_categories:
-                if category.id not in values:
-                    values.append(category.id)
-            for item in values:
-                category = CategoriesNeed.objects.get(id=item)
-                if category not in selected_categories:
-                    selected_categories.append(CategoriesNeed.objects.get(id=item))
+                values.append(category.id)
             cache_data['values'] = values
-            cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
-        
-        # if 'app_documents' in cache_data:
-        #     values = cache_data['app_documents']
-        #     print(values)
-        #     for id in values:
-        #         application_documents.append(Document.objects.get(id=id))
 
         application_documents = []
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         for doc in AssistanceDocuments.objects.filter(assistance_type=type):
             if doc.document not in application_documents:
                 application_documents.append(doc.document)
-        
-        groups_select_documents = []
-        number_group = 0
+            if 'app_documents' in cache_data:
+                if doc.document.id not in cache_data['app_documents']:
+                    cache_data['app_documents'].append(doc.document.id)
+            else:
+                cache_data['app_documents'] = [doc.document.id, ]
+                
+        groups = []
+        docs_cats = []
         for category in selected_categories:
-            category_documents = []
-            documents = CategoriesDocuments.objects.filter(category=category)
-            for doc in documents:
-                if not doc.document.is_choice:
-                    application_documents.append(doc.document)
+            group = []
+            for cat_doc in CategoriesDocuments.objects.filter(category=category):
+                if cat_doc.document.is_choice:
+                    group.append(cat_doc)
                 else:
-                    category_documents.append(doc.document)
-            if len(category_documents) > 0:
-                groups_select_documents.append(category_documents)
-
+                    docs_cats.append(cat_doc)
+            groups.append(group)
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         
         if 'export' in request.GET:
-            return self._export_docx(cache_data, selected_categories)
+            return self._export_docx(cache_data)
         
-        selected_categories.remove(None)
         category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
+        
+        all_documents_json = serialize('json', Document.objects.all())
+        all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
         return render(
             request,
             f"web/{self.template_name}",
@@ -195,73 +189,81 @@ class GeneratorView(View):
                 "categories" : CategoriesNeed.objects.filter(Q(role=category_role) | Q(role=CategoriesNeed.Select.GC)),
                 "selected_categories" : selected_categories,
                 "dop_documents" : application_documents,
-                "groups_select_documents": groups_select_documents
+                "docs_cats": docs_cats,
+                "groups" : groups,
+                "all_documents": all_documents_json,
+                "all_categories_documents": all_categories_documents_json
             }
         )
     
-    def _add_category(self, request, cache_data, value):
+    def _add_category(self, request, cache_data, data):
+        id_category = int(data['data[idCategory]'][0])
         if 'values' not in cache_data:
-            cache_data['values'] = [value, ]
+            cache_data['values'] = [id_category, ]
         else: 
-            cache_data['values'].append(value)
+            cache_data['values'].append(id_category)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         if request.user.is_authenticated:
-            UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=value))
-    
-    def _select_document(self, request, cache_data, value):
-        if 'app_documents' not in cache_data:
-            cache_data['app_documents'] = [value, ]
-        else:
-            cache_data['app_documents'].append(value)
-        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
+            UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=id_category))
+        
+        if 'data[docs][]' in data:
+            cache_data['app_documents'] = list(map(int, data['data[docs][]']))
+        return cache_data
+        
+    def _edit_documents(self, name_key, cache_data, data):
+        docs = list(map(int, data[name_key]))
+        cache_data['app_documents'] = docs
+        return cache_data
     
     def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
-        value = int(data.get('data')[0])
         cache_data = cache.get(f'data_{request.session.session_key}')
         if cache_data is None:
             return redirect('source')
         if request.path.endswith('add_category/'):
-            self._add_category(request, cache_data, value)
-        elif request.path.endswith('select_document/'):
-            self._select_document(request, cache_data, value)
-        # print(cache_data)
+            cache_data = self._add_category(request, cache_data, data)
+        elif request.path.endswith('edit_documents/'):
+            cache_data = self._edit_documents('data[]', cache_data, data)
+            
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         return HttpResponse(status=200)
     
     def delete(self, request):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
-        value = int(data.get('data')[0])
         cache_data = cache.get(f'data_{request.session.session_key}')
-        
         if cache_data is None:
             return redirect('source')
-
+        id_category = int(data['data[idCategory]'][0])
         if 'values' in cache_data and len(cache_data['values']) > 0:
-            cache_data['values'].remove(value)
-        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
+            cache_data['values'].remove(id_category)
         if request.user.is_authenticated:
-            UserCategories.objects.get(user=request.user, category=CategoriesNeed.objects.get(id=value)).delete()
+            UserCategories.objects.get(user=request.user, category=CategoriesNeed.objects.get(id=id_category)).delete()
+            
+        if 'data[docs][]' in data:
+            cache_data = self._edit_documents('data[docs][]', cache_data, data)
+        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         return HttpResponse(status=200)
     
-    def _export_docx(self, cache_data, selected_categories):
-        print(cache_data['app_documents'])
-        
+    def _export_docx(self, cache_data):
+        selected_categories = list(set(cache_data['values']))
+        application_documents = list(set(cache_data['app_documents']))
+        writing_categories = []
+        for category_id in selected_categories:
+            writing = CategoriesDocuments.objects.filter(category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
+            writing_categories.append(writing)
+        writing_docs = []
+        for doc_id in application_documents:
+            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-        dop_documents = [] # DopDocuments.objects.filter(assistance_type=type)
-        values = [] if 'values' not in cache_data else cache_data['values']
-        for category_id in values:
-            category = CategoriesNeed.objects.get(id=category_id)
-            if category not in selected_categories:
-                selected_categories.append(CategoriesNeed.objects.get(id=category_id))
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
         gen = Generator(context=context, assistance_type=type)
         gen.set_data()
-        gen.set_categories(selected_categories)
-        gen.set_dop_documents(dop_documents, selected_categories)
+        gen.set_categories(writing_categories)
+        gen.set_documents(writing_docs)
         gen.fill_template()
         gen.save(response)
         return response 

@@ -40,6 +40,8 @@ urlpatterns = [
     path("logout/", logout_view, name="logout"),
     path("generator_form/add_category/", GeneratorView.as_view(), name="add_category"),
     path("generator_form/delete_category/", GeneratorView.as_view(), name="delete_category"),
-    path("generator_form/select_document/", GeneratorView.as_view(), name="select_document"),
-    path("generator_form/delete_document/", GeneratorView.as_view(), name="delete_document"),
+    path("generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents")
+    # path("generator_form/select_document/", GeneratorView.as_view(), name="select_document"),
+    # path("generator_form/delete_document/", GeneratorView.as_view(), name="delete_document"),
+    # path("generator_form/add_document/", GeneratorView.as_view(), name="add_document"),
 ]

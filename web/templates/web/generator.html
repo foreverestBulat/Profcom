@@ -2,10 +2,13 @@
 {% block content %}
 
 <script>
+    const docs = {{ all_documents | safe }}
+    const docsCategories = {{ all_categories_documents | safe }}
+
     function addItemToSelection(name, documents, value) {
         let selectedItems = document.querySelector('.selectedCategories');
         let existingItem = selectedItems.querySelector(`tr[value="${value}"]`);
-        
+
         if (!existingItem) {
             let tr = document.createElement('tr');
             tr.setAttribute('value', value);
@@ -31,6 +34,55 @@
             selectedItems.appendChild(tr);
             console.log(value)
             sendAnswer('POST', '/generator_form/add_category/', value)
+
+            // sadfffffffffffffffffffff
+
+            let selectedCategories = document.querySelector('.selected-documents-categories')
+            let divDocSelectCategories = document.querySelector('.documents-categories-select')
+            console.log('---------------------------------DIV')
+            console.log(divDocSelectCategories)
+            
+            let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == value)
+            console.log(docsAdd[0])
+            
+            i = 0
+            let ul = document.createElement('ul')
+            ul.setAttribute('class', `list-group m-4 documents-categories-${divDocSelectCategories.children.length}`)
+            ul.setAttribute('value', divDocSelectCategories.children.length)
+            // list-group m-4 documents-categories-{{ forloop.counter }}
+            while (docsAdd.length > i){
+                let li = document.createElement('li')
+                li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between document-category')
+                console.log('-------------------------------------')
+                // console.log(docsAdd[i].fields.document)
+                // console.log(docsAdd[i].fields.category)
+                let docOne = docs.filter((doc) => doc.pk == docsAdd[i].fields.document)[0]
+
+                li.textContent = docOne.fields.writing_document
+                if (docOne.fields.is_choice){
+                    console.log(true)
+                    a = document.createElement('a')
+                    a.setAttribute('class', 'btn btn-primary')
+                    // {{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}'
+                    a.setAttribute('onClick', `selectDocument(${docOne.pk}, ${divDocSelectCategories.children.length}, "${docOne.fields.writing_document}")`)
+                    a.textContent = 'Выбрать'
+                    li.appendChild(a)
+                    console.log(li)
+                    ul.appendChild(li)
+                }
+                else{
+                    console.log(false)
+                    console.log(li)
+                    selectedCategories.append(li)
+                }
+                
+                i++
+            }
+            if (ul.children.length > 0){
+                divDocSelectCategories.append(ul)
+            }
+
+
         }
     }
 
@@ -150,23 +202,25 @@
         <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
                 <li class="list-group-item">
-                    {{ document.writing_document }}
+                    {{ document.writing_document }} - {{ document.id }}
                 </li>
             {% endfor %}
         </ul>
         {% endif %}
 
         <h2 class="text-center">Выберите документы:</h2>
+        <div class="documents-categories-select">
         {% for group in groups_select_documents %}
-            <ul value="" class="list-group m-4 documents-categories-{{ forloop.counter }}">
+            <ul value="{{ forloop.counter }}" class="list-group m-4 documents-categories-{{ forloop.counter }}">
                 {% for document in group %}
                     <li value="{{ document.id }}" class="list-group-item align-items-center d-flex justify-content-between document-category">
-                        {{ document.writing_document }}
-                        <a  onClick="selectDocument({{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}')" class="btn btn-primary align-right">Выбрать</a>
+                        {{ document.writing_document }} - {{ document.id }}
+                        <a onClick="selectDocument({{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}')" class="btn btn-primary align-right">Выбрать</a>
                     </li>
                 {% endfor %}
             </ul>
-        {% endfor %}
+            {% endfor %}
+        </div>
 
         <p class="lead text-muted m-4">
             Скачайте файл, распечатайте и отнесите заявление в Профбюро вашего института
