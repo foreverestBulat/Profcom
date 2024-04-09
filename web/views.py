@@ -328,8 +328,12 @@ def university_aid_view(request, id=None):
         }
         form = UniversityForm(initial=data_initial)
     if request.method == 'POST':
-        instance = PersonalData.objects.get(id=request.user.personal_data_id)
-        form = UniversityForm(data=request.POST, instance=instance)
+        if request.user.is_authenticated:
+            instance = PersonalData.objects.get(id=request.user.personal_data_id)
+            form = UniversityForm(data=request.POST, instance=instance)
+        else:
+            form = UniversityForm(data=request.POST)
+            
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
