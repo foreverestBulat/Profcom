@@ -252,7 +252,7 @@ def edit_data_view(request):
         form = ProfileForm(data=request.POST)
         if form.is_valid():
             birth_date = form.cleaned_data["birth_date"]
-            adress = form.cleaned_data["adress"]
+            address = form.cleaned_data["address"]
             passport_serial = form.cleaned_data["passport_serial"]
             passport_number = form.cleaned_data["passport_number"]
             issue_date = form.cleaned_data["issue_date"]
@@ -265,7 +265,7 @@ def edit_data_view(request):
             contact_number = form.cleaned_data["contact_number"]
 
             personal_data.birth_date = birth_date
-            personal_data.adress = adress
+            personal_data.address = address
             personal_data.passport_serial = passport_serial
             personal_data.passport_number = passport_number
             personal_data.issue_date = issue_date

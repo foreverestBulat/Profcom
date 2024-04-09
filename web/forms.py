@@ -318,7 +318,7 @@ class ProfileForm(forms.Form):
         label="Форма обучения",
         widget=forms.Select(attrs={"class": "form-control"}),
     )
-    adress = forms.CharField(
+    address = forms.CharField(
         max_length=256,
         label="Адрес проживания",
         widget=forms.TextInput(attrs={"class": "form-control"}),
