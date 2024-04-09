@@ -93,7 +93,7 @@ class Generator:
     def save(self, response: HttpResponse):
         self.doc.save(response)
     
-    def save_pdf(self, response: HttpResponse):
+    def save_pdf(self):
         # temp_docx = BytesIO()
         self.doc.save('input.docx')
         convert('input.docx', 'document.pdf')

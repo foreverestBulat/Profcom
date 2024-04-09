@@ -291,11 +291,11 @@ class GeneratorView(View):
         gen.set_categories(writing_categories)
         gen.set_documents(writing_docs)
         gen.fill_template()
-        response = gen.save_pdf(response)
+        response = gen.save_pdf()
         return response
 
 
-def university_aid_view(request):
+def university_aid_view(request, id=None):
     if id is None:
         return redirect('source')
     cache_data = { 'assistance_id': id, }
