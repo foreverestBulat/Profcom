@@ -214,6 +214,7 @@ class UnionGrantApplicationForm(forms.ModelForm):
     middle_name = forms.CharField(
         max_length=100,
         label="Отчество",
+        required=False,
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     study_type = forms.ChoiceField(
@@ -224,9 +225,8 @@ class UnionGrantApplicationForm(forms.ModelForm):
     address = forms.CharField(
         max_length=256,
         label="Адрес проживания",
-        widget=forms.TextInput(attrs={"class": "form-control"}),
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Адрес места где вы фактически проживаете"}),
     )
-
     passport_serial = forms.IntegerField(
         label="Серия паспорта",
         widget=forms.NumberInput(attrs={"class": "form-control"}),
@@ -265,11 +265,11 @@ class UnionGrantApplicationForm(forms.ModelForm):
             self.add_error("passport_number", "Номер должен состоять из 6 цифр")
         if len(str(cleaned_data["inn"])) != 12:
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
-        if len(str(cleaned_data["contact_number"])) != 11 or not cleaned_data[
+        if len(str(cleaned_data["contact_number"])) != 10 or not cleaned_data[
             "contact_number"
-        ].startswith("8"):
+        ].startswith("9"):
             self.add_error(
-                "contact_number", 'Номер должен состоять из 11 цифр и начинаться с "8"'
+                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "8"'
             )
 
     class Meta:
