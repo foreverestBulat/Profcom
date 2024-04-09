@@ -341,7 +341,9 @@ def university_aid_view(request, id=None):
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
             if request.user.is_authenticated:
+                print(context)
                 form.save()
+            print(context)
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 
