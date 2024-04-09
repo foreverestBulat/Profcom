@@ -52,6 +52,8 @@ def main_view(request: HttpRequest):
     if request.session.session_key is None:
         request.session.create()
         request.session.set_expiry(86400)
+
+    request.session.create()
     return render(request, 'web/auth.html', {
         # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
@@ -293,21 +295,47 @@ class GeneratorView(View):
         return response
 
 
-def university_aid_view(request, id=None):
+def university_aid_view(request):
     if id is None:
         return redirect('source')
     cache_data = { 'assistance_id': id, }
-    
-    form = UniversityForm() if request.user.is_anonymous else UniversityForm(instance=request.user.personal_data)
+
+    form = UniversityForm()
+    if request.user.is_authenticated:
+        personal_data = request.user.personal_data
+        try:
+            personal_data_form = PersonalData.objects.get(id=personal_data.id)
+        except:
+            print("такого пользователя нет")
+        data_initial = {
+            'name': personal_data_form.name,
+            'middle_name': personal_data_form.middle_name,
+            'surname': personal_data_form.surname,
+            'cours': personal_data_form.cours,
+            'group_number': personal_data_form.group_number,
+            'birth_date': personal_data_form.birth_date,
+            'address': personal_data_form.address,
+            'passport_serial': personal_data_form.passport_serial,
+            'passport_number': personal_data_form.passport_number,
+            'issue_date': personal_data_form.issue_date,
+            'issue_by_whom': personal_data_form.issue_by_whom,
+            'inn': personal_data_form.inn,
+            'snils': personal_data_form.snils,
+            'disability': personal_data_form.disability,
+            'state_provision': personal_data_form.state_provision,
+            'contact_number': personal_data_form.contact_number,
+            'details_disability': personal_data_form.details_disability,
+        }
+        form = UniversityForm(initial=data_initial)
     if request.method == 'POST':
-        form = UniversityForm(data=request.POST) if request.user.is_anonymous else UniversityForm(data=request.POST, instance=request.user.personal_data)
+        instance = PersonalData.objects.get(id=request.user.personal_data_id)
+        form = UniversityForm(data=request.POST, instance=instance)
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
-            if request.user.is_authenticated:
-                form.save()
+            form.save()
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 
