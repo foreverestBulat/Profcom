@@ -61,9 +61,12 @@ class UniversityForm(forms.ModelForm):
         if cleaned_data.get('contact_number')[0] != '8':
             if cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1] != '+7':
                 self.add_error('contact_number', 'Номер должен начаинаться с 8 или +7')
-        if len(str(cleaned_data['contact_number']).replace('+', '')) != 11:
-            print(type(cleaned_data['contact_number']).replace('+', ''))
-            self.add_error('contact_number', 'Длина номера должна состовлять 11 цифр')
+        try:
+            if len(str(cleaned_data['contact_number']).replace('+', '')) != 11:
+                print(type(cleaned_data['contact_number']).replace('+', ''))
+                self.add_error('contact_number', 'Длина номера должна состовлять 11 цифр')
+        except:
+            print("цифры")
         # if str(cleaned_data['contact_number']).replace('+', '').isdigit():
         #     print("----")
         # else:
