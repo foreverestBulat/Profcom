@@ -270,3 +270,81 @@ class UnionGrantApplicationForm(forms.ModelForm):
             "birth_date",
             "contact_number",
         ]
+
+
+class ProfileForm(forms.Form):
+    birth_date = forms.DateField(
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+        label="Дата рождения",
+    )
+    passport_serial = forms.IntegerField(
+        label="Серия паспорта",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
+    passport_number = forms.IntegerField(
+        label="Номер паспорта",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
+    issue_date = forms.DateField(
+        label="Дата выдачи",
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+    )
+    issue_by_whom = forms.CharField(
+        label="Кем выдано",
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    inn = forms.IntegerField(
+        label="ИНН",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
+    snils = forms.IntegerField(
+        label="СНИЛС",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
+    disability = forms.CharField(
+        max_length=100,
+        required=False,
+        label="Инвалидность",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    state_provision = forms.ChoiceField(
+        choices=[("да", "Да"), ("нет", "Нет")],
+        widget=forms.RadioSelect(attrs={"class": "form-check form-label"}),
+        label="Государственное обеспечение",
+    )
+    study_type = forms.ChoiceField(
+        choices=[("budget", "Бюджет"), ("contract", "Контракт")],
+        label="Форма обучения",
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+    adress = forms.CharField(
+        max_length=256,
+        label="Адрес проживания",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    contact_number = forms.CharField(
+        max_length=512,
+        label="Контактный номер телефона",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if len(str(cleaned_data["passport_serial"])) != 4:
+            self.add_error("passport_serial", "Серия не может быть больше 4 цифр")
+        if len(str(cleaned_data["passport_number"])) != 6:
+            self.add_error("passport_number", "Номер не может быть меньше 6 цифр")
+        if len(str(cleaned_data["inn"])) != 12:
+            self.add_error("inn", "ИНН не может быть больше 12 цифр")
+        if len(str(cleaned_data["snils"])) != 12:
+            self.add_error("snils", "СНИЛС не может быть больше 12 цифр")
+        if cleaned_data["contact_number"][0] != "8":
+            self.add_error("contact_number", "Номер должен начинаться с 8")
+
+    class Meta:
+        model = PersonalData
+        fields = ("birth_date", "passport_serial", "passport_number",
+                  "issue_date", "issue_by_whom", "inn", "snils", "disability",
+                  "state_provision", "study_type", "adress", "contact_number"
+                  )

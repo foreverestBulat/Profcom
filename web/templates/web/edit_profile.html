@@ -1,0 +1,16 @@
+{%extends 'web/base_e.html' %}
+{% block content %}
+<div class="row justify-content-md-center">
+    <div class="nav nav-justified justify-content-md-center mt-5" style="width: 600px;">
+        <form action="" method="post" style="width: 600px;">
+            {% csrf_token %}
+            {{ form.as_table }}
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+    </div>
+</div>
+<script>
+    $("#id_state_provision_0").addClass("form-check-inline");
+    $("#id_state_provision_1").addClass("form-check-inline");
+</script>
+{% endblock %}
