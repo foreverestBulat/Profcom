@@ -261,9 +261,15 @@
             {% endfor %}
         </div>
 
-        <form action="{% url "export_docx" %}" method="export">
-            <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
-        </form>
+        <div class="d-flex justify-content-around">
+            <form action="{% url "export_docx" %}" method="export">
+                <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+            </form>
+
+            <form action="{% url "export_pdf" %}" method="export">
+                <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
+            </form>
+        </div>
     </div>
 </div>
 

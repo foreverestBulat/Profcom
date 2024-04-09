@@ -131,7 +131,7 @@ def choose_type_view(request):
 class GeneratorView(View):
     template_name = 'generator_2.html'
     
-    def get(self, request):
+    def get(self, request: HttpRequest):
         if not cache.has_key(f'data_{request.session.session_key}'):
             return redirect('source')
         cache_data = cache.get(f'data_{request.session.session_key}')
@@ -175,7 +175,10 @@ class GeneratorView(View):
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         
         if 'export' in request.GET:
-            return self._export_docx(cache_data)
+            if request.path.endswith('export_docx/'):
+                return self._export_docx(cache_data)
+            elif request.path.endswith('export_pdf/'):
+                return self._export_pdf(cache_data)
         
         category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
         
@@ -267,6 +270,27 @@ class GeneratorView(View):
         gen.fill_template()
         gen.save(response)
         return response 
+    
+    def _export_pdf(self, cache_data):
+        selected_categories = list(set(cache_data['values']))
+        application_documents = list(set(cache_data['app_documents']))
+        writing_categories = []
+        for category_id in selected_categories:
+            writing = CategoriesDocuments.objects.filter(category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
+            writing_categories.append(writing)
+        writing_docs = []
+        for doc_id in application_documents:
+            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+        
+        context = cache_data['context']
+        gen = Generator(context=context, assistance_type=type)
+        gen.set_data()
+        gen.set_categories(writing_categories)
+        gen.set_documents(writing_docs)
+        gen.fill_template()
+        response = gen.save_pdf(response)
+        return response
 
 
 def university_aid_view(request, id=None):

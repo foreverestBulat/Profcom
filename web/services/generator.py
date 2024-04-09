@@ -1,3 +1,10 @@
+import os
+from docx2pdf import convert
+# from docx import Document
+# from reportlab.pdfgen import canvas
+# from reportlab.lib.pagesizes import letter
+from django.http import FileResponse
+
 from docxtpl import DocxTemplate
 
 from django.http import HttpResponse
@@ -86,6 +93,18 @@ class Generator:
     def save(self, response: HttpResponse):
         self.doc.save(response)
     
+    def save_pdf(self, response: HttpResponse):
+        # temp_docx = BytesIO()
+        self.doc.save('input.docx')
+        convert('input.docx', 'document.pdf')
+        with open('document.pdf', 'rb') as file:
+            response = FileResponse(file)
+            response['Content-Type'] = 'application/pdf'
+            response['Content-Disposition'] = 'attachment; filename="example.pdf"'
+            # os.remove('input.docx')
+            # os.remove('input.docx')
+            return response
+
     # def generate(self):
     #     Generator.set_context(self.data)
     #     self.doc.render(Generator.Context)

@@ -32,7 +32,6 @@ urlpatterns = [
     path("choose_type/", choose_type_view, name="choose_type"),
     path("generator_form/", GeneratorView.as_view(), name="generator"),
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
-    # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
     path('generator_form/university_aid/<int:id>/', university_aid_view, name='gen_form_budget'),
     path('generator_form/export_docx/', GeneratorView.as_view(), name='export_docx'),
     path("generator_form/union_grant/<int:id>/", union_grant_view, name="gen_union_grant"),
@@ -40,8 +39,6 @@ urlpatterns = [
     path("logout/", logout_view, name="logout"),
     path("generator_form/add_category/", GeneratorView.as_view(), name="add_category"),
     path("generator_form/delete_category/", GeneratorView.as_view(), name="delete_category"),
-    path("generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents")
-    # path("generator_form/select_document/", GeneratorView.as_view(), name="select_document"),
-    # path("generator_form/delete_document/", GeneratorView.as_view(), name="delete_document"),
-    # path("generator_form/add_document/", GeneratorView.as_view(), name="add_document"),
+    path("generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents"),
+    path("generator_form/export_pdf/", GeneratorView.as_view(), name="export_pdf")
 ]
