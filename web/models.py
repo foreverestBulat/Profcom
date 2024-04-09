@@ -25,7 +25,7 @@ class CategoriesNeed(models.Model):
 
 class PersonalData(models.Model):
     name = models.CharField(verbose_name='Имя', max_length=100, default=None)
-    middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None)
+    middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None, blank=True)
     surname = models.CharField(verbose_name='Фамилия', max_length=100, default=None)
     birth_date = models.DateField(verbose_name='Дата рождения', default=None, null=True)
     address = models.CharField(max_length=256, verbose_name='Адрес проживания', default=None, null=True)
@@ -37,12 +37,12 @@ class PersonalData(models.Model):
     snils = models.PositiveBigIntegerField(verbose_name='СНИЛС', default=None, null=True)
     disability = models.CharField(verbose_name='Инвалидность', default=None, null=True)
     details_disability = models.CharField(verbose_name='Подробности инвалидности', default=None, null=True)
-    state_provision = models.CharField(verbose_name='Государственное обеспечение', default=None, max_length=3)
+    state_provision = models.CharField(verbose_name='Государственное обеспечение', default='нет', max_length=3)
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
     study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')], null=True)
-    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default='', null=True)
+    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None, null=True, blank=True)
 
     def get_none_fields(self):
         none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
