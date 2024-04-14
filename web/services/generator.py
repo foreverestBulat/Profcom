@@ -1,3 +1,10 @@
+import os
+from docx2pdf import convert
+# from docx import Document
+# from reportlab.pdfgen import canvas
+# from reportlab.lib.pagesizes import letter
+from django.http import FileResponse
+
 from docxtpl import DocxTemplate
 
 from django.http import HttpResponse
@@ -16,12 +23,8 @@ class Generator:
     fields_university = [
         'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial', 
         'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-        'documents', 'dop_documents', 'names_categories'
+        'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
     ]
-    # templates = {
-    #     'university': 'template_2.2',
-    #     'prof': 'template_prof'
-    # } 
     
     def __init__(self, context, assistance_type: AssistanceTypes):
         # budget - True, prof - False
@@ -50,25 +53,38 @@ class Generator:
             for field in Generator.fields_grant:
                 self.data[field] = self.context.get(field)
             self.data['course'] = self.context.get('cours')
+        surname = self.context.get('surname')
+        name = self.context.get('name')
+        middle_name = self.context.get('middle_name')
+        
+        self.data['full_name'] = f'{surname} {name} {middle_name}'
+        self.data['group'] = self.context.get('group_number')
+        if self.context.get('disability') == '2':
+            self.data['disability'] = '2 группы'
+        elif self.context.get('disability') == '1':
+            self.data['disability'] = '1 группы'
+        else:
+            self.data['disability'] = 'нет'
+        
+        self.data['birth_date'] = Generator.get_format_date(self.context.get('birth_date'))
+        self.data['issue_date'] = Generator.get_format_date(self.context.get('issue_date'))
 
-
+    def get_format_date(date):
+        date = str(date)
+        return f'{date[2]}.{date[1]}.{date[0]}'
 
     def set_categories(self, categories):
-        str_categories = f''
+        str_categories = ''
         for category in categories:
-            str_categories += f'{category.name},'
-        self.data['names_categories'] = str_categories
+            str_categories += f'{category}, '
+        self.data['categories'] = f'{str_categories[:-2]}.'
 
 
-    def set_dop_documents(self, documents, categories):    
-        str_categories = f''
-        for category in categories:
-            str_categories += f'{category.documents},'
-        str_documents = f'{str_categories}'
-        for document in documents:
-            str_documents += f'{document.document_name},'
-        self.data['dop_documents'] = str_documents
-        
+    def set_documents(self, documents):    
+        str_documents = 'копии '
+        for doc in documents:
+            str_documents += f'{doc}, '
+        self.data['documents'] = f'{str_documents[:-2]}.'
 
     def fill_template(self):
         self.doc.render(self.data)
@@ -77,6 +93,18 @@ class Generator:
     def save(self, response: HttpResponse):
         self.doc.save(response)
     
+    def save_pdf(self):
+        # temp_docx = BytesIO()
+        self.doc.save('input.docx')
+        convert('input.docx', 'document.pdf')
+        with open('document.pdf', 'rb') as file:
+            response = FileResponse(file)
+            response['Content-Type'] = 'application/pdf'
+            response['Content-Disposition'] = 'attachment; filename="example.pdf"'
+            # os.remove('input.docx')
+            # os.remove('input.docx')
+            return response
+
     # def generate(self):
     #     Generator.set_context(self.data)
     #     self.doc.render(Generator.Context)

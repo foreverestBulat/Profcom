@@ -20,12 +20,12 @@ class CategoriesNeed(models.Model):
     role = models.CharField(choices=Select.choices, verbose_name="Роль")
     name = models.CharField(verbose_name="Имя категории")
     short_name = models.CharField(verbose_name="Краткое название", null=True)
-    documents = models.CharField(verbose_name="Подтверждающие документы")
+    documents = models.CharField(verbose_name="Документы", null=True)
 
 
 class PersonalData(models.Model):
     name = models.CharField(verbose_name='Имя', max_length=100, default=None)
-    middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None)
+    middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None, blank=True)
     surname = models.CharField(verbose_name='Фамилия', max_length=100, default=None)
     birth_date = models.DateField(verbose_name='Дата рождения', default=None, null=True)
     address = models.CharField(max_length=256, verbose_name='Адрес проживания', default=None, null=True)
@@ -42,7 +42,7 @@ class PersonalData(models.Model):
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
     study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')], null=True)
-    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default='', null=True)
+    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None, null=True, blank=True)
 
     def get_none_fields(self):
         none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
@@ -76,6 +76,7 @@ class AssistanceTypes(models.Model):
     identifier = models.CharField(
         max_length=10, verbose_name="Номер", default=None, null=True
     )
+    # writing_documents = models.CharField(ver, max_length=50)
 
     
 class UserCategories(models.Model):
@@ -83,7 +84,29 @@ class UserCategories(models.Model):
     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     
 
-class DopDocuments(models.Model):
-    assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Вид помощи", on_delete=models.SET_NULL, null=True)
-    document_name = models.CharField(verbose_name="Доп. документ", null=True)
     
+class Document(models.Model):
+    class Select(models.TextChoices):
+        COPY = "Copy", "Копия"
+        ORIG = "Original", "Оригинал"
+        CERT = "Certificate", "Справка"
+        DOCT = "Document", "Документ" # без доп слова
+    
+    role = models.CharField(choices=Select.choices, verbose_name="Тип документа", null=True)
+    is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
+    name = models.CharField(verbose_name="Название", null=True)
+    writing_document = models.CharField(verbose_name='Писменный вид документа', null=True)
+    # writing_document = models.CharField(verbose_name='Писменный вид документа')
+    
+    
+class AssistanceDocuments(models.Model):
+    assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Вид помощи", on_delete=models.SET_NULL, null=True)
+    # is_choice = models.BooleanField(verbose_name="Выбирать/все документы", null=True)
+    document = models.ForeignKey(Document, verbose_name='Приложение', null=True, on_delete=models.SET_NULL)
+    
+    
+class CategoriesDocuments(models.Model):
+    category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    document = models.ForeignKey(Document, verbose_name="Документ, доказывающий категорию", null=True, on_delete=models.SET_NULL)
+    writing_men = models.CharField(verbose_name="Писменный вид для мужского пола", null=True)
+    writing_women = models.CharField(verbose_name="Писменный вид для женского пола", null=True)
