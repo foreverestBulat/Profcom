@@ -124,7 +124,10 @@
         {% csrf_token %}
         {% comment %} <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить категории</button> {% endcomment %}
         <form action="{% url "export_docx" %}" method>
-            <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
+            <button type="submit" name="export" value="docx" class="btn btn-primary btn-lg m-4">Скачать в формате Word</button>
+        </form>
+        <form action="{% url "export_docx" %}" method>
+            <button type="submit" name="export" value="pdf" class="btn btn-primary btn-lg m-4">Скачать в формате PDF</button>
         </form>
 
         <p class="lead text-muted m-3">

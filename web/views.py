@@ -48,8 +48,7 @@ def main_view(request: HttpRequest):
     #         else:
     #             login(request, user)
     #             return redirect('main')
-    
-    
+
     request.session.create()
     return render(request, 'web/auth.html', {
         # "form": form,
@@ -107,7 +106,7 @@ def logout_view(request):
     return redirect('main')
 
 
-#@login_required
+# @login_required
 def choose_type_view(request):
     print(request.user.is_anonymous)
     assistances = AssistanceTypes.objects.filter(source='U')
@@ -128,32 +127,32 @@ def choose_type_view(request):
     )
 
 
-#@login_required
-def generator_view(request: HttpRequest):    
-    
+# @login_required
+def generator_view(request: HttpRequest):
     if not cache.has_key(f'session_key_{request.session.session_key}'):
         return redirect('source')
-    
+
     selected_categories = []
     if request.user.is_authenticated:
         user_categories = UserCategories.objects.filter(user=request.user)
         for item in user_categories:
             selected_categories.append(item.category)
-    
+
     if request.method == 'POST':
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
         values = list(map(int, data.get('data[]', [])))
-        
+
         cache.set(f'session_key_{request.session.session_key}_categories', values, timeout=600)
-        
+
         if request.user.is_authenticated:
             for user_category in UserCategories.objects.filter(user=request.user):
                 if user_category.category.id not in values:
                     user_category.delete()
             for category_id in values:
-                UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=category_id))    
-        
+                UserCategories.objects.get_or_create(user=request.user,
+                                                     category=CategoriesNeed.objects.get(id=category_id))
+
     type = AssistanceTypes.objects.get(identifier='2.2.4')
     dop_documents = DopDocuments.objects.filter(assistance_type=type)
     if 'export' in request.GET:
@@ -161,15 +160,22 @@ def generator_view(request: HttpRequest):
         for category_id in values:
             selected_categories.append(CategoriesNeed.objects.get(id=category_id))
         print('export')
-        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
+        if request.GET['export'] == 'docx':
+            response = HttpResponse(
+                content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
+        else:
+            response = HttpResponse(
+                content_type='application/pdf')
+            response['Content-Disposition'] = 'attachment; filename="exported_document.pdf"'
         context = cache.get(f'session_key_{request.session.session_key}')
         gen = Generator(context=context, assistance_type=type)
         gen.set_data()
         gen.set_categories(selected_categories)
         gen.set_dop_documents(dop_documents, selected_categories)
         gen.fill_template()
-        gen.save(response)
+        gen.save(response, request.GET['export'])
+        print(response.get('Content-Disposition'))
         return response
 
     return render(
@@ -177,9 +183,9 @@ def generator_view(request: HttpRequest):
         "web/generator.html",
         {
             # "assistance_name": assistance_name,
-            "categories" : CategoriesNeed.objects.all(),
-            "selected_categories" : selected_categories,
-            "dop_documents" : dop_documents
+            "categories": CategoriesNeed.objects.all(),
+            "selected_categories": selected_categories,
+            "dop_documents": dop_documents
         }
     )
 
@@ -187,7 +193,7 @@ def generator_view(request: HttpRequest):
 # @login_required
 def university_aid_view(request):
     # cache.set('assistance_name', request.POST.get('assistance_name'))
-    
+
     form = UniversityForm()
     if request.method == 'POST':
         form = UniversityForm(data=request.POST)
@@ -198,7 +204,7 @@ def university_aid_view(request):
             if request.user.is_authenticated:
                 form.save()
             return redirect('generator')
-        
+
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
@@ -224,11 +230,13 @@ def profile_view(request):
         "web/profile.html"
     )
 
+
 def primary_view(request):
     return render(
         request,
         "web/primary.html"
     )
+
 
 def additional_view(request):
     return render(
