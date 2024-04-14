@@ -9,7 +9,7 @@ from docxtpl import DocxTemplate
 
 from django.http import HttpResponse
 
-from web.models import User, CategoriesNeed, AssistanceTypes
+from web.models import User, CategoriesNeed, AssistanceTypes, PersonalData
 
 
 class Generator:
@@ -26,12 +26,11 @@ class Generator:
         'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
     ]
     
-    def __init__(self, context, assistance_type: AssistanceTypes):
+    def __init__(self, assistance_type: AssistanceTypes, type_form):
         # budget - True, prof - False
-        self.type_form = (context.get('type_form') == 'university') is True
-        self.context = context
+        self.type_form = type_form
+        # self.context = context
         self.assistance_type = assistance_type
-        self.data = {}
         if self.type_form:
             self.doc = DocxTemplate(f'web/services/template_docx/university/newTemplate_2.2.docx')
         else:
@@ -43,48 +42,76 @@ class Generator:
                 self.doc = DocxTemplate(f'web/services/template_docx/profburo/template_prof_3.docx')
                 
     
-    def set_data(self):
-        if self.type_form:
-            for field in Generator.fields_university:
-                self.data[field] = self.context.get(field)
-            self.data['course'] = self.context.get('cours')
-            self.data['number_mat'] = self.assistance_type.identifier
-        else:
-            for field in Generator.fields_grant:
-                self.data[field] = self.context.get(field)
-            self.data['course'] = self.context.get('cours')
-        surname = self.context.get('surname')
-        name = self.context.get('name')
-        middle_name = self.context.get('middle_name')
+    def set_data(self, personal_data: PersonalData):
+        self.data = {
+            'name': personal_data.name,
+            'middle_name': personal_data.middle_name,
+            'surname': personal_data.surname,
+            'full_name': f'{personal_data.surname} {personal_data.name} {personal_data.middle_name}',
+            'group': personal_data.group_number,
+            'number_mat' : self.assistance_type.identifier,
+            'course': personal_data.cours,
+            'passport_serial': personal_data.passport_serial,
+            'passport_number': personal_data.passport_number,
+            'issue_date': personal_data.issue_date.strftime('%d.%m.%y'),
+            'issue_by_whom': personal_data.issue_by_whom,
+            'snils': personal_data.snils,
+            'inn': personal_data.inn,
+            'address': personal_data.address,
+            'birth_date': personal_data.birth_date.strftime('%d.%m.%y'),
+            'write_disability': '',
+            'disability': '',
+            'state_provision' : personal_data.state_provision,
+            'contact_number': personal_data.contact_number,
+            'categories': '',
+            'documents': '',
+            'study_type': personal_data.study_type,
+        }
         
-        self.data['full_name'] = f'{surname} {name} {middle_name}'
-        self.data['group'] = self.context.get('group_number')
-        if self.context.get('disability') == '2':
-            self.data['disability'] = '2 группы'
-        elif self.context.get('disability') == '1':
-            self.data['disability'] = '1 группы'
-        else:
-            self.data['disability'] = 'нет'
+        if personal_data.disability == '0':
+            return
+        self.data['disability'] = f'Инвалидность {personal_data.disability}'
+        # if self.type_form:
+        #     for field in Generator.fields_university:
+        #         self.data[field] = self.context.get(field)
+        #     self.data['course'] = self.context.get('cours')
+        #     self.data['number_mat'] = self.assistance_type.identifier
+        # else:
+        #     for field in Generator.fields_grant:
+        #         self.data[field] = self.context.get(field)
+        #     self.data['course'] = self.context.get('cours')
+        # surname = self.context.get('surname')
+        # name = self.context.get('name')
+        # middle_name = self.context.get('middle_name')
         
-        self.data['birth_date'] = Generator.get_format_date(self.context.get('birth_date'))
-        self.data['issue_date'] = Generator.get_format_date(self.context.get('issue_date'))
-
-    def get_format_date(date):
-        date = str(date)
-        return f'{date[2]}.{date[1]}.{date[0]}'
+        # self.data['full_name'] = f'{surname} {name} {middle_name}'
+        # self.data['group'] = self.context.get('group_number')
+        # if self.context.get('disability') == '2':
+        #     self.data['disability'] = '2 группы'
+        # elif self.context.get('disability') == '1':
+        #     self.data['disability'] = '1 группы'
+        # else:
+        #     self.data['disability'] = 'нет'
+        
+        # self.data['birth_date'] = Generator.get_format_date(self.context.get('birth_date'))
+        # self.data['issue_date'] = Generator.get_format_date(self.context.get('issue_date'))
 
     def set_categories(self, categories):
         str_categories = ''
         for category in categories:
-            str_categories += f'{category}, '
-        self.data['categories'] = f'{str_categories[:-2]}.'
+            str_categories += f'{category}'
+            if category != categories[len(categories) - 1]:
+                str_categories += ', '
+        self.data['categories'] = str_categories
 
 
     def set_documents(self, documents):    
         str_documents = 'копии '
         for doc in documents:
             str_documents += f'{doc}, '
-        self.data['documents'] = f'{str_documents[:-2]}.'
+            if doc != documents[len(documents) - 1]:
+                str_documents += ', '
+        self.data['documents'] = str_documents
 
     def fill_template(self):
         self.doc.render(self.data)

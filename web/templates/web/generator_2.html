@@ -59,7 +59,7 @@
             let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
             li.setAttribute('value', fields.category)
             li.setAttribute('data', docOne.pk)
-            li.textContent = docOne.fields.writing_document
+            li.textContent = docOne.fields.name
             if (docOne.fields.is_choice){
                 let a = document.createElement('a')
                 a.setAttribute('class', 'btn btn-primary')
@@ -83,6 +83,7 @@
         let element = document.querySelector(`.selectedCategories tr[value="${value}"]`);
 
         if (element) {
+            console.log(element)
             selectedItems.removeChild(element);
             deleteDocuments(value)
             answer.idCategory = value
@@ -95,15 +96,16 @@
         let selectDocsCats = document.querySelector('.select-documents-categories')
         let childsToSelected = selectedDocsCats.querySelectorAll(`[value="${idCategory}"]`)
         let childsToSelect = selectDocsCats.querySelectorAll(`ul[value="${idCategory}"]`)
-
+        
         childsToSelected.forEach(child => {
             selectedDocsCats.removeChild(child);
         })
-
+        
         childsToSelect.forEach(child => {
             selectDocsCats.removeChild(child);
         })
         answer.docs = getDataDocuments()
+        console.log(answer.docs)
     }
 
     function selectDocument(idDoc, categoryList){
@@ -116,7 +118,7 @@
         li.setAttribute('value', categoryList)
         li.setAttribute('data', docOne.pk)
         li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-category document-category-${categoryList}`)
-        li.textContent = docOne.fields.writing_document
+        li.textContent = docOne.fields.name
         let a = document.createElement('a')
         a.setAttribute('onClick', `cancelDocument(${categoryList})`)
         a.setAttribute('class', 'btn btn-danger')
@@ -124,14 +126,20 @@
         li.appendChild(a)
         selectedDocsCats.append(li)
         selectDocsCats.removeChild(ul)
-        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+        data = {
+            idCategory: categoryList,
+            docs: getDataDocuments()
+        }
+        sendAnswer('POST', '/generator_form/edit_documents/', data)
     }
 
     function cancelDocument(idCategory){
         let selectedDocsCats = document.querySelector('.selected-documents-categories')
         let li = selectedDocsCats.querySelector(`.document-category-${idCategory}`)
         selectedDocsCats.removeChild(li)
-        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+        answer.idCategory = idCategory
+        answer.docs = getDataDocuments()
+        sendAnswer('POST', '/generator_form/edit_documents/', answer)
         let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == idCategory)
         let ul = document.createElement('ul')
         ul.setAttribute('class', `list-group m-4 documents-categories-${idCategory}`)
@@ -144,7 +152,7 @@
             let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
             li.setAttribute('value', fields.category)
             li.setAttribute('data', docOne.pk)
-            li.textContent = docOne.fields.writing_document
+            li.textContent = docOne.fields.name
             if (docOne.fields.is_choice){
                 let a = document.createElement('a')
                 a.setAttribute('class', 'btn btn-primary')
@@ -180,6 +188,7 @@
     function getDataDocuments(){
         let selectedDocuments = document.querySelector('.selected-documents-categories')
         let documents = selectedDocuments.querySelectorAll('li')
+        // console.log(documents)
         data = []
         documents.forEach(doc => {
             data.push(doc.getAttribute('data'))
@@ -237,12 +246,12 @@
         <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
                 <li class="list-group-item" data="{{ document.id }}">
-                    {{ document.writing_document }}
+                    {{ document.name }}
                 </li>
             {% endfor %}
             {% for doc_cat in docs_cats %}
                 <li class="list-group-item" data="{{ doc_cat.document.id }}" value="{{ doc_cat.category.id }}">
-                    {{ doc_cat.document.writing_document }}
+                    {{ doc_cat.document.name }}
                 </li>
             {% endfor %}
         </ul>
@@ -253,7 +262,7 @@
             <ul class="list-group m-4 documents-categories-{{ group.0.category.id }}" value="{{ group.0.category.id }}">
                 {% for doc in group %}
                     <li class="list-group-item align-items-center d-flex justify-content-between document-category" data="{{ doc.document.id }}">
-                        {{ doc.document.writing_document }}
+                        {{ doc.document.name }}
                         <a onClick="selectDocument({{ doc.document.id }}, {{ doc.category.id }})" class="btn btn-primary align-right">Выбрать</a>
                     </li>
                 {% endfor %}
