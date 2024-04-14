@@ -350,7 +350,11 @@ def university_aid_view(request, id=None):
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
-def union_grant_view(request):
+def union_grant_view(request, id=None):
+    if id is None:
+        return redirect('source')
+    cache_data = {'assistance_id': id, }
+    
     if request.user.is_authenticated:
         personal_data = request.user.personal_data
         initial_data = {
@@ -376,7 +380,15 @@ def union_grant_view(request):
     if request.method == "POST":
         form = UnionGrantApplicationForm(data=request.POST)
         if form.is_valid():
-            pass
+            context = form.cleaned_data
+            context['type_form'] = 'grant'
+            cache_data['context'] = context
+            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
+            if request.user.is_authenticated:
+                print(context)
+                form.save()
+            print(context)
+            return redirect('generator')
 
     return render(request, "web/union_grant_form.html", {"form": form})
 
