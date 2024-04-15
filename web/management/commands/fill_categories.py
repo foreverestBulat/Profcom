@@ -628,7 +628,7 @@ class Command(BaseCommand):
                 CategoriesDocuments.objects.create(
                     category=category,
                     document=Document.objects.create(
-                        name=document[1],
+                        name=str.capitalize(document[1]),
                         role=role,
                         is_choice=document[3],
                         written_document=document[2]

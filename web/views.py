@@ -143,7 +143,6 @@ class GeneratorView(View):
         
         anon_personal_data = AnonymousPersonalData.objects.get(session_key=request.session.session_key)
         type = anon_personal_data.assistance_type
-        print(anon_personal_data.personal_data.name)
 
         selected_categories = []
         user_categories = UserCategories.objects.filter(session_key=request.session.session_key, assistance_type=type)
@@ -194,15 +193,12 @@ class GeneratorView(View):
         category = CategoriesNeed.objects.get(id=id_category)
         anon_personal_data = AnonymousPersonalData.objects.get(session_key=request.session.session_key)
         UserCategories.objects.get_or_create(session_key=request.session.session_key, assistance_type=anon_personal_data.assistance_type, category=category)
-        print(data)
         if 'data[docs][]' in data:
-            print('add doc')
             list_docs = list(map(int, data['data[docs][]']))
             self._edit_documents(request.session.session_key, list_docs, anon_personal_data, category)
 
     def _edit_documents(self, session_key, list_docs, anon_personal_data, category):
         user_docs = UserDocument.objects.filter(session_key=session_key, assistance_type=anon_personal_data.assistance_type)
-        print(user_docs)
         for user_doc in user_docs:
             if user_doc.id not in list_docs:
                 user_doc.delete()
@@ -216,7 +212,6 @@ class GeneratorView(View):
         if request.path.endswith('add_category/'):
             self._add_category(request, data)
         elif request.path.endswith('edit_documents/'):
-            print(data, 'docs edit')
             list_docs = list(map(int, data['data[docs][]']))
             id_category = int(data['data[idCategory]'][0])
             self._edit_documents(request.session.session_key, list_docs, AnonymousPersonalData.objects.get(session_key=request.session.session_key), CategoriesNeed.objects.get(id=id_category))
@@ -229,7 +224,6 @@ class GeneratorView(View):
         category=CategoriesNeed.objects.get(id=id_category)
         anon_personal_data = AnonymousPersonalData.objects.get(session_key=request.session.session_key)
         UserCategories.objects.filter(session_key=request.session.session_key, assistance_type=anon_personal_data.assistance_type, category=category).delete()
-        print(data)
         if 'data[docs][]' in data:
             list_docs = list(map(int, data['data[docs][]']))
             self._edit_documents(request.session.session_key, list_docs, anon_personal_data, category)
@@ -238,61 +232,46 @@ class GeneratorView(View):
         return HttpResponse(status=200)
 
     def _export_docx(self, request: HttpRequest, type):
-        selected_categories = UserCategories.objects.filter(session_key=request.session.session_key)
-        print(selected_categories)
-        # selected_categories = # list(set(cache_data['values']))
-        # application_documents = list(set(cache_data['app_documents']))
+        selected_categories = UserCategories.objects.filter(session_key=request.session.session_key, assistance_type=type)
         written_categories = []
         for user_category in selected_categories:
-            writing = CategoriesDocuments.objects.filter(category=user_category.category).first().writing_men
-            written_categories.append(writing)
-        print(written_categories)
-        # for category_id in selected_categories:
-        #     writing = CategoriesDocuments.objects.filter(
-        #         category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-        #     writing_categories.append(writing)
+            written_categories.append(user_category.category.written)
         user_docs = UserDocument.objects.filter(session_key=request.session.session_key, assistance_type=type)
         written_docs = []
         for user_doc in user_docs:
-            written_docs.append(user_doc.document.writing_document)
-        # for doc_id in application_documents:
-        #     writing_docs.append(Document.objects.get(id=doc_id).writing_document)
-        # type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+            written_docs.append(user_doc.document.written_document)
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
-        print(AnonymousPersonalData.objects.get(session_key=request.session.session_key).personal_data.name)
-        print('EXPORT')
-        print(request.user)
-        # context = cache_data['context']
-        # gen = Generator(context=context, assistance_type=type)
-        # gen.set_data()
-        # gen.set_categories(writing_categories)
-        # gen.set_documents(writing_docs)
-        # gen.fill_template()
-        # gen.save(response)
-        return response
-
-    def _export_pdf(self, cache_data):
-        selected_categories = list(set(cache_data['values']))
-        application_documents = list(set(cache_data['app_documents']))
-        writing_categories = []
-        for category_id in selected_categories:
-            writing = CategoriesDocuments.objects.filter(
-                category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-            writing_categories.append(writing)
-        writing_docs = []
-        for doc_id in application_documents:
-            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
-        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-
-        context = cache_data['context']
-        gen = Generator(context=context, assistance_type=type)
-        gen.set_data()
-        gen.set_categories(writing_categories)
-        gen.set_documents(writing_docs)
+        anon_pers_data = AnonymousPersonalData.objects.get(session_key=request.session.session_key)
+        gen = Generator(assistance_type=type, type_form=anon_pers_data.type_form)
+        gen.set_data(personal_data=anon_pers_data.personal_data)
+        gen.set_categories(written_categories)
+        gen.set_documents(written_docs)
         gen.fill_template()
-        response = gen.save_pdf()
+        gen.save(response)
         return response
+
+    # def _export_pdf(self, cache_data):
+    #     selected_categories = list(set(cache_data['values']))
+    #     application_documents = list(set(cache_data['app_documents']))
+    #     writing_categories = []
+    #     for category_id in selected_categories:
+    #         # writing = CategoriesDocuments.objects.filter(
+    #         #     category=
+    #         writing_categories.append(CategoriesNeed.objects.get(id=category_id).written)
+    #     writing_docs = []
+    #     for doc_id in application_documents:
+    #         writing_docs.append(Document.objects.get(id=doc_id).written_document)
+    #     type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+
+    #     context = cache_data['context']
+    #     gen = Generator(context=context, assistance_type=type)
+    #     gen.set_data()
+    #     gen.set_categories(writing_categories)
+    #     gen.set_documents(writing_docs)
+    #     gen.fill_template()
+    #     response = gen.save_pdf()
+    #     return response
 
 
 def university_aid_view(request, id=None):
@@ -334,25 +313,13 @@ def university_aid_view(request, id=None):
         else:
             form = UniversityForm(data=request.POST)
         if form.is_valid():
-            print('-----------------------------')
             AnonymousPersonalData.objects.filter(session_key=request.session.session_key).delete()
-            print(form.instance)
             AnonymousPersonalData.objects.create(
                 session_key = request.session.session_key,
                 personal_data = form.save(),
                 assistance_type = AssistanceTypes.objects.get(id=id),
                 type_form = AnonymousPersonalData.Select.UNIVER
             )
-
-            
-            # context = form.cleaned_data
-            # context['type_form'] = 'university'
-            # cache_data['context'] = context
-            # cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
-            # if request.user.is_authenticated:
-            #     print(context)
-            #     form.save()
-            # print(context)
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 
@@ -360,7 +327,7 @@ def university_aid_view(request, id=None):
 def union_grant_view(request, id=None):
     if id is None:
         return redirect('source')
-    cache_data = {'assistance_id': id, }
+    # cache_data = {'assistance_id': id, }
     
     if request.user.is_authenticated:
         personal_data = request.user.personal_data
@@ -387,14 +354,13 @@ def union_grant_view(request, id=None):
     if request.method == "POST":
         form = UnionGrantApplicationForm(data=request.POST)
         if form.is_valid():
-            context = form.cleaned_data
-            context['type_form'] = 'grant'
-            cache_data['context'] = context
-            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
-            if request.user.is_authenticated:
-                print(context)
-                form.save()
-            print(context)
+            AnonymousPersonalData.objects.filter(session_key=request.session.session_key).delete()
+            AnonymousPersonalData.objects.create(
+                session_key = request.session.session_key,
+                personal_data = form.save(),
+                assistance_type = AssistanceTypes.objects.get(id=id),
+                type_form = AnonymousPersonalData.Select.GRANT
+            )
             return redirect('generator')
 
     return render(request, "web/union_grant_form.html", {"form": form})
