@@ -116,7 +116,8 @@ class UserCategories(models.Model):
     
 
 class UserDocument(models.Model):
-    session_key = models.CharField(verbose_name='Сессионый ключ', null=True)
+    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
+    # session_key = models.CharField(verbose_name='Сессионый ключ', null=True)
     assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     document = models.ForeignKey(Document, verbose_name="Документ", null=True, on_delete=models.SET_NULL)
