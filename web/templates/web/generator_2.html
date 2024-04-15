@@ -59,7 +59,7 @@
             let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
             li.setAttribute('value', fields.category)
             li.setAttribute('data', docOne.pk)
-            li.textContent = docOne.fields.writing_document
+            li.textContent = docOne.fields.name
             if (docOne.fields.is_choice){
                 let a = document.createElement('a')
                 a.setAttribute('class', 'btn btn-primary')
@@ -116,7 +116,7 @@
         li.setAttribute('value', categoryList)
         li.setAttribute('data', docOne.pk)
         li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-category document-category-${categoryList}`)
-        li.textContent = docOne.fields.writing_document
+        li.textContent = docOne.fields.name
         let a = document.createElement('a')
         a.setAttribute('onClick', `cancelDocument(${categoryList})`)
         a.setAttribute('class', 'btn btn-danger')
@@ -144,7 +144,7 @@
             let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
             li.setAttribute('value', fields.category)
             li.setAttribute('data', docOne.pk)
-            li.textContent = docOne.fields.writing_document
+            li.textContent = docOne.fields.name
             if (docOne.fields.is_choice){
                 let a = document.createElement('a')
                 a.setAttribute('class', 'btn btn-primary')
@@ -191,7 +191,7 @@
 <div class="container">
     {% csrf_token %}
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
-        <h1 class="text-center">Генератор</h1>
+        <h1 class="text-center">Генерация заявления</h1>
 
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle btn-lg m-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -237,12 +237,12 @@
         <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
                 <li class="list-group-item" data="{{ document.id }}">
-                    {{ document.writing_document }}
+                    {{ document.name }}
                 </li>
             {% endfor %}
             {% for doc_cat in docs_cats %}
                 <li class="list-group-item" data="{{ doc_cat.document.id }}" value="{{ doc_cat.category.id }}">
-                    {{ doc_cat.document.writing_document }}
+                    {{ doc_cat.document.name }}
                 </li>
             {% endfor %}
         </ul>
@@ -253,7 +253,7 @@
             <ul class="list-group m-4 documents-categories-{{ group.0.category.id }}" value="{{ group.0.category.id }}">
                 {% for doc in group %}
                     <li class="list-group-item align-items-center d-flex justify-content-between document-category" data="{{ doc.document.id }}">
-                        {{ doc.document.writing_document }}
+                        {{ doc.document.name }}
                         <a onClick="selectDocument({{ doc.document.id }}, {{ doc.category.id }})" class="btn btn-primary align-right">Выбрать</a>
                     </li>
                 {% endfor %}

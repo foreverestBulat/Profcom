@@ -141,12 +141,18 @@ class GeneratorView(View):
         if cache_data is None:
             return redirect('source')
 
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         selected_categories = []
         if request.user.is_authenticated:
-            user_categories = UserCategories.objects.filter(user=request.user)
+            user_categories = UserCategories.objects.filter(user=request.user, assistance_type=type)
             for item in user_categories:
-                if (item.category is not None):
+                if item.category is not None:
                     selected_categories.append(item.category)
+                    if 'app_documents' not in cache_data:
+                        cache_data['app_documents'] = []
+                        for cat_doc in CategoriesDocuments.objects.filter(category=item.category):
+                            if not cat_doc.document.is_choice:
+                                cache_data['app_documents'].append(cat_doc.document.id)
 
         if 'values' not in cache_data:
             values = []
@@ -155,7 +161,6 @@ class GeneratorView(View):
             cache_data['values'] = values
 
         application_documents = []
-        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         for doc in AssistanceDocuments.objects.filter(assistance_type=type):
             if doc.document not in application_documents:
                 application_documents.append(doc.document)
@@ -183,8 +188,7 @@ class GeneratorView(View):
             elif request.path.endswith('export_pdf/'):
                 return self._export_pdf(cache_data)
 
-        category_role = CategoriesNeed.Select.SE if cache_data['context'][
-                                                        'type_form'] == 'university' else CategoriesNeed.Select.UM
+        category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
 
         all_documents_json = serialize('json', Document.objects.all())
         all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
@@ -211,8 +215,8 @@ class GeneratorView(View):
             cache_data['values'].append(id_category)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         if request.user.is_authenticated:
-            UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=id_category))
-
+            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+            UserCategories.objects.get_or_create(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category))
         if 'data[docs][]' in data:
             cache_data['app_documents'] = list(map(int, data['data[docs][]']))
         return cache_data
@@ -246,7 +250,8 @@ class GeneratorView(View):
         if 'values' in cache_data and len(cache_data['values']) > 0:
             cache_data['values'].remove(id_category)
         if request.user.is_authenticated:
-            UserCategories.objects.get(user=request.user, category=CategoriesNeed.objects.get(id=id_category)).delete()
+            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+            UserCategories.objects.get(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category)).delete()
 
         if 'data[docs][]' in data:
             cache_data = self._edit_documents('data[docs][]', cache_data, data)
@@ -256,22 +261,23 @@ class GeneratorView(View):
     def _export_docx(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         application_documents = list(set(cache_data['app_documents']))
-        writing_categories = []
+        written_categories = []
         for category_id in selected_categories:
-            writing = CategoriesDocuments.objects.filter(
-                category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-            writing_categories.append(writing)
-        writing_docs = []
+            written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
+        written_docs = []
         for doc_id in application_documents:
-            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
+            written_docs.append(Document.objects.get(id=doc_id).written_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
-        gen = Generator(context=context, assistance_type=type)
-        gen.set_data()
-        gen.set_categories(writing_categories)
-        gen.set_documents(writing_docs)
+        print('--------------------------CACHE_DATA')
+        print(cache_data)
+        print('--------------------------CACHE_DATA')
+        gen = Generator(assistance_type=type, type_form=context.get('type_form'))
+        gen.set_data(context_personal_data=context)
+        gen.set_categories(written_categories)
+        gen.set_documents(written_docs)
         gen.fill_template()
         gen.save(response)
         return response
@@ -343,9 +349,9 @@ def university_aid_view(request, id=None):
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
             if request.user.is_authenticated:
-                print(context)
+                # print(context)
                 form.save()
-            print(context)
+            # print(context)
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 

@@ -71,8 +71,8 @@ class UniversityForm(forms.ModelForm):
         #     print("----")
         # else:
         #     self.add_error('contact_number', 'Номер должен состоять из цифр')
-        if cleaned_data['disability'] != '0':
-            self.add_error('disability', 'Укажите подробности инвалидности')
+        # if cleaned_data['disability'] != '0':
+        #     self.add_error('disability', 'Укажите подробности инвалидности')
 
 
 
