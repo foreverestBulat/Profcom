@@ -37,7 +37,7 @@ class UniversityForm(forms.ModelForm):
                 attrs={'class': 'form-label'},
                 choices=[('да', 'Да'), ('нет', 'Нет')]),
             'disability': forms.Select(
-                attrs={'class': 'form-check form-label form-select'},
+                attrs={'class': 'form-check form-label form-select disability'},
                 choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
             'details_disability': TextInput(attrs={'class': 'form-control form-label'})
 
@@ -45,34 +45,23 @@ class UniversityForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        try:
-            phone_number_plus7 = cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1]
-        except:
-            print('некорректный ввод контактного номера')
-
         if len(str(cleaned_data['passport_serial'])) != 4:
             self.add_error('passport_serial', 'Серия должна состоять из 4 цифр')
         if len(str(cleaned_data['passport_number'])) != 6:
             self.add_error('passport_number', 'Номер должен состоять из 6 цифр')
-        if len(str(cleaned_data['inn'])) != 10:
-            self.add_error('inn', 'ИНН должен состоять из  10 цифр')
+        if len(str(cleaned_data['inn'])) != 12:
+            self.add_error('inn', 'ИНН должен состоять из  12 цифр')
         if len(str(cleaned_data['snils'])) != 11:
             self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
         if cleaned_data.get('contact_number')[0] != '8':
             if cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1] != '+7':
                 self.add_error('contact_number', 'Номер должен начаинаться с 8 или +7')
-        try:
-            if len(str(cleaned_data['contact_number']).replace('+', '')) != 11:
-                print(type(cleaned_data['contact_number']).replace('+', ''))
-                self.add_error('contact_number', 'Длина номера должна состовлять 11 цифр')
-        except:
-            print("цифры")
-        # if str(cleaned_data['contact_number']).replace('+', '').isdigit():
-        #     print("----")
-        # else:
-        #     self.add_error('contact_number', 'Номер должен состоять из цифр')
+        if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
+            self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
         if cleaned_data['disability'] != '0':
             self.add_error('disability', 'Укажите подробности инвалидности')
+
+
 
 
 
