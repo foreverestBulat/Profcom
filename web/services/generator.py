@@ -1,5 +1,8 @@
 import tempfile
 import os
+import pythoncom
+
+
 
 from docx2pdf import convert
 from docxtpl import DocxTemplate
@@ -10,18 +13,6 @@ from django.http import HttpResponse
 from web.models import AssistanceTypes
 
 class Generator:
-    
-    fields_grant = [
-        'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address', 
-        'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils', 
-        'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
-    ]
-    
-    fields_university = [
-        'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial', 
-        'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-        'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
-    ]
     
     def __init__(self, assistance_type: AssistanceTypes, type_form):
         self.type_form = type_form
@@ -59,7 +50,7 @@ class Generator:
             'birth_date': context_personal_data.get('birth_date').strftime('%d.%m.%Y'),# personal_data.birth_date.strftime('%d.%m.%Y'),
             'disability': '',
             'state_provision' : '',
-            'contact_number': context_personal_data.get('contact_number'),# Generator._get_formatted_contact_number(personal_data.contact_number),
+            'contact_number': self._get_formatted_contact_number(context_personal_data.get('contact_number')), # Generator._get_formatted_contact_number(personal_data.contact_number),
             'categories': '',
             'documents': '',
             'study_type': context_personal_data.get('study_type'),# personal_data.study_type,
@@ -95,15 +86,17 @@ class Generator:
     def fill_template(self):
         self.doc.render(self.data)
     
-    def save(self, response: HttpResponse):
+    def save(self, response: HttpResponse, format):
         if format == 'docx':
             self.doc.save(response)
-        else:
+        else:   
             temp_docx = tempfile.TemporaryFile(suffix='.docx', delete=False)
             temp_pdf = tempfile.TemporaryFile(suffix='.pdf', delete=False)
             temp_pdf.close()
             temp_docx.close()
             self.doc.save(temp_docx.name)
+            print(temp_docx.name)
+            pythoncom.CoInitialize()
             convert(temp_docx.name, temp_pdf.name)
             with open(temp_pdf.name, 'rb') as pdf_file:
                 pdf_data = pdf_file.read()
@@ -111,47 +104,28 @@ class Generator:
             os.remove(temp_pdf.name)
             os.remove(temp_docx.name)
 
-        # self.doc.save(response)
-    
-    # def save(self, response: HttpResponse, format):
-    #     self.doc.save(response)
-        
-        
-        
-        # if format == 'docx':
-        # else:
-        #     temp_docx = tempfile.TemporaryFile(suffix='.docx', delete=False)
-        #     temp_pdf = tempfile.TemporaryFile(suffix='.pdf', delete=False)
-        #     temp_pdf.close()
-        #     temp_docx.close()
-        #     self.doc.save(temp_docx.name)
-        #     convert(temp_docx.name, temp_pdf.name)
-        #     with open(temp_pdf.name, 'rb') as pdf_file:
-        #         pdf_data = pdf_file.read()
-        #     response.write(pdf_data)
-        #     os.remove(temp_pdf.name)
-        #     os.remove(temp_docx.name)
-
-    
-    def save_pdf(self):
-        self.doc.save('input.docx')
-        convert('input.docx', 'document.pdf')
-        with open('document.pdf', 'rb') as file:
-            response = FileResponse(file)
-            response['Content-Type'] = 'application/pdf'
-            response['Content-Disposition'] = 'attachment; filename="example.pdf"'
-            return response
-        
-    def _get_formatted_contact_number(number: str):
+    def _get_formatted_contact_number(self, number: str):
         if number[0] == '+': return number
         if number[0] == '8':
-            number.replace('8', '+7')
-            return number
+            number = number.replace('8', '+7', 1)
         return f'+7{number}'
 
 
 # class Generator:
     
+    
+    
+    # fields_grant = [
+    #     'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address', 
+    #     'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils', 
+    #     'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
+    # ]
+    
+    # fields_university = [
+    #     'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial', 
+    #     'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
+    #     'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
+    # ]
 #     fields_grant = [
 #         'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address', 
 #         'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils', 

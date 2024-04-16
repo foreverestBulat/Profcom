@@ -272,7 +272,7 @@ class GeneratorView(View):
         gen.set_categories(written_categories)
         gen.set_documents(written_docs)
         gen.fill_template()
-        gen.save(response)
+        gen.save(response, 'docx')
         return response
 
     def _export_pdf(self, cache_data):
@@ -285,15 +285,15 @@ class GeneratorView(View):
         for doc_id in application_documents:
             written_docs.append(Document.objects.get(id=doc_id).written_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
+        response = HttpResponse(content_type='application/pdf')
+        response['Content-Disposition'] = 'inline; filename="exported_document.pdf"'
         context = cache_data['context']
         gen = Generator(assistance_type=type, type_form=context.get('type_form'))
         gen.set_data(context_personal_data=context)
         gen.set_categories(written_categories)
         gen.set_documents(written_docs)
         gen.fill_template()
-        gen.save(response)
+        gen.save(response, 'pdf')
         return response
 
 
@@ -342,9 +342,7 @@ def university_aid_view(request: HttpRequest, id=None):
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
             if request.user.is_authenticated:
-                # print(context)
                 form.save()
-            # print(context)
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 
