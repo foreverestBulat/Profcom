@@ -65,16 +65,16 @@ def login_my(request: HttpRequest, profile: dict) -> User:
             email=profile['email'],
             name=profile['first_name'],
             last_name=profile['last_name'],
-            # personal_data=PersonalData.objects.create(
-            #     name=profile['first_name'],
-            #     surname=profile['last_name'],
-            #     middle_name=profile['middle_name'],
-            #     group_number=profile['student_group']['title'],
-            #     cours=profile['course_number']
-            # )
-            middle_name=profile['middle_name'],
-            group_number=profile['student_group']['title'],
-            cours=profile['course_number']
+            personal_data=PersonalData.objects.create(
+                name=profile['first_name'],
+                surname=profile['last_name'],
+                middle_name=profile['middle_name'],
+                group_number=profile['student_group']['title'],
+                cours=profile['course_number']
+            )
+            # middle_name=profile['middle_name'],
+            # group_number=profile['student_group']['title'],
+            # cours=profile['course_number']
 
         )
         
