@@ -1,11 +1,15 @@
 {% extends 'web/base_e.html' %}
 {% block content %}
-    <br>
     <div class="container">
-        <div class="row" style="padding: 5%">
-            <div class="col-6" style="margin: auto; outline-style: solid; outline-color: #0d6efd; outline-offset: 12px;">
+        <div class="row justify-content-md-center  mb-5 ">
+        <div class="col-sm-8 mb-3 mb-sm-5" style="padding: 5%">
+            <div class="card border-2 shadow" style="margin: auto; border-color: #0069d9; outline-offset: 12px;">
                 <form method="post" action="">
-                    <h1>Форма на заполнение профсоюзной помощи</h1>
+                    <br>
+                    <div class="card-title">
+                        <center><h2>Форма на заполнение профсоюзной помощи</h2></center>
+                    </div>
+                    <br>
                     {% csrf_token %}
                     {% if form.errors %}
                         <div class="alert alert-danger" role="alert">
@@ -19,6 +23,7 @@
                             </ul>
                         </div>
                     {% endif %}
+                    <div class="card-body">
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="id_surname">Фамилия :</label>
@@ -89,9 +94,11 @@
                             {{ form.address }}
                         </div>
                     </div>
-                    <input type="submit" value="Сгенерировать" class="btn btn-primary" style="margin: auto; display: block; margin-top: 20px;">
+                    <input type="submit" value="Сгенерировать" class="btn btn-primary"
+                           style="margin: auto; display: flex; margin-top: 5%; margin-bottom: 5%">
                 </form>
             </div>
         </div>
+            </div>
     </div>
 {% endblock %}

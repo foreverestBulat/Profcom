@@ -17,6 +17,7 @@ from web.views import (
     profile_view,
     primary_view,
     additional_view,
+    edit_data_view,
     GeneratorView
 )
 
@@ -26,6 +27,7 @@ urlpatterns = [
     path('profile/', profile_view, name='profile'),
     path("profile/primary/", primary_view, name="primary"),
     path("profile/additional/", additional_view, name="additional"),
+    path("profile/additional/edit/", edit_data_view, name="edit_view"),
     path('table_need/state_employees/', table_need_categories_state_employees_view, name='table_need_state_employees'),
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members'),
     path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
@@ -34,6 +36,7 @@ urlpatterns = [
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
     path('generator_form/university_aid/<int:id>/', university_aid_view, name='gen_form_budget'),
     path('generator_form/export_docx/', GeneratorView.as_view(), name='export_docx'),
+    path('generator_form/union_grant/', union_grant_view, name="generator_union"),
     path("generator_form/union_grant/<int:id>/", union_grant_view, name="gen_union_grant"),
     path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback"),
     path("logout/", logout_view, name="logout"),
