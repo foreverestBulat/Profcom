@@ -59,11 +59,11 @@ def get_profile(token: str) -> dict:
     return response.json()
 
 def login_my(request: HttpRequest, profile: dict) -> User:
-    user = User.objects.filter(id_kfu=profile['id']).first()
+    user = User.objects.filter(id=profile['id']).first()
     if user is None:
         user = User.objects.create(
             email=profile['email'],
-            name=profile['first_name'],
+            first_name=profile['first_name'],
             last_name=profile['last_name']
         )
         
