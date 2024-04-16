@@ -271,9 +271,6 @@ class GeneratorView(View):
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
-        print('--------------------------CACHE_DATA')
-        print(cache_data)
-        print('--------------------------CACHE_DATA')
         gen = Generator(assistance_type=type, type_form=context.get('type_form'))
         gen.set_data(context_personal_data=context)
         gen.set_categories(written_categories)
@@ -285,23 +282,22 @@ class GeneratorView(View):
     def _export_pdf(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         application_documents = list(set(cache_data['app_documents']))
-        writing_categories = []
+        written_categories = []
         for category_id in selected_categories:
-            writing = CategoriesDocuments.objects.filter(
-                category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-            writing_categories.append(writing)
-        writing_docs = []
+            written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
+        written_docs = []
         for doc_id in application_documents:
-            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
+            written_docs.append(Document.objects.get(id=doc_id).written_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
-        gen = Generator(context=context, assistance_type=type)
-        gen.set_data()
-        gen.set_categories(writing_categories)
-        gen.set_documents(writing_docs)
+        gen = Generator(assistance_type=type, type_form=context.get('type_form'))
+        gen.set_data(context_personal_data=context)
+        gen.set_categories(written_categories)
+        gen.set_documents(written_docs)
         gen.fill_template()
-        response = gen.save_pdf()
+        gen.save(response)
         return response
 
 

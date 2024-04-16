@@ -1,8 +1,11 @@
-from django.http import FileResponse
-from django.http import HttpResponse
+import tempfile
+import os
 
 from docx2pdf import convert
 from docxtpl import DocxTemplate
+
+from django.http import FileResponse
+from django.http import HttpResponse
 
 from web.models import AssistanceTypes, PersonalData
 
@@ -94,6 +97,26 @@ class Generator:
     
     def save(self, response: HttpResponse):
         self.doc.save(response)
+    
+    # def save(self, response: HttpResponse, format):
+    #     self.doc.save(response)
+        
+        
+        
+        # if format == 'docx':
+        # else:
+        #     temp_docx = tempfile.TemporaryFile(suffix='.docx', delete=False)
+        #     temp_pdf = tempfile.TemporaryFile(suffix='.pdf', delete=False)
+        #     temp_pdf.close()
+        #     temp_docx.close()
+        #     self.doc.save(temp_docx.name)
+        #     convert(temp_docx.name, temp_pdf.name)
+        #     with open(temp_pdf.name, 'rb') as pdf_file:
+        #         pdf_data = pdf_file.read()
+        #     response.write(pdf_data)
+        #     os.remove(temp_pdf.name)
+        #     os.remove(temp_docx.name)
+
     
     def save_pdf(self):
         self.doc.save('input.docx')
