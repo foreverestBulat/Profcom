@@ -260,13 +260,13 @@ class UnionGrantApplicationForm(forms.ModelForm):
             self.add_error("passport_serial", "Серия должна состоять из 4 цифр")
         if len(str(cleaned_data["passport_number"])) != 6:
             self.add_error("passport_number", "Номер должен состоять из 6 цифр")
-        if len(str(cleaned_data["inn"])) != 12:
-            self.add_error("inn", "ИНН должен состоять из 12 цифр")
+        if len(str(cleaned_data["inn"])) != 10:
+            self.add_error("inn", "ИНН должен состоять из 10 цифр")
         if len(str(cleaned_data["contact_number"])) != 10 or not cleaned_data[
             "contact_number"
         ].startswith("9"):
             self.add_error(
-                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "8"'
+                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "9"'
             )
 
     class Meta:
