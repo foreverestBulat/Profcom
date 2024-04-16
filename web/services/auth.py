@@ -1,8 +1,9 @@
 from django.contrib.auth import authenticate, login
 from django.urls import reverse
 import requests
-from web.models import User, PersonalData
+from web.models import PersonalData
 from django.contrib.auth import login
+from django.contrib.auth.models import User
 from django.http import HttpRequest
 
 from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
@@ -61,17 +62,9 @@ def login_my(request: HttpRequest, profile: dict) -> User:
     user = User.objects.filter(id_kfu=profile['id']).first()
     if user is None:
         user = User.objects.create(
-            id_kfu=profile['id'],
             email=profile['email'],
             name=profile['first_name'],
-            last_name=profile['last_name'],
-            personal_data=PersonalData.objects.create(
-                name=profile['first_name'],
-                surname=profile['last_name'],
-                middle_name=profile['middle_name'],
-                group_number=profile['student_group']['title'],
-                cours=profile['course_number']
-            )
+            last_name=profile['last_name']
         )
         
     login(request, user)

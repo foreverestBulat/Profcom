@@ -39,7 +39,7 @@
             </ul>
             {% if user.is_anonymous %}
             <div class="d-flex nav-underline">
-                <a class="nav-link me-2 fw-medium" href="{{ unienv_auth_link }}">Вход</a>
+                <a class="nav-link me-2 fw-medium" href="{% url 'main' %}">Вход</a>
             </div>
             {% else %}
             <div class="d-flex nav-underline">

@@ -19,7 +19,6 @@ from web.services.auth import get_authorization_start_url, login_my, get_profile
 
 from web.forms import (
     AuthForm,
-    RegistrationForm,
     PersonalDataForm,
     UnionGrantApplicationForm,
     UniversityForm,

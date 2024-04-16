@@ -1,8 +1,11 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
+
+User = get_user_model()
 
 
 class UniversityForm(forms.ModelForm):
@@ -56,25 +59,24 @@ class UniversityForm(forms.ModelForm):
         #     self.add_error('contact_number', 'Номер должен начинаться с 8')
 
 
-
 class AuthForm(forms.Form):
     email = forms.EmailField(required=True)
     password = forms.CharField(widget=forms.PasswordInput, required=True)
 
 
-class RegistrationForm(forms.ModelForm):
-    password = forms.CharField(widget=forms.PasswordInput)
-    password2 = forms.CharField(widget=forms.PasswordInput)
-
-    def clean(self):
-        cleaned_data = super().clean()
-        if cleaned_data["password"] != cleaned_data["password2"]:
-            self.add_error("password", "Пароли не совпадают")
-        return cleaned_data
-
-    class Meta:
-        model = User
-        fields = ("name", "last_name", "password")
+# class RegistrationForm(forms.ModelForm):
+#     password = forms.CharField(widget=forms.PasswordInput)
+#     password2 = forms.CharField(widget=forms.PasswordInput)
+#
+#     def clean(self):
+#         cleaned_data = super().clean()
+#         if cleaned_data["password"] != cleaned_data["password2"]:
+#             self.add_error("password", "Пароли не совпадают")
+#         return cleaned_data
+#
+#     class Meta:
+#         model = User
+#         fields = ("name", "last_name", "password")
 
 
 class PersonalDataForm(forms.Form):
@@ -169,6 +171,7 @@ class PersonalDataForm(forms.Form):
             self.add_error("snils", "СНИЛС не может быть меньше 12 цифр")
         if cleaned_data["contact_number"][0] != "8":
             self.add_error("contact_number", "Номер должен начинаться с 8")
+
 
 class UnionGrantApplicationForm(forms.ModelForm):
     group_number = forms.CharField(
