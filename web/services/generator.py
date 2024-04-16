@@ -7,7 +7,7 @@ from docxtpl import DocxTemplate
 from django.http import FileResponse
 from django.http import HttpResponse
 
-from web.models import AssistanceTypes, PersonalData
+from web.models import AssistanceTypes
 
 class Generator:
     
@@ -96,7 +96,22 @@ class Generator:
         self.doc.render(self.data)
     
     def save(self, response: HttpResponse):
-        self.doc.save(response)
+        if format == 'docx':
+            self.doc.save(response)
+        else:
+            temp_docx = tempfile.TemporaryFile(suffix='.docx', delete=False)
+            temp_pdf = tempfile.TemporaryFile(suffix='.pdf', delete=False)
+            temp_pdf.close()
+            temp_docx.close()
+            self.doc.save(temp_docx.name)
+            convert(temp_docx.name, temp_pdf.name)
+            with open(temp_pdf.name, 'rb') as pdf_file:
+                pdf_data = pdf_file.read()
+            response.write(pdf_data)
+            os.remove(temp_pdf.name)
+            os.remove(temp_docx.name)
+
+        # self.doc.save(response)
     
     # def save(self, response: HttpResponse, format):
     #     self.doc.save(response)
@@ -132,7 +147,7 @@ class Generator:
         if number[0] == '8':
             number.replace('8', '+7')
             return number
-        return number
+        return f'+7{number}'
 
 
 # class Generator:

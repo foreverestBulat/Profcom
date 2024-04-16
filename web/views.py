@@ -10,22 +10,17 @@ from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
 
 from web.forms import (
-    AuthForm,
-    RegistrationForm,
-    PersonalDataForm,
     UnionGrantApplicationForm,
     UniversityForm,
     ProfileForm
 )
 
 from web.models import (
-    User,
     CategoriesNeed,
     PersonalData,
     AssistanceTypes,
