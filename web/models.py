@@ -24,7 +24,27 @@ class CategoriesNeed(models.Model):
     written = models.CharField(verbose_name='Писменный вид', null=True)
 
 
+class User(AbstractUser):
+    email = models.EmailField(max_length=254, default='', verbose_name='Почта')
+    id_kfu = models.IntegerField(verbose_name='ID кфу', default=None)
+    name = models.CharField(max_length=256, verbose_name='Имя', default=None)
+    last_name = models.CharField(max_length=256, verbose_name='Фамилия', default=None)
+    # personal_data = models.ForeignKey(PersonalData, on_delete=models.CASCADE, verbose_name='Персональные данные',
+    #                                   null=True)
+    last_login = models.DateTimeField(auto_now_add=True, null=True)
+    groups = models.ManyToManyField(
+        Group, related_name="web_user_groups", verbose_name=""
+    )
+    user_permissions = models.ManyToManyField(
+        Permission, related_name="web_user_permissions"
+    )
+    middle_name = models.CharField(max_length=256, verbose_name='Отчество', null=True)
+    group_number = models.CharField(max_length=256, verbose_name='Группа', null=True)
+    cours = models.IntegerField(verbose_name='Курс', null=True)
+
+
 class PersonalData(models.Model):
+    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
     name = models.CharField(verbose_name='Имя', max_length=100, default=None)
     middle_name = models.CharField(verbose_name='Отчество', max_length=100, default=None, blank=True)
     surname = models.CharField(verbose_name='Фамилия', max_length=100, default=None)
@@ -42,28 +62,14 @@ class PersonalData(models.Model):
     contact_number = models.CharField(verbose_name='Контактный номер', default=None, null=True)
     cours = models.IntegerField(verbose_name='Курс', default=None)
     group_number = models.CharField(verbose_name='Группа', max_length=10, default=None)
-    study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None, choices=[('budget', 'Бюджет'),('contract', 'Контракт')], null=True)
-    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None, null=True, blank=True)
+    study_type = models.CharField(verbose_name='Форма обучения', max_length=20, default=None,
+                                  choices=[('budget', 'Бюджет'), ('contract', 'Контракт')], null=True)
+    details_disability = models.CharField(verbose_name='Подробности инвалидности', max_length=256, default=None,
+                                          null=True, blank=True)
 
     def get_none_fields(self):
         none_fields = [field.verbose_name for field in self._meta.fields if getattr(self, field.name) is None]
         return none_fields
-
-
-class User(AbstractUser):
-    email = models.EmailField(max_length=254, default='', verbose_name='Почта')
-    id_kfu = models.IntegerField(verbose_name='ID кфу', default=None)
-    name = models.CharField(max_length=256, verbose_name='Имя', default=None)
-    last_name = models.CharField(max_length=256, verbose_name='Фамилия', default=None)
-    personal_data = models.ForeignKey(PersonalData, on_delete=models.CASCADE, verbose_name='Персональные данные', default=None)
-    last_login = models.DateTimeField(auto_now_add=True, null=True)
-    groups = models.ManyToManyField(
-        Group, related_name="web_user_groups", verbose_name=""
-    )
-    user_permissions = models.ManyToManyField(
-        Permission, related_name="web_user_permissions"
-    )
-
 
 
 class AssistanceTypes(models.Model):
@@ -85,14 +91,14 @@ class AssistanceTypes(models.Model):
 #     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     
 
-    
+
 class Document(models.Model):
     class Select(models.TextChoices):
         COPY = "Copy", "Копия"
         ORIG = "Original", "Оригинал"
         CERT = "Certificate", "Справка"
-        DOCT = "Document", "Документ" # без доп слова
-    
+        DOCT = "Document", "Документ"  # без доп слова
+
     role = models.CharField(choices=Select.choices, verbose_name="Тип документа", null=True)
     is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     name = models.CharField(verbose_name="Название", null=True)

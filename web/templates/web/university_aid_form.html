@@ -105,14 +105,17 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row ">
+                            <div class="row">
                                 <div class="col">
                                     <label for="{{ form.disability.id_for_label }}">Инвалидность</label>
                                     {{ form.disability }}
                                 </div>
+
                                 <div class="col">
-                                    <label for="{{ form.details_disability.id_for_label }}">Инвалидность по </label>
-                                    {{ form.details_disability }}
+                                    <div id="disability">
+                                        <label for="{{ form.details_disability.id_for_label }}">Инвалидность по </label>
+                                        {{ form.details_disability }}
+                                    </div>
                                 </div>
                             </div>
 
@@ -124,6 +127,23 @@
             </div>
         </div>
     </div>
+    <script>
+        let disability = document.querySelector('.disability')
+        let id_for_label = document.querySelector('#disability')
+        console.log(id_for_label)
+
+        const toggleDisability = (value) => {
+            if(value === '0') {
+                id_for_label.style.display = 'none'
+            } else {
+                id_for_label.style.display = 'block'
+            }
+        }
+
+        disability.addEventListener('input', (e) => toggleDisability(e.target.value))
+
+        toggleDisability(disability.value)
+    </script>
 {% endblock %}
 
 
