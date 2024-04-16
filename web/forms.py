@@ -352,15 +352,15 @@ class ProfileForm(forms.Form):
     def clean(self):
         cleaned_data = super().clean()
         if len(str(cleaned_data["passport_serial"])) != 4:
-            self.add_error("passport_serial", "Серия не может быть больше 4 цифр")
+            self.add_error("passport_serial", "Серия паспорта должна состоять из 4 цифр")
         if len(str(cleaned_data["passport_number"])) != 6:
-            self.add_error("passport_number", "Номер не может быть меньше 6 цифр")
+            self.add_error("passport_number", "Номер паспорта должен состоять из 6 цифр")
         if len(str(cleaned_data["inn"])) != 12:
-            self.add_error("inn", "ИНН не может быть больше 12 цифр")
+            self.add_error("inn", "ИНН должен состоять из 12 цифр")
         if len(str(cleaned_data["snils"])) != 12:
-            self.add_error("snils", "СНИЛС не может быть больше 12 цифр")
-        if cleaned_data["contact_number"][0] != "8":
-            self.add_error("contact_number", "Номер должен начинаться с 8")
+            self.add_error("snils", "СНИЛС должен состоять из 12 цифр")
+        if cleaned_data["contact_number"][0] != "8" or cleaned_data["contact_number"][0:2] != "+7":
+            self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
 
     class Meta:
         model = PersonalData
