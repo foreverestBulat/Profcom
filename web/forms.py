@@ -258,7 +258,7 @@ class UnionGrantApplicationForm(forms.ModelForm):
             "contact_number"
         ].startswith("9"):
             self.add_error(
-                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "8"'
+                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "9"'
             )
 
     class Meta:
