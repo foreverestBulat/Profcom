@@ -256,7 +256,10 @@ class GeneratorView(View):
 
     def _export_docx(self, cache_data):
         selected_categories = list(set(cache_data['values']))
-        application_documents = list(set(cache_data['app_documents']))
+        if 'app_documents' in cache_data:
+            application_documents = list(set(cache_data['app_documents']))
+        else:
+            application_documents = []
         written_categories = []
         for category_id in selected_categories:
             written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
