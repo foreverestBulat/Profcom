@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.core.serializers import serialize
 from django.contrib.auth import authenticate, login, logout
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
@@ -21,6 +21,7 @@ from web.forms import (
     PersonalDataForm,
     UnionGrantApplicationForm,
     UniversityForm,
+    ProfileForm
 )
 
 from web.models import (
@@ -37,6 +38,7 @@ from web.models import (
 from web.services.generator import Generator
 
 
+
 def main_view(request: HttpRequest):
     # form = AuthForm()
     # if request.method == "POST":
@@ -48,8 +50,7 @@ def main_view(request: HttpRequest):
     #         else:
     #             login(request, user)
     #             return redirect('main')
-    
-    
+
     if request.session.session_key is None:
         request.session.create()
         request.session.set_expiry(86400)
@@ -133,20 +134,26 @@ def choose_type_view(request):
 
 class GeneratorView(View):
     template_name = 'generator_2.html'
-    
+
     def get(self, request: HttpRequest):
         if not cache.has_key(f'data_{request.session.session_key}'):
             return redirect('source')
         cache_data = cache.get(f'data_{request.session.session_key}')
         if cache_data is None:
             return redirect('source')
-        
+
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         selected_categories = []
         if request.user.is_authenticated:
-            user_categories = UserCategories.objects.filter(user=request.user)
+            user_categories = UserCategories.objects.filter(user=request.user, assistance_type=type)
             for item in user_categories:
-                if (item.category is not None):
+                if item.category is not None:
                     selected_categories.append(item.category)
+                    if 'app_documents' not in cache_data:
+                        cache_data['app_documents'] = []
+                        for cat_doc in CategoriesDocuments.objects.filter(category=item.category):
+                            if not cat_doc.document.is_choice:
+                                cache_data['app_documents'].append(cat_doc.document.id)
 
         if 'values' not in cache_data:
             values = []
@@ -155,7 +162,6 @@ class GeneratorView(View):
             cache_data['values'] = values
 
         application_documents = []
-        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         for doc in AssistanceDocuments.objects.filter(assistance_type=type):
             if doc.document not in application_documents:
                 application_documents.append(doc.document)
@@ -164,7 +170,7 @@ class GeneratorView(View):
                     cache_data['app_documents'].append(doc.document.id)
             else:
                 cache_data['app_documents'] = [doc.document.id, ]
-                
+
         groups = []
         docs_cats = []
         for category in selected_categories:
@@ -176,15 +182,15 @@ class GeneratorView(View):
                     docs_cats.append(cat_doc)
             groups.append(group)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
-        
+
         if 'export' in request.GET:
             if request.path.endswith('export_docx/'):
                 return self._export_docx(cache_data)
             elif request.path.endswith('export_pdf/'):
                 return self._export_pdf(cache_data)
-        
+
         category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
-        
+
         all_documents_json = serialize('json', Document.objects.all())
         all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
         return render(
@@ -192,35 +198,35 @@ class GeneratorView(View):
             f"web/{self.template_name}",
             {
                 "assistance_type": type,
-                "categories" : CategoriesNeed.objects.filter(Q(role=category_role) | Q(role=CategoriesNeed.Select.GC)),
-                "selected_categories" : selected_categories,
-                "dop_documents" : application_documents,
+                "categories": CategoriesNeed.objects.filter(Q(role=category_role) | Q(role=CategoriesNeed.Select.GC)),
+                "selected_categories": selected_categories,
+                "dop_documents": application_documents,
                 "docs_cats": docs_cats,
-                "groups" : groups,
+                "groups": groups,
                 "all_documents": all_documents_json,
                 "all_categories_documents": all_categories_documents_json
             }
         )
-    
+
     def _add_category(self, request, cache_data, data):
         id_category = int(data['data[idCategory]'][0])
         if 'values' not in cache_data:
             cache_data['values'] = [id_category, ]
-        else: 
+        else:
             cache_data['values'].append(id_category)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         if request.user.is_authenticated:
-            UserCategories.objects.get_or_create(user=request.user, category=CategoriesNeed.objects.get(id=id_category))
-        
+            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+            UserCategories.objects.get_or_create(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category))
         if 'data[docs][]' in data:
             cache_data['app_documents'] = list(map(int, data['data[docs][]']))
         return cache_data
-        
+
     def _edit_documents(self, name_key, cache_data, data):
         docs = list(map(int, data[name_key]))
         cache_data['app_documents'] = docs
         return cache_data
-    
+
     def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
@@ -231,10 +237,10 @@ class GeneratorView(View):
             cache_data = self._add_category(request, cache_data, data)
         elif request.path.endswith('edit_documents/'):
             cache_data = self._edit_documents('data[]', cache_data, data)
-            
+
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         return HttpResponse(status=200)
-    
+
     def delete(self, request):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
@@ -245,98 +251,105 @@ class GeneratorView(View):
         if 'values' in cache_data and len(cache_data['values']) > 0:
             cache_data['values'].remove(id_category)
         if request.user.is_authenticated:
-            UserCategories.objects.get(user=request.user, category=CategoriesNeed.objects.get(id=id_category)).delete()
-            
+            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+            UserCategories.objects.get(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category)).delete()
+
         if 'data[docs][]' in data:
             cache_data = self._edit_documents('data[docs][]', cache_data, data)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         return HttpResponse(status=200)
-    
+
     def _export_docx(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         application_documents = list(set(cache_data['app_documents']))
-        writing_categories = []
+        written_categories = []
         for category_id in selected_categories:
-            writing = CategoriesDocuments.objects.filter(category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-            writing_categories.append(writing)
-        writing_docs = []
+            written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
+        written_docs = []
         for doc_id in application_documents:
-            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
+            written_docs.append(Document.objects.get(id=doc_id).written_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
-        gen = Generator(context=context, assistance_type=type)
-        gen.set_data()
-        gen.set_categories(writing_categories)
-        gen.set_documents(writing_docs)
+        gen = Generator(assistance_type=type, type_form=context.get('type_form'))
+        gen.set_data(context_personal_data=context)
+        gen.set_categories(written_categories)
+        gen.set_documents(written_docs)
         gen.fill_template()
         gen.save(response)
-        return response 
-    
+        return response
+
     def _export_pdf(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         application_documents = list(set(cache_data['app_documents']))
-        writing_categories = []
+        written_categories = []
         for category_id in selected_categories:
-            writing = CategoriesDocuments.objects.filter(category=CategoriesNeed.objects.get(id=category_id)).first().writing_men
-            writing_categories.append(writing)
-        writing_docs = []
+            written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
+        written_docs = []
         for doc_id in application_documents:
-            writing_docs.append(Document.objects.get(id=doc_id).writing_document)
+            written_docs.append(Document.objects.get(id=doc_id).written_document)
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-        
+        response = HttpResponse(content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        response['Content-Disposition'] = 'inline; filename="exported_document.docx"'
         context = cache_data['context']
-        gen = Generator(context=context, assistance_type=type)
-        gen.set_data()
-        gen.set_categories(writing_categories)
-        gen.set_documents(writing_docs)
+        gen = Generator(assistance_type=type, type_form=context.get('type_form'))
+        gen.set_data(context_personal_data=context)
+        gen.set_categories(written_categories)
+        gen.set_documents(written_docs)
         gen.fill_template()
-        response = gen.save_pdf(response)
+        gen.save(response)
         return response
 
 
-def university_aid_view(request, id):
+def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect('source')
-    cache_data = { 'assistance_id': id, }
+    cache_data = {'assistance_id': id, }
 
     form = UniversityForm()
     if request.user.is_authenticated:
-        personal_data = request.user.personal_data
-        try:
-            personal_data_form = PersonalData.objects.get(id=personal_data.id)
-        except:
-            print("такого пользователя нет")
-        data_initial = {
-            'name': personal_data_form.name,
-            'middle_name': personal_data_form.middle_name,
-            'surname': personal_data_form.surname,
-            'cours': personal_data_form.cours,
-            'group_number': personal_data_form.group_number,
-            'birth_date': personal_data_form.birth_date,
-            'address': personal_data_form.address,
-            'passport_serial': personal_data_form.passport_serial,
-            'passport_number': personal_data_form.passport_number,
-            'issue_date': personal_data_form.issue_date,
-            'issue_by_whom': personal_data_form.issue_by_whom,
-            'inn': personal_data_form.inn,
-            'snils': personal_data_form.snils,
-            'disability': personal_data_form.disability,
-            'state_provision': personal_data_form.state_provision,
-            'contact_number': personal_data_form.contact_number,
-            'details_disability': personal_data_form.details_disability,
-        }
+        if request.user.personal_data == None:
+            data_initial = {
+                'name': request.user.name,
+                'middle_name': request.user.middle_name,
+                'surname': request.user.last_name,
+                'cours': request.user.cours,
+                'group_number': request.user.group_number,
+            }
+        else:
+            personal_data_form = PersonalData.objects.get(id=request.user.personal_data.id)
+            data_initial = {
+                'name': personal_data_form.name,
+                'middle_name': personal_data_form.middle_name,
+                'surname': personal_data_form.surname,
+                'cours': personal_data_form.cours,
+                'group_number': personal_data_form.group_number,
+                'birth_date': personal_data_form.birth_date,
+                'address': personal_data_form.address,
+                'passport_serial': personal_data_form.passport_serial,
+                'passport_number': personal_data_form.passport_number,
+                'issue_date': personal_data_form.issue_date,
+                'issue_by_whom': personal_data_form.issue_by_whom,
+                'inn': personal_data_form.inn,
+                'snils': personal_data_form.snils,
+                'disability': personal_data_form.disability,
+                'state_provision': personal_data_form.state_provision,
+                'contact_number': personal_data_form.contact_number,
+                'details_disability': personal_data_form.details_disability,
+            }
         form = UniversityForm(initial=data_initial)
     if request.method == 'POST':
-        instance = PersonalData.objects.get(id=request.user.personal_data_id)
-        form = UniversityForm(data=request.POST, instance=instance)
+        form = UniversityForm(data=request.POST)
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
-            form.save()
+            if request.user.is_authenticated:
+                # print(context)
+                form.save()
+            # print(context)
             return redirect('generator')
     return render(request, 'web/university_aid_form.html', {'form': form})
 
@@ -391,24 +404,68 @@ def union_grant_view(request, id):
                 return redirect('generator')
         except:
             print("Personal data does not exist for this user")
-
     return render(request, "web/union_grant_form.html", {"form": form})
+
+    
 def profile_view(request):
-    return render(
-        request,
-        "web/profile.html"
-    )
-
-
-def primary_view(request):
     return render(
         request,
         "web/primary.html"
     )
 
-
-def additional_view(request):
+def primary_view(request):
+    user = request.user
+    personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
     return render(
         request,
-        "web/additional.html"
+        "web/primary.html",
+        {"personaldata": personal_data}
     )
+
+def additional_view(request):
+    user = request.user
+    personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
+    return render(
+        request,
+        "web/additional.html",
+        {"personaldata": personal_data}
+    )
+
+
+def edit_data_view(request):
+    form = ProfileForm()
+    personal_data = get_object_or_404(PersonalData, id=request.user.personal_data_id)
+    if request.method == "POST":
+        form = ProfileForm(data=request.POST)
+        if form.is_valid():
+            birth_date = form.cleaned_data["birth_date"]
+            address = form.cleaned_data["address"]
+            passport_serial = form.cleaned_data["passport_serial"]
+            passport_number = form.cleaned_data["passport_number"]
+            issue_date = form.cleaned_data["issue_date"]
+            issue_by_whom = form.cleaned_data["issue_by_whom"]
+            inn = form.cleaned_data["inn"]
+            snils = form.cleaned_data["snils"]
+            disability = form.cleaned_data["disability"]
+            state_provision = form.cleaned_data["state_provision"]
+            study_type = form.cleaned_data["study_type"]
+            contact_number = form.cleaned_data["contact_number"]
+
+            personal_data.birth_date = birth_date
+            personal_data.address = address
+            personal_data.passport_serial = passport_serial
+            personal_data.passport_number = passport_number
+            personal_data.issue_date = issue_date
+            personal_data.issue_by_whom = issue_by_whom
+            personal_data.inn = inn
+            personal_data.snils = snils
+            personal_data.disability = disability
+            personal_data.state_provision = state_provision
+            personal_data.study_type = study_type
+            personal_data.contact_number = contact_number
+
+            personal_data.save()
+            return redirect('additional')
+        else:
+            return render(request, "web/edit_profile.html", {"form": form})
+    return render(request, "web/edit_profile.html", {"form": form})

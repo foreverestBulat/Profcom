@@ -72,6 +72,10 @@ def login_my(request: HttpRequest, profile: dict) -> User:
                 group_number=profile['student_group']['title'],
                 cours=profile['course_number']
             )
+            # middle_name=profile['middle_name'],
+            # group_number=profile['student_group']['title'],
+            # cours=profile['course_number']
+
         )
         
     login(request, user)
