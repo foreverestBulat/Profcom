@@ -61,6 +61,7 @@ def login_my(request: HttpRequest, profile: dict) -> User:
     user = User.objects.filter(id_kfu=profile['id']).first()
     if user is None:
         user = User.objects.create(
+            username=profile['first_name'],
             id_kfu=profile['id'],
             email=profile['email'],
             name=profile['first_name'],

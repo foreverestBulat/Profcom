@@ -313,7 +313,7 @@ def university_aid_view(request: HttpRequest, id=None):
                 'group_number': request.user.group_number,
             }
         else:
-            personal_data_form = PersonalData.objects.get(id=request.user.personal_data.id)
+            personal_data_form = request.user.personal_data
             data_initial = {
                 'name': personal_data_form.name,
                 'middle_name': personal_data_form.middle_name,
@@ -335,24 +335,36 @@ def university_aid_view(request: HttpRequest, id=None):
             }
         form = UniversityForm(initial=data_initial)
     if request.method == 'POST':
+        needing_fill = False
+        if request.user.is_authenticated:
+            instance = request.user.personal_data
+            form = UniversityForm(data=request.POST, instance=instance)
+            passport_serial_filled = instance.passport_serial == None
+            passport_number_filled = instance.passport_number == None
+            print(passport_number_filled, passport_serial_filled)
+            needing_fill = passport_number_filled and passport_serial_filled
+        else:
+            form = UniversityForm(data=request.POST)
+            
         form = UniversityForm(data=request.POST)
         if form.is_valid():
             context = form.cleaned_data
             context['type_form'] = 'university'
             cache_data['context'] = context
             cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
-            if request.user.is_authenticated:
+            if needing_fill:
                 form.save()
             return redirect('generator')
+        
     return render(request, 'web/university_aid_form.html', {'form': form})
 
 
-def union_grant_view(request, id):
+def union_grant_view(request: HttpRequest, id):
     if id is None:
         return redirect('source')
 
     cache_data = {'assistance_id': id}
-    form = UnionGrantApplicationForm
+    form = UnionGrantApplicationForm()
 
     if request.user.is_authenticated:
         try:
@@ -377,26 +389,48 @@ def union_grant_view(request, id):
         except:
             print("Personal data does not exist for this user")
 
-    if request.method == "POST" and request.user.is_authenticated:
-        try:
+    if request.method == "POST":
+        needing_fill = False
+        
+        if request.user.is_authenticated:
             instance = request.user.personal_data
             form = UnionGrantApplicationForm(data=request.POST, instance=instance)
+            passport_serial_filled = instance.passport_serial == None
+            passport_number_filled = instance.passport_number == None
+            print(passport_number_filled, passport_serial_filled)
+            needing_fill = passport_number_filled and passport_serial_filled
+        else:
+            form = UnionGrantApplicationForm(data=request.POST)
 
-            passport_serial_filled = bool(instance.passport_serial)
-            passport_number_filled = bool(instance.passport_number)
+        if form.is_valid():
+            context = form.cleaned_data
+            context['type_form'] = 'union'
+            cache_data['context'] = context
+            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
+            if needing_fill:
+                personal_data = request.user.personal_data
+                form.save()
+            return redirect('generator')
+            
+        # try:
+        #     instance = request.user.personal_data
+        #     form = UnionGrantApplicationForm(data=request.POST, instance=instance)
 
-            if form.is_valid():
-                context = form.cleaned_data
-                context['type_form'] = 'union'
-                cache_data['context'] = context
-                cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
+        #     passport_serial_filled = bool(instance.passport_serial)
+        #     passport_number_filled = bool(instance.passport_number)
 
-                if not passport_serial_filled and not passport_number_filled:
-                    form.save()
+        #     if form.is_valid():
+        #         context = form.cleaned_data
+        #         context['type_form'] = 'union'
+        #         cache_data['context'] = context
+        #         cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
 
-                return redirect('generator')
-        except:
-            print("Personal data does not exist for this user")
+        #         if not passport_serial_filled and not passport_number_filled:
+        #             form.save()
+
+        #         return redirect('generator')
+        # except:
+        #     print("Personal data does not exist for this user")
     return render(request, "web/union_grant_form.html", {"form": form})
 
     

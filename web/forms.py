@@ -56,10 +56,12 @@ class UniversityForm(forms.ModelForm):
         if cleaned_data.get('contact_number')[0] != '8':
             if cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1] != '+7':
                 self.add_error('contact_number', 'Номер должен начаинаться с 8 или +7')
-        if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
-            self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
+        if 'contact_number' in cleaned_data:
+            if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
+                self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
         if cleaned_data['disability'] != '0':
-            self.add_error('disability', 'Укажите подробности инвалидности')
+            if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
+                self.add_error('details_disability', 'Укажите подробности инвалидности')
 
 
 
@@ -337,6 +339,12 @@ class ProfileForm(forms.Form):
         label="Контактный номер телефона",
         widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
     )
+    
+    contact_number = forms.CharField(
+        max_length=512,
+        label="Контактный номер телефона",
+        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
+    )
 
     def clean(self):
         cleaned_data = super().clean()
@@ -348,8 +356,10 @@ class ProfileForm(forms.Form):
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
         if len(str(cleaned_data["snils"])) != 12:
             self.add_error("snils", "СНИЛС должен состоять из 12 цифр")
-        if cleaned_data["contact_number"][0] != "8" or cleaned_data["contact_number"][0:2] != "+7":
-            self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
+        print(cleaned_data["contact_number"][0:2])
+        if cleaned_data["contact_number"][0] != "8":
+            if cleaned_data["contact_number"][0:2] != "+7":
+                self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
 
     class Meta:
         model = PersonalData

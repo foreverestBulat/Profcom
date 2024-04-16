@@ -63,7 +63,7 @@ class Generator:
         else:
             details = context_personal_data.get('details_disability')
             self.data['disability'] = f'Инвалидность 2 группы\nОсобые условия: {details}\n'
-        if context_personal_data.get('state_provision') == None: return
+        if context_personal_data.get('state_provision') == None or context_personal_data.get('state_provision') == 'нет': return
         state_provision = context_personal_data.get('state_provision')
         self.data['state_provision'] = f'Полное государственное обеспечение: {state_provision}'
 
@@ -105,9 +105,10 @@ class Generator:
             os.remove(temp_docx.name)
 
     def _get_formatted_contact_number(self, number: str):
-        if number[0] == '+': return number
+        if number[0] == '+':
+            return number
         if number[0] == '8':
-            number = number.replace('8', '+7', 1)
+            return number.replace('8', '+7', 1)
         return f'+7{number}'
 
 
