@@ -4,6 +4,18 @@
     <div class="nav nav-justified justify-content-md-center mt-5" style="width: 600px;">
         <form action="" method="post" style="width: 600px;">
             {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    <strong>Форма содержит ошибки:</strong>
+                    <ul>
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
             {{ form.as_table }}
             <button type="submit" class="btn btn-primary">Сохранить</button>
         </form>
