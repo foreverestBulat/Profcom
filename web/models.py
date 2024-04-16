@@ -21,6 +21,7 @@ class CategoriesNeed(models.Model):
     name = models.CharField(verbose_name="Имя категории")
     short_name = models.CharField(verbose_name="Краткое название", null=True)
     documents = models.CharField(verbose_name="Документы", null=True)
+    written = models.CharField(verbose_name='Писменный вид', null=True)
 
 
 class PersonalData(models.Model):
@@ -78,10 +79,11 @@ class AssistanceTypes(models.Model):
         max_length=10, verbose_name="Номер", default=None, null=True
     )
 
-
-class UserCategories(models.Model):
-    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
-    category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    
+# class UserCategories(models.Model):
+#     user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
+#     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    
 
 
 class Document(models.Model):
@@ -94,7 +96,7 @@ class Document(models.Model):
     role = models.CharField(choices=Select.choices, verbose_name="Тип документа", null=True)
     is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     name = models.CharField(verbose_name="Название", null=True)
-    writing_document = models.CharField(verbose_name='Писменный вид документа', null=True)
+    written_document = models.CharField(verbose_name='Писменный вид документа', null=True)
 
 
 class AssistanceDocuments(models.Model):
@@ -105,5 +107,18 @@ class AssistanceDocuments(models.Model):
 class CategoriesDocuments(models.Model):
     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     document = models.ForeignKey(Document, verbose_name="Документ, доказывающий категорию", null=True, on_delete=models.SET_NULL)
-    writing_men = models.CharField(verbose_name="Писменный вид для мужского пола", null=True)
-    writing_women = models.CharField(verbose_name="Писменный вид для женского пола", null=True)
+    
+
+class UserCategories(models.Model):
+    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)# session_key = models.CharField(verbose_name='Сессионый ключ', null=True)
+    assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
+    category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    
+
+class UserDocument(models.Model):
+    user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
+    # session_key = models.CharField(verbose_name='Сессионый ключ', null=True)
+    assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
+    category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
+    document = models.ForeignKey(Document, verbose_name="Документ", null=True, on_delete=models.SET_NULL)
+
