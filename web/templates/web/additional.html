@@ -50,14 +50,28 @@
             <tr>
                 <th scope="row">Адрес проживания</th>
                 <td>
-                    {{ personaldata.adress }}
+                    {{ personaldata.address }}
+                </td>
+            </tr>
+            {% if personaldata.disability %}
+            <tr>
+                <th scope="row">Инвалидность</th>
+                <td>
+                    {{ personaldata.disability }}
+                </td>
+            </tr>
+            {% endif %}
+            <tr>
+                <th scope="row">Гос. обеспечение</th>
+                <td>
+                    {{ personaldata.state_provision }}
                 </td>
             </tr>
         </tbody>
     </table>
     <div class="row justify-content-md-center">
         <a href= {% url "edit_view" %} class="btn btn-primary btn-lg">
-                                    редактировать</a>
+                                    Редактировать</a>
 <!--        <button class="btn btn-outline-primary" style="border-color: #0069d9;">Редактировать</button>-->
     </div>
 </div>
