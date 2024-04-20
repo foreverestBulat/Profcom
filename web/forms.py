@@ -256,12 +256,19 @@ class UnionGrantApplicationForm(forms.ModelForm):
             self.add_error("passport_number", "Номер должен состоять из 6 цифр")
         if len(str(cleaned_data["inn"])) != 12:
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
-        if len(str(cleaned_data["contact_number"])) != 10 or not cleaned_data[
-            "contact_number"
-        ].startswith("9"):
-            self.add_error(
-                "contact_number", 'Номер должен состоять из 10 цифр и начинаться с "9"'
-            )
+
+    def clean_contact_number(self):
+        contact_number = self.cleaned_data.get("contact_number", "")
+        stripped_number = contact_number.replace("+", "")
+
+        if not (stripped_number.startswith("7") or stripped_number.startswith("8")):
+            raise forms.ValidationError("Номер должен начинаться с 8 или +7")
+
+        if len(stripped_number) != 11:
+            raise forms.ValidationError("Номер должен состоять из 11 цифр")
+
+        cleaned_number = stripped_number[-10:]
+        return cleaned_number
 
     class Meta:
         model = PersonalData
