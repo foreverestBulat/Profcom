@@ -6,11 +6,8 @@ from django.http import HttpRequest
 from django.http import HttpResponse
 from django.db.models import Q
 from django.core.serializers import serialize
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import logout
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.urls import reverse
-from django.contrib import messages
 
 from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
 
@@ -33,33 +30,20 @@ from web.models import (
 from web.services.generator import Generator
 
 
-
+#region EveryResourceAvailable
 def main_view(request: HttpRequest):
-    # form = AuthForm()
-    # if request.method == "POST":
-    #     form = AuthForm(data=request.POST)
-    #     if form.is_valid():
-    #         user = authenticate(**form.cleaned_data)
-    #         if user is None:
-    #             form.add_error(None, 'Введены неверные данные')
-    #         else:
-    #             login(request, user)
-    #             return redirect('main')
-
     if request.session.session_key is None:
         request.session.create()
         request.session.set_expiry(86400)
-
     request.session.create()
     return render(request, 'web/auth.html', {
-        # "form": form,
         "unienv_auth_link": get_authorization_start_url(request)
     })
 
 
 def table_need_categories_state_employees_view(request):
     categories = CategoriesNeed.objects.filter(
-        Q(role=CategoriesNeed.Select.SE) | Q(role=CategoriesNeed.Select.GC)
+        role=CategoriesNeed.Select.SE
     )
     if request.method == "GET":
         return render(
@@ -74,7 +58,7 @@ def table_need_categories_state_employees_view(request):
 
 def table_need_categories_union_members_view(request):
     categories = CategoriesNeed.objects.filter(
-        Q(role=CategoriesNeed.Select.UM) | Q(role=CategoriesNeed.Select.GC)
+        role=CategoriesNeed.Select.UM
     )
     if request.method == "GET":
         return render(
@@ -125,8 +109,10 @@ def choose_type_view(request):
             "type": type
         }
     )
+#endregion
 
 
+#region GeneratorView
 class GeneratorView(View):
     template_name = 'generator_2.html'
 
@@ -193,7 +179,7 @@ class GeneratorView(View):
             f"web/{self.template_name}",
             {
                 "assistance_type": type,
-                "categories": CategoriesNeed.objects.filter(Q(role=category_role) | Q(role=CategoriesNeed.Select.GC)),
+                "categories": CategoriesNeed.objects.filter(role=category_role),
                 "selected_categories": selected_categories,
                 "dop_documents": application_documents,
                 "docs_cats": docs_cats,
@@ -298,8 +284,10 @@ class GeneratorView(View):
         gen.fill_template()
         gen.save(response, 'pdf')
         return response
+#endregion
 
 
+#region Forms
 def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect('source')
@@ -435,8 +423,10 @@ def union_grant_view(request: HttpRequest, id):
         # except:
         #     print("Personal data does not exist for this user")
     return render(request, "web/union_grant_form.html", {"form": form})
+#endregion
 
-    
+
+#region Profile
 def profile_view(request):
     return render(
         request,
@@ -499,3 +489,4 @@ def edit_data_view(request):
         else:
             return render(request, "web/edit_profile.html", {"form": form})
     return render(request, "web/edit_profile.html", {"form": form})
+#endProfile

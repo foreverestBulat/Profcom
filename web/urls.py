@@ -7,7 +7,6 @@ from web.views import (
     table_need_categories_union_members_view,
     source_view,
     choose_type_view,
-    # generator_view,
     university_aid_view,
     union_grant_view,
     unienv_auth_callback,

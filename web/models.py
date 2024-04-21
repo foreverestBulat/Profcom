@@ -15,7 +15,7 @@ class CategoriesNeed(models.Model):
     class Select(models.TextChoices):
         UM = "Union members", "Члены профсоюза"
         SE = "State employees", "Бюджетники"
-        GC = "General category", "Общая категория"
+        # GC = "General category", "Общая категория"
 
     role = models.CharField(choices=Select.choices, verbose_name="Роль")
     name = models.CharField(verbose_name="Имя категории")
@@ -115,8 +115,8 @@ class AssistanceDocuments(models.Model):
     document = models.ForeignKey(Document, verbose_name='Приложение', null=True, on_delete=models.SET_NULL)
     
     class Meta:
-        verbose_name = 'Тип помощи и прилежащий к ней документ'
-        verbose_name_plural = 'Типы помощи и прилежащие к ней документы'
+        verbose_name = 'Вип помощи и прилежащий к ней документ'
+        verbose_name_plural = 'Випы помощи и прилежащие к ней документы'
 
 
 class CategoriesDocuments(models.Model):
@@ -125,7 +125,7 @@ class CategoriesDocuments(models.Model):
     
     class Meta:
         verbose_name = 'Категория и прележащий к ней документ'
-        verbose_name_plural = 'Категории и прележащий к ней документы'
+        verbose_name_plural = 'Категории и прележащие к ней документы'
     
 
 class UserCategories(models.Model):
@@ -135,5 +135,5 @@ class UserCategories(models.Model):
     
     
     class Meta:
-        verbose_name = 'Выбранная категория по типу помощи'
-        verbose_name_plural = 'Выбранные категории по типам помощи'
+        verbose_name = 'Выбранная категория по виду помощи'
+        verbose_name_plural = 'Выбранные категории по видам помощи'

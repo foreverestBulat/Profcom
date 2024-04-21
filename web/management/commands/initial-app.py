@@ -4,6 +4,7 @@ from django.core.management import call_command
 class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         call_command('migrate')
-        call_command('fill_documents')
-        call_command('fill_categories')
+        call_command('fill-assistance-types')
+        call_command('fill-documents')
+        call_command('fill-categories')
         print('Application is initialized!')
