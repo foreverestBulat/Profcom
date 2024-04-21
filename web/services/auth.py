@@ -1,11 +1,11 @@
-from django.contrib.auth import authenticate, login
-from django.urls import reverse
-import requests
-from web.models import User, PersonalData
 from django.contrib.auth import login
+from django.urls import reverse
 from django.http import HttpRequest
 
+import requests
+
 from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
+from web.models import User, PersonalData
 
 
 def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: dict):

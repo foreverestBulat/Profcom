@@ -1,15 +1,10 @@
 from typing import Any
 from django.core.management.base import BaseCommand
 
-
-from web.models import AssistanceTypes, Document, AssistanceDocuments, CategoriesNeed, CategoriesDocuments
-
+from web.models import AssistanceTypes, Document, AssistanceDocuments
 
 class Command(BaseCommand):
-    """Комманда для заполнения категорий на стороне каждого разработчика"""
-
     def handle(self, *args, **kwargs):
-        # Document.objects.all().delete()
         Document.objects.all().delete()
         AssistanceDocuments.objects.all().delete()
         

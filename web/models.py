@@ -133,13 +133,7 @@ class UserCategories(models.Model):
     assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     
+    
     class Meta:
         verbose_name = 'Выбранная категория по типу помощи'
         verbose_name_plural = 'Выбранные категории по типам помощи'
-    
-
-# class UserDocument(models.Model):
-#     user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
-#     assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
-#     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
-#     document = models.ForeignKey(Document, verbose_name="Документ", null=True, on_delete=models.SET_NULL)

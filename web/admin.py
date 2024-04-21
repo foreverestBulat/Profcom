@@ -15,7 +15,27 @@ from web.models import (
 class UserAdmin(admin.ModelAdmin):
     list_display = ('name', 'last_name', 'id_kfu')
     search_fields = ('name', 'last_name', 'id_kfu')
+
+
+@admin.register(UserCategories)
+class UserCategoriesAdmin(admin.ModelAdmin):
+    list_display = ('user', 'assistance_type', 'category')
+    list_filter = ('assistance_type',)
+    search_fields = ('name',)
+
+
+@admin.register(AssistanceDocuments)
+class AssistanceDocumentsAdmin(admin.ModelAdmin):
+    list_display = ('assistance_type', 'document')
+    search_fields = ('assistance_type', 'document')
     
+    
+@admin.register(CategoriesDocuments)
+class CategoriesDocumentsAdmin(admin.ModelAdmin):
+    list_display = ('category', 'document')
+    list_filter = ('category',)
+    search_fields = ('category', 'document')
+
 
 @admin.register(PersonalData)
 class PersonalDataAdmin(admin.ModelAdmin):

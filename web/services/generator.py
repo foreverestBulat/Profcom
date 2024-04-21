@@ -1,14 +1,12 @@
-import tempfile
-import os
-import pythoncom
-
-
+from django.http import HttpResponse
 
 from docx2pdf import convert
 from docxtpl import DocxTemplate
 
-from django.http import FileResponse
-from django.http import HttpResponse
+import os
+import tempfile
+import pythoncom
+
 
 from web.models import AssistanceTypes
 
@@ -53,19 +51,27 @@ class Generator:
             'contact_number': self._get_formatted_contact_number(context_personal_data.get('contact_number')), # Generator._get_formatted_contact_number(personal_data.contact_number),
             'categories': '',
             'documents': '',
+            'disability_and_state_provision': '',
             'study_type': context_personal_data.get('study_type'),# personal_data.study_type,
         }
+        disability_and_state_provision = ''
+
+        if context_personal_data.get('disability') == '1':
+            details = context_personal_data.get('details_disability')
+            self.data['disability'] = f'Инвалидность 1 группы\nОсобые условия: {details}'
+            disability_and_state_provision += self.data['disability'] + '\n'
+        elif context_personal_data.get('disability') == '2':
+            details = context_personal_data.get('details_disability')
+            self.data['disability'] = f'Инвалидность 2 группы\nОсобые условия: {details}'
+            disability_and_state_provision += self.data['disability']
+            
+        if (context_personal_data.get('state_provision') != None and 
+            context_personal_data.get('state_provision') != 'нет'): 
+            state_provision = context_personal_data.get('state_provision')
+            self.data['state_provision'] = f'Полное государственное обеспечение: {state_provision}'
+            disability_and_state_provision += self.data['state_provision'] + '\n'
         
-        if context_personal_data.get('disability') == '0': return
-        elif context_personal_data.get('disability') == '1':
-            details = context_personal_data.get('details_disability')
-            self.data['disability'] = f'Инвалидность 1 группы\nОсобые условия: {details}\n'
-        else:
-            details = context_personal_data.get('details_disability')
-            self.data['disability'] = f'Инвалидность 2 группы\nОсобые условия: {details}\n'
-        if context_personal_data.get('state_provision') == None or context_personal_data.get('state_provision') == 'нет': return
-        state_provision = context_personal_data.get('state_provision')
-        self.data['state_provision'] = f'Полное государственное обеспечение: {state_provision}'
+        self.data['disability_and_state_provision'] = disability_and_state_provision
 
     def set_categories(self, categories):
         str_categories = ''
