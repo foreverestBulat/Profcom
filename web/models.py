@@ -93,16 +93,9 @@ class AssistanceTypes(models.Model):
     
 
 class Document(models.Model):
-    class Select(models.TextChoices):
-        COPY = "Copy", "Копия"
-        ORIG = "Original", "Оригинал"
-        CERT = "Certificate", "Справка"
-        DOCT = "Document", "Документ"  # без доп слова
-
-    role = models.CharField(choices=Select.choices, verbose_name="Тип документа", null=True)
-    is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     name = models.CharField(verbose_name="Название", null=True)
     written_document = models.CharField(verbose_name='Писменный вид документа', null=True)
+    is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     
     class Meta:
         verbose_name = "Документ"

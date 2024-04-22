@@ -53,12 +53,10 @@ class CategoriesNeedAdmin(admin.ModelAdmin):
 @admin.register(AssistanceTypes)
 class AssistanceTypesAdmin(admin.ModelAdmin):
     list_display = ('name', 'source', 'identifier')
-    # list_filter = ('name',)
     search_fields = ('source', 'identifier')
 
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
-    list_display = ('role', 'name')
-    list_filter = ('role',)
+    list_display = ('name',)
     search_fields = ('name',)

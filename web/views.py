@@ -122,6 +122,13 @@ class GeneratorView(View):
         cache_data = cache.get(f'data_{request.session.session_key}')
         if cache_data is None:
             return redirect('source')
+        
+        if 'export' in request.GET:
+            format_file = request.GET.get('export')
+            if format_file == 'DOCX':
+                return self._export_docx(cache_data)
+            elif format_file == 'PDF':
+                return self._export_pdf(cache_data)
 
         type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
         selected_categories = []
@@ -143,17 +150,22 @@ class GeneratorView(View):
             cache_data['values'] = values
 
         application_documents = []
+        group_docs_assistance_types = []
         for doc in AssistanceDocuments.objects.filter(assistance_type=type):
             if doc.document not in application_documents:
-                application_documents.append(doc.document)
+                if doc.document.is_choice:
+                    group_docs_assistance_types.append(doc.document)
+                else:
+                    application_documents.append(doc.document)
             if 'app_documents' in cache_data:
                 if doc.document.id not in cache_data['app_documents']:
-                    cache_data['app_documents'].append(doc.document.id)
+                    if not doc.document.is_choice:
+                        cache_data['app_documents'].append(doc.document.id)
             else:
                 cache_data['app_documents'] = [doc.document.id, ]
-
-        groups = []
+        
         docs_cats = []
+        groups = []
         for category in selected_categories:
             group = []
             for cat_doc in CategoriesDocuments.objects.filter(category=category):
@@ -164,16 +176,11 @@ class GeneratorView(View):
             groups.append(group)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
 
-        if 'export' in request.GET:
-            if request.path.endswith('export_docx/'):
-                return self._export_docx(cache_data)
-            elif request.path.endswith('export_pdf/'):
-                return self._export_pdf(cache_data)
-
         category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
 
         all_documents_json = serialize('json', Document.objects.all())
         all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
+        docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
         return render(
             request,
             f"web/{self.template_name}",
@@ -182,10 +189,13 @@ class GeneratorView(View):
                 "categories": CategoriesNeed.objects.filter(role=category_role),
                 "selected_categories": selected_categories,
                 "dop_documents": application_documents,
+                "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
+                "docs_assistance_types": group_docs_assistance_types,
                 "docs_cats": docs_cats,
                 "groups": groups,
                 "all_documents": all_documents_json,
-                "all_categories_documents": all_categories_documents_json
+                "all_categories_documents": all_categories_documents_json,
+                "docs_assistance_type": docs_assistance_type
             }
         )
 
@@ -204,7 +214,11 @@ class GeneratorView(View):
         return cache_data
 
     def _edit_documents(self, name_key, cache_data, data):
-        docs = list(map(int, data[name_key]))
+        print(data)
+        if name_key not in data:
+            docs = []
+        else:
+            docs = list(map(int, data[name_key]))
         cache_data['app_documents'] = docs
         return cache_data
 
@@ -267,6 +281,7 @@ class GeneratorView(View):
     def _export_pdf(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         application_documents = list(set(cache_data['app_documents']))
+        print(application_documents)
         written_categories = []
         for category_id in selected_categories:
             written_categories.append(CategoriesNeed.objects.get(id=category_id).written)
