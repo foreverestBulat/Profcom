@@ -1,3 +1,4 @@
+#region Imports
 import json
 import urllib.parse
 from django.core.cache import cache
@@ -7,7 +8,11 @@ from django.http import HttpResponse
 from django.db.models import Q
 from django.core.serializers import serialize
 from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect, get_object_or_404
+
+from web.decorators import redirect_generator_to_source
 
 from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
 
@@ -28,6 +33,7 @@ from web.models import (
 )
 
 from web.services.generator import Generator
+#endregion
 
 
 #region EveryResourceAvailable
@@ -113,90 +119,25 @@ def choose_type_view(request):
 
 
 #region GeneratorView
+@method_decorator(redirect_generator_to_source, name='dispatch')
 class GeneratorView(View):
     template_name = 'generator_2.html'
-
+    
     def get(self, request: HttpRequest):
-        if not cache.has_key(f'data_{request.session.session_key}'):
-            return redirect('source')
-        cache_data = cache.get(f'data_{request.session.session_key}')
-        if cache_data is None:
-            return redirect('source')
-        
+        self.request = request
+        self.cache_data = cache.get(f'data_{request.session.session_key}')
+
         if 'export' in request.GET:
             format_file = request.GET.get('export')
             if format_file == 'DOCX':
-                return self._export_docx(cache_data)
+                return self._export_docx(self.cache_data)
             elif format_file == 'PDF':
-                return self._export_pdf(cache_data)
+                return self._export_pdf(self.cache_data)
 
-        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-        selected_categories = []
-        if request.user.is_authenticated:
-            user_categories = UserCategories.objects.filter(user=request.user, assistance_type=type)
-            for item in user_categories:
-                if item.category is not None:
-                    selected_categories.append(item.category)
-                    if 'app_documents' not in cache_data:
-                        cache_data['app_documents'] = []
-                        for cat_doc in CategoriesDocuments.objects.filter(category=item.category):
-                            if not cat_doc.document.is_choice:
-                                cache_data['app_documents'].append(cat_doc.document.id)
-
-        if 'values' not in cache_data:
-            values = []
-            for category in selected_categories:
-                values.append(category.id)
-            cache_data['values'] = values
-
-        application_documents = []
-        group_docs_assistance_types = []
-        for doc in AssistanceDocuments.objects.filter(assistance_type=type):
-            if doc.document not in application_documents:
-                if doc.document.is_choice:
-                    group_docs_assistance_types.append(doc.document)
-                else:
-                    application_documents.append(doc.document)
-            if 'app_documents' in cache_data:
-                if doc.document.id not in cache_data['app_documents']:
-                    if not doc.document.is_choice:
-                        cache_data['app_documents'].append(doc.document.id)
-            else:
-                cache_data['app_documents'] = [doc.document.id, ]
-        
-        docs_cats = []
-        groups = []
-        for category in selected_categories:
-            group = []
-            for cat_doc in CategoriesDocuments.objects.filter(category=category):
-                if cat_doc.document.is_choice:
-                    group.append(cat_doc)
-                else:
-                    docs_cats.append(cat_doc)
-            groups.append(group)
-        cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
-
-        category_role = CategoriesNeed.Select.SE if cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
-
-        all_documents_json = serialize('json', Document.objects.all())
-        all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
-        docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
         return render(
-            request,
-            f"web/{self.template_name}",
-            {
-                "assistance_type": type,
-                "categories": CategoriesNeed.objects.filter(role=category_role),
-                "selected_categories": selected_categories,
-                "dop_documents": application_documents,
-                "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
-                "docs_assistance_types": group_docs_assistance_types,
-                "docs_cats": docs_cats,
-                "groups": groups,
-                "all_documents": all_documents_json,
-                "all_categories_documents": all_categories_documents_json,
-                "docs_assistance_type": docs_assistance_type
-            }
+            request=request,
+            template_name=f"web/{self.template_name}",
+            context=self.get_context_data()
         )
 
     def _add_category(self, request, cache_data, data):
@@ -206,9 +147,10 @@ class GeneratorView(View):
         else:
             cache_data['values'].append(id_category)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
-        if request.user.is_authenticated:
-            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-            UserCategories.objects.get_or_create(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category))
+        
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+        UserCategories.objects.get_or_create(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category))
+        
         if 'data[docs][]' in data:
             cache_data['app_documents'] = list(map(int, data['data[docs][]']))
         return cache_data
@@ -245,15 +187,15 @@ class GeneratorView(View):
         id_category = int(data['data[idCategory]'][0])
         if 'values' in cache_data and len(cache_data['values']) > 0:
             cache_data['values'].remove(id_category)
-        if request.user.is_authenticated:
-            type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
-            UserCategories.objects.get(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category)).delete()
+
+        type = AssistanceTypes.objects.get(id=cache_data['assistance_id'])
+        UserCategories.objects.get(user=request.user, assistance_type=type, category=CategoriesNeed.objects.get(id=id_category)).delete()
 
         if 'data[docs][]' in data:
             cache_data = self._edit_documents('data[docs][]', cache_data, data)
         cache.set(f'data_{request.session.session_key}', cache_data, timeout=600)
         return HttpResponse(status=200)
-
+    
     def _export_docx(self, cache_data):
         selected_categories = list(set(cache_data['values']))
         if 'app_documents' in cache_data:
@@ -299,6 +241,72 @@ class GeneratorView(View):
         gen.fill_template()
         gen.save(response, 'pdf')
         return response
+    
+    def get_context_data(self):
+        type = AssistanceTypes.objects.get(id=self.cache_data['assistance_id'])
+        selected_categories = []
+        user_categories = UserCategories.objects.filter(user=self.request.user, assistance_type=type)
+        for item in user_categories:
+            if item.category is not None:
+                selected_categories.append(item.category)
+                if 'app_documents' not in self.cache_data:
+                    self.cache_data['app_documents'] = []
+                    for cat_doc in CategoriesDocuments.objects.filter(category=item.category):
+                        if not cat_doc.document.is_choice:
+                            self.cache_data['app_documents'].append(cat_doc.document.id)
+
+        if 'values' not in self.cache_data:
+            values = []
+            for category in selected_categories:
+                values.append(category.id)
+            self.cache_data['values'] = values
+
+        application_documents = []
+        group_docs_assistance_types = []
+        for doc in AssistanceDocuments.objects.filter(assistance_type=type):
+            if doc.document not in application_documents:
+                if doc.document.is_choice:
+                    group_docs_assistance_types.append(doc.document)
+                else:
+                    application_documents.append(doc.document)
+            if 'app_documents' in self.cache_data:
+                if doc.document.id not in self.cache_data['app_documents']:
+                    if not doc.document.is_choice:
+                        self.cache_data['app_documents'].append(doc.document.id)
+            else:
+                self.cache_data['app_documents'] = [doc.document.id, ]
+        
+        docs_cats = []
+        groups = []
+        for category in selected_categories:
+            group = []
+            for cat_doc in CategoriesDocuments.objects.filter(category=category):
+                if cat_doc.document.is_choice:
+                    group.append(cat_doc)
+                else:
+                    docs_cats.append(cat_doc)
+            groups.append(group)
+        cache.set(f'data_{self.request.session.session_key}', self.cache_data, timeout=600)
+
+        category_role = CategoriesNeed.Select.SE if self.cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
+
+        all_documents_json = serialize('json', Document.objects.all())
+        all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
+        docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
+        
+        return {
+            "assistance_type": type,
+            "categories": CategoriesNeed.objects.filter(role=category_role),
+            "selected_categories": selected_categories,
+            "dop_documents": application_documents,
+            "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
+            "docs_assistance_types": group_docs_assistance_types,
+            "docs_cats": docs_cats,
+            "groups": groups,
+            "all_documents": all_documents_json,
+            "all_categories_documents": all_categories_documents_json,
+            "docs_assistance_type": docs_assistance_type
+        }
 #endregion
 
 
@@ -504,4 +512,4 @@ def edit_data_view(request):
         else:
             return render(request, "web/edit_profile.html", {"form": form})
     return render(request, "web/edit_profile.html", {"form": form})
-#endProfile
+#endregion
