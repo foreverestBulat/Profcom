@@ -19,7 +19,8 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `venv/scripts/activate.ps1` - войти в виртуальное окружение (windows)
 - `source venv/bin/activate` - войти в виртуальное окружение (macOS/Linux)
 - `pip install -r requirements.txt` - установка зависимостей
-- создайте файл `.env` и укажите значения 
+- создайте базу данных в PostgreSQL
+- создайте файл `.env` в корне проекта и укажите значения 
 ```
 DB_NAME = 'project-profcom'
 DB_USER = 'user'
