@@ -42,5 +42,4 @@ urlpatterns = [
     path("generator_form/delete_category/", GeneratorView.as_view(), name="delete_category"),
     path("generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents"),
     path('generator_form/export/', GeneratorView.as_view(), name='export')
-    # path("generator_form/export_pdf/", GeneratorView.as_view(), name="export_pdf")
 ]

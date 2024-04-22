@@ -1,10 +1,13 @@
+# region
 from django import forms
 from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
+# endregion
 
 
+# region UniversityForm
 class UniversityForm(forms.ModelForm):
     class Meta:
         YES_NO_CHOICES = (('да', 'Да'), ('нет', 'Нет'))
@@ -62,11 +65,10 @@ class UniversityForm(forms.ModelForm):
         if cleaned_data['disability'] != '0':
             if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
                 self.add_error('details_disability', 'Укажите подробности инвалидности')
+# endregion
 
 
-
-
-
+# region Auth/Reg forms
 class AuthForm(forms.Form):
     email = forms.EmailField(required=True)
     password = forms.CharField(widget=forms.PasswordInput, required=True)
@@ -85,8 +87,10 @@ class RegistrationForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ("name", "last_name", "password")
+# endregion
+        
 
-
+# region PersonalData
 class PersonalDataForm(forms.Form):
     cours = forms.ChoiceField(
         choices=[(1, "Курс 1"), (2, "Курс 2"), (3, "Курс 3"), (4, "Курс 4")],
@@ -179,8 +183,10 @@ class PersonalDataForm(forms.Form):
             self.add_error("snils", "СНИЛС не может быть меньше 12 цифр")
         if cleaned_data["contact_number"][0] != "8":
             self.add_error("contact_number", "Номер должен начинаться с 8")
+# endregion
 
 
+# region UnionGrandApplicationForm
 class UnionGrantApplicationForm(forms.ModelForm):
     group_number = forms.CharField(
         max_length=10,
@@ -281,8 +287,10 @@ class UnionGrantApplicationForm(forms.ModelForm):
             "birth_date",
             "contact_number",
         ]
+# endregion
 
 
+# region ProfileForm
 class ProfileForm(forms.Form):
     birth_date = forms.DateField(
         widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}),
@@ -367,3 +375,4 @@ class ProfileForm(forms.Form):
                   "issue_date", "issue_by_whom", "inn", "snils", "disability",
                   "state_provision", "study_type", "adress", "contact_number"
                   )
+# endregion

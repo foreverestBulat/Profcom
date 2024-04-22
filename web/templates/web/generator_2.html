@@ -236,38 +236,7 @@
         })
         return data
     }
-    /*
-    function getExportAppDocument(exportType){
-        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        // document.querySelectorAll('button')
-        // sendAnswer('export', '{% url "export" %}', )
-        $.ajax({
-            type: 'get',
-            url: '{% url "export" %}',
-            headers: {
-                'X-CSRFToken': csrftoken
-            },
-            data: {
-                'export': exportType,
-                'csrfmiddlewaretoken': csrftoken
-            },
-            success: function(response) {
-                // Обработка ответа от сервера здесь
-                console.log("Ответ сервера:", response);
-                // Добавьте здесь код для обработки ответа сервера
-            }
-        });
-    }
-    */
-    // Создаем функцию для отправки AJAX запроса
-    /*
-    <div class="alert alert-danger" role="alert">
-        <strong>Вы не всё выбрали:</strong>
-        {% comment %} <ul>
-            <li>{{ error }}</li>
-        </ul> {% endcomment %}
-    </div>
-    */
+
     function isAllowed(){
         let selectedCats = document.querySelector('.selectedCategories')
         let selectDocs = document.querySelector('.select-documents-categories')

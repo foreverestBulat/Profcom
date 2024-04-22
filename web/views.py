@@ -1,4 +1,4 @@
-#region Imports
+# region Imports
 import json
 import urllib.parse
 from django.core.cache import cache
@@ -33,10 +33,10 @@ from web.models import (
 )
 
 from web.services.generator import Generator
-#endregion
+# endregion
 
 
-#region EveryResourceAvailable
+# region EveryResourceAvailable
 def main_view(request: HttpRequest):
     if request.session.session_key is None:
         request.session.create()
@@ -115,10 +115,10 @@ def choose_type_view(request):
             "type": type
         }
     )
-#endregion
+# endregion
 
 
-#region GeneratorView
+# region GeneratorView
 @method_decorator(redirect_generator_to_source, name='dispatch')
 class GeneratorView(View):
     template_name = 'generator_2.html'
@@ -307,10 +307,10 @@ class GeneratorView(View):
             "all_categories_documents": all_categories_documents_json,
             "docs_assistance_type": docs_assistance_type
         }
-#endregion
+# endregion
 
 
-#region Forms
+# region Forms
 def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect('source')
@@ -446,10 +446,10 @@ def union_grant_view(request: HttpRequest, id):
         # except:
         #     print("Personal data does not exist for this user")
     return render(request, "web/union_grant_form.html", {"form": form})
-#endregion
+# endregion
 
 
-#region Profile
+# region Profile
 def profile_view(request):
     return render(
         request,
@@ -512,4 +512,4 @@ def edit_data_view(request):
         else:
             return render(request, "web/edit_profile.html", {"form": form})
     return render(request, "web/edit_profile.html", {"form": form})
-#endregion
+# endregion
