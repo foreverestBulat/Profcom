@@ -4,15 +4,15 @@
 Profcom - сайт для студентов КФУ, удобное и быстрое заполнение заявлений на материальную помощь
 
 ## Руководители:
-- Гарипов Расим Ильнурович - Manager / TeamLead / Employer
-- Атнагулов Артур Александрович - TechLead / Employer
+- [@RasiIGaripov](https://git.kpfu.ru/RasiIGaripov) Гарипов Расим Ильнурович - Manager / TeamLead / Employer
+- [@ArtAAtnagulov](https://git.kpfu.ru/ArtAAtnagulov) Атнагулов Артур Александрович - TechLead / Employer
 
 ## Разработчики: 
-- Субуханкулов Булат Ильшатович 11-208 - TeamLead
-- Мартемьянов Данил Максимович 11-206 - Backend Developer
-- Халопова Татьяна Алексеевна 11-203 - Services / Backend Developer
-- Оздемир Гокай 11-200 - Backend Developer
-- Дереженко Эвелина Викторовна - 11-201 Frontend / Backend Developer
+- [@BISubukhankulov](https://git.kpfu.ru/BISubukhankulov) Субуханкулов Булат Ильшатович 11-208 - TeamLead
+- [@DMMartemyanov](https://git.kpfu.ru/DMMartemyanov) Мартемьянов Данил Максимович 11-206 - Backend Developer
+- [@TAKhalopova](https://git.kpfu.ru/TAKhalopova) Халопова Татьяна Алексеевна 11-203 - Services / Backend Developer
+- [@GokOzdemir](https://git.kpfu.ru/GokOzdemir) Оздемир Гокай 11-200 - Backend Developer
+- [@EVDerezhenko](https://git.kpfu.ru/EVDerezhenko) Дереженко Эвелина Викторовна - 11-201 Frontend / Backend Developer
 
 ## Инициализация проекта: 
 - `python -m venv venv` - создание виртуального окружения
