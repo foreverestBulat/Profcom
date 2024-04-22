@@ -108,8 +108,8 @@ class AssistanceDocuments(models.Model):
     document = models.ForeignKey(Document, verbose_name='Приложение', null=True, on_delete=models.SET_NULL)
     
     class Meta:
-        verbose_name = 'Вип помощи и прилежащий к ней документ'
-        verbose_name_plural = 'Випы помощи и прилежащие к ней документы'
+        verbose_name = 'Вид помощи и прилежащий к ней документ'
+        verbose_name_plural = 'Виды помощи и прилежащие к ней документы'
 
 
 class CategoriesDocuments(models.Model):

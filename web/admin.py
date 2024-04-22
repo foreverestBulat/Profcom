@@ -40,6 +40,7 @@ class CategoriesDocumentsAdmin(admin.ModelAdmin):
 @admin.register(PersonalData)
 class PersonalDataAdmin(admin.ModelAdmin):
     list_display = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
+    list_filter = ('cours',)
     search_fields = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
 
 

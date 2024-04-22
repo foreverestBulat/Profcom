@@ -21,13 +21,13 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `pip install -r requirements.txt` - установка зависимостей
 - создайте базу данных в PostgreSQL
 - создайте файл `.env` в корне проекта и укажите значения 
-```
-DB_NAME = 'project-profcom'
-DB_USER = 'user'
-DB_PASSWORD = 'your_password'
-DB_HOST = 'localhost'
-DB_PORT = 'port'
-```
+    ```
+    DB_NAME = 'project-profcom'
+    DB_USER = 'user'
+    DB_PASSWORD = 'your_password'
+    DB_HOST = 'localhost'
+    DB_PORT = 'port'
+    ```
 - `python manage.py initial-app` - создание таблиц и заполение некоторых из них
 
 ## Запуск сервера:
