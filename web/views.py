@@ -299,7 +299,7 @@ class GeneratorView(View):
         gen.save(response, 'pdf')
         return response
 
-
+@login_required()
 def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect('source')
@@ -307,35 +307,26 @@ def university_aid_view(request: HttpRequest, id=None):
 
     form = UniversityForm()
     if request.user.is_authenticated:
-        if request.user.personal_data == None:
-            data_initial = {
-                'name': request.user.name,
-                'middle_name': request.user.middle_name,
-                'surname': request.user.last_name,
-                'cours': request.user.cours,
-                'group_number': request.user.group_number,
-            }
-        else:
-            personal_data_form = request.user.personal_data
-            data_initial = {
-                'name': personal_data_form.name,
-                'middle_name': personal_data_form.middle_name,
-                'surname': personal_data_form.surname,
-                'cours': personal_data_form.cours,
-                'group_number': personal_data_form.group_number,
-                'birth_date': personal_data_form.birth_date,
-                'address': personal_data_form.address,
-                'passport_serial': personal_data_form.passport_serial,
-                'passport_number': personal_data_form.passport_number,
-                'issue_date': personal_data_form.issue_date,
-                'issue_by_whom': personal_data_form.issue_by_whom,
-                'inn': personal_data_form.inn,
-                'snils': personal_data_form.snils,
-                'disability': personal_data_form.disability,
-                'state_provision': personal_data_form.state_provision,
-                'contact_number': personal_data_form.contact_number,
-                'details_disability': personal_data_form.details_disability,
-            }
+        personal_data_form = request.user.personal_data
+        data_initial = {
+            'name': personal_data_form.name,
+            'middle_name': personal_data_form.middle_name,
+            'surname': personal_data_form.surname,
+            'cours': personal_data_form.cours,
+            'group_number': personal_data_form.group_number,
+            'birth_date': personal_data_form.birth_date,
+            'address': personal_data_form.address,
+            'passport_serial': personal_data_form.passport_serial,
+            'passport_number': personal_data_form.passport_number,
+            'issue_date': personal_data_form.issue_date,
+            'issue_by_whom': personal_data_form.issue_by_whom,
+            'inn': personal_data_form.inn,
+            'snils': personal_data_form.snils,
+            'disability': personal_data_form.disability,
+            'state_provision': personal_data_form.state_provision,
+            'contact_number': personal_data_form.contact_number,
+            'details_disability': personal_data_form.details_disability,
+        }
         form = UniversityForm(initial=data_initial)
     if request.method == 'POST':
         needing_fill = False
