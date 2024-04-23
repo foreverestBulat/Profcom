@@ -35,6 +35,7 @@ class PersonalData(models.Model):
     surname = models.CharField(verbose_name='Фамилия', max_length=100, default=None)
     birth_date = models.DateField(verbose_name='Дата рождения', default=None, null=True)
     address = models.CharField(max_length=256, verbose_name='Адрес проживания', default=None, null=True)
+    address_reg = models.CharField(max_length=256, verbose_name='Адрес регистрации', default=None, null=True)
     passport_serial = models.CharField(verbose_name='Серия', default=None, null=True)
     passport_number = models.CharField(verbose_name='Номер', default=None, null=True)
     issue_date = models.DateField(verbose_name='Дата выдачи', default=None, null=True)

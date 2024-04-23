@@ -8,7 +8,8 @@ from web.models import CategoriesNeed, CategoriesDocuments, Document
 
 
 class Command(BaseCommand):
-    """Комманда для заполнения категорий на стороне каждого разработчика"""
+    help = 'Fills in categories and documents for categories'
+    
     def handle(self, *args, **kwargs):
         
         values = [

@@ -121,6 +121,8 @@ class Generator:
             return number
         if number[0] == '8':
             return number.replace('8', '+7', 1)
+        if number[0] == '7':
+            return number.replace('7', '+7', 1)
         return f'+7{number}'
 
     

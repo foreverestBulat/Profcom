@@ -1,11 +1,6 @@
-# region Imports
-from django.core.serializers import serialize
-from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
-from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect, get_object_or_404
 
-from web.services.auth import get_authorization_start_url, login_my, get_profile, get_token
+from web.decorators import redirect_to_source
 
 from web.forms import (
     ProfileForm
@@ -14,9 +9,9 @@ from web.forms import (
 from web.models import (
     PersonalData,
 )
-# endregion
 
 
+@redirect_to_source
 def profile_view(request):
     return render(
         request,
@@ -24,6 +19,7 @@ def profile_view(request):
     )
 
 
+@redirect_to_source
 def primary_view(request):
     user = request.user
     personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
@@ -33,7 +29,7 @@ def primary_view(request):
         {"personaldata": personal_data}
     )
 
-
+@redirect_to_source
 def additional_view(request):
     user = request.user
     personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
@@ -44,6 +40,7 @@ def additional_view(request):
     )
 
 
+@redirect_to_source
 def edit_data_view(request):
     form = ProfileForm()
     personal_data = get_object_or_404(PersonalData, id=request.user.personal_data_id)

@@ -4,6 +4,8 @@ from django.core.management.base import BaseCommand
 from web.models import AssistanceTypes, Document, AssistanceDocuments
 
 class Command(BaseCommand):
+    help = 'Fills out documents for types of assistance'
+    
     def handle(self, *args, **kwargs):
         Document.objects.all().delete()
         AssistanceDocuments.objects.all().delete()

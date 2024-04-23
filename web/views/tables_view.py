@@ -1,10 +1,8 @@
-# region Imports
 from django.shortcuts import render
 
 from web.models import (
     CategoriesNeed,
 )
-# endregion
 
 
 def table_need_categories_state_employees_view(request):

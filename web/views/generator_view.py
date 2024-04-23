@@ -1,4 +1,3 @@
-# region Imports
 import json
 import urllib.parse
 from django.core.cache import cache
@@ -6,11 +5,10 @@ from django.views import View
 from django.http import HttpRequest
 from django.http import HttpResponse
 from django.core.serializers import serialize
-from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect
 
-from web.decorators import redirect_generator_to_source
+from web.decorators import redirect_to_source
 
 from web.models import (
     CategoriesNeed,
@@ -22,10 +20,9 @@ from web.models import (
 )
 
 from web.services.generator import Generator
-# endregion
 
 
-@method_decorator(redirect_generator_to_source, name='dispatch')
+@method_decorator(redirect_to_source, name='dispatch')
 class GeneratorView(View):
     template_name = 'generator_2.html'
     

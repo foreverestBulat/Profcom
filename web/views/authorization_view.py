@@ -1,4 +1,3 @@
-# region Imports
 from django.http import HttpRequest
 from django.contrib.auth import logout
 from django.shortcuts import render, redirect
