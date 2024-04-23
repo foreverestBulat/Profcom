@@ -64,9 +64,6 @@ class UniversityForm(forms.ModelForm):
                 self.add_error('details_disability', 'Укажите подробности инвалидности')
 
 
-
-
-
 class AuthForm(forms.Form):
     email = forms.EmailField(required=True)
     password = forms.CharField(widget=forms.PasswordInput, required=True)
@@ -161,24 +158,18 @@ class PersonalDataForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if len(str(cleaned_data["passport_serial"])) > 4:
-            self.add_error("passport_serial", "Серия не может быть больше 4 цифр")
-        else:
-            self.add_error("passport_serial", "Серия не может быть меньше 4 цифр")
-        if len(str(cleaned_data["passport_number"])) > 4:
-            self.add_error("passport_number", "Номер не может быть больше 6 цифр")
-        else:
-            self.add_error("passport_number", "Номер не может быть меньше 6 цифр")
-        if len(str(cleaned_data["inn"])) > 4:
-            self.add_error("inn", "ИНН не может быть больше 12 цифр")
-        else:
-            self.add_error("inn", "ИНН не может быть меньше 12 цифр")
-        if len(str(cleaned_data["snils"])) > 4:
-            self.add_error("snils", "СНИЛС не может быть больше 12 цифр")
-        else:
-            self.add_error("snils", "СНИЛС не может быть меньше 12 цифр")
-        if cleaned_data["contact_number"][0] != "8":
-            self.add_error("contact_number", "Номер должен начинаться с 8")
+        if len(str(cleaned_data["passport_serial"])) != 4:
+            self.add_error("passport_serial", "Серия должна состоять из 4 цифр")
+        if len(str(cleaned_data["passport_number"])) != 6:
+            self.add_error("passport_number", "Номер должен состоять из 6 цифр")
+        if len(str(cleaned_data["inn"])) != 12:
+            self.add_error("inn", "ИНН должен состоять из 12 цифр")
+        if len(str(cleaned_data["contact_number"])) != 11 or not cleaned_data[
+            "contact_number"
+        ].startswith("8"):
+            self.add_error(
+                "contact_number", 'Номер должен состоять из 11 цифр и начинаться с "8"'
+            )
 
 
 class UnionGrantApplicationForm(forms.ModelForm):
@@ -321,10 +312,15 @@ class ProfileForm(forms.Form):
         widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
     )
     disability = forms.CharField(
-        max_length=100,
-        required=False,
         label="Инвалидность",
-        widget=forms.TextInput(attrs={"class": "form-control"}),
+        widget=forms.Select(
+                attrs={'class': 'form-check form-label form-select'},
+                choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
+    )
+    details_disability = forms.CharField(
+        required=False,
+        label="Инвалидность по (если есть)",
+        widget=TextInput(attrs={'class': 'form-control form-label'})
     )
     state_provision = forms.ChoiceField(
         choices=[("да", "Да"), ("нет", "Нет")],
@@ -336,17 +332,18 @@ class ProfileForm(forms.Form):
         label="Форма обучения",
         widget=forms.Select(attrs={"class": "form-control"}),
     )
+
+    address_reg = forms.CharField(
+        max_length=256,
+        label="Адрес регистрации",
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+
     address = forms.CharField(
         max_length=256,
         label="Адрес проживания",
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
-    contact_number = forms.CharField(
-        max_length=512,
-        label="Контактный номер телефона",
-        widget=forms.NumberInput(attrs={"class": "form-control form-label"}),
-    )
-    
     contact_number = forms.CharField(
         max_length=512,
         label="Контактный номер телефона",
@@ -363,14 +360,12 @@ class ProfileForm(forms.Form):
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
         if len(str(cleaned_data["snils"])) != 12:
             self.add_error("snils", "СНИЛС должен состоять из 12 цифр")
-        print(cleaned_data["contact_number"][0:2])
-        if cleaned_data["contact_number"][0] != "8":
-            if cleaned_data["contact_number"][0:2] != "+7":
-                self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
+        if cleaned_data["contact_number"][0] != "8" and cleaned_data["contact_number"][0:2] != "+7":
+            self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
 
     class Meta:
         model = PersonalData
         fields = ("birth_date", "passport_serial", "passport_number",
-                  "issue_date", "issue_by_whom", "inn", "snils", "disability",
+                  "issue_date", "issue_by_whom", "inn", "snils", "disability", 'details_disability',
                   "state_provision", "study_type", "adress", "contact_number"
                   )

@@ -480,9 +480,11 @@ def edit_data_view(request):
             state_provision = form.cleaned_data["state_provision"]
             study_type = form.cleaned_data["study_type"]
             contact_number = form.cleaned_data["contact_number"]
+            address_reg = form.cleaned_data["address_reg"]
 
             personal_data.birth_date = birth_date
             personal_data.address = address
+            personal_data.address_reg = address_reg
             personal_data.passport_serial = passport_serial
             personal_data.passport_number = passport_number
             personal_data.issue_date = issue_date
