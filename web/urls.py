@@ -1,24 +1,34 @@
 from django.contrib import admin
 from django.urls import path
 
-from web.views import (
-    main_view,
-    table_need_categories_state_employees_view,
-    table_need_categories_union_members_view,
-    source_view,
-    choose_type_view,
-    university_aid_view,
-    union_grant_view,
-    unienv_auth_callback,
-    university_aid_view,
-    unienv_auth_callback,
-    logout_view,
-    profile_view,
-    primary_view,
-    additional_view,
-    edit_data_view,
-    GeneratorView
-)
+from web.views_folder.main_view import *
+from web.views_folder.authorization_view import *
+from web.views_folder.profile_view import *
+from web.views_folder.tables_view import *
+from web.views_folder.types_view import *
+from web.views_folder.generator_view import *
+from web.views_folder.university_form_view import *
+from web.views_folder.grant_form_view import *
+# from web.views_folder 
+
+# from web.views import (
+#     main_view,
+#     table_need_categories_state_employees_view,
+#     table_need_categories_union_members_view,
+#     source_view,
+#     choose_type_view,
+#     university_aid_view,
+#     union_grant_view,
+#     unienv_auth_callback,
+#     university_aid_view,
+#     unienv_auth_callback,
+#     logout_view,
+#     profile_view,
+#     primary_view,
+#     additional_view,
+#     edit_data_view,
+#     GeneratorView
+# )
 
 urlpatterns = [
     path("source/", source_view, name="source"),
