@@ -53,11 +53,29 @@
                     {{ personaldata.address }}
                 </td>
             </tr>
-            {% if personaldata.disability %}
+            <tr>
+                <th scope="row">Адрес регистрации</th>
+                <td>
+                    {{ personaldata.address_reg }}
+                </td>
+            </tr>
+            {% if personaldata.disability != "0"%}
             <tr>
                 <th scope="row">Инвалидность</th>
                 <td>
-                    {{ personaldata.disability }}
+                    {% if personaldata.disability == "1" %}
+                        1 группа
+                    {% else %}
+                        2 группа
+                    {% endif %}
+                </td>
+            </tr>
+            {% endif %}
+            {% if personaldata.details_disability %}
+            <tr>
+                <th scope="row">Инвалидность по</th>
+                <td>
+                    {{ personaldata.details_disability }}
                 </td>
             </tr>
             {% endif %}
@@ -70,9 +88,7 @@
         </tbody>
     </table>
     <div class="row justify-content-md-center">
-        <a href= {% url "edit_view" %} class="btn btn-primary btn-lg">
-                                    Редактировать</a>
-<!--        <button class="btn btn-outline-primary" style="border-color: #0069d9;">Редактировать</button>-->
+        <a href= {% url "edit_view" %} class="btn btn-primary btn-lg">Редактировать</a>
     </div>
 </div>
 
