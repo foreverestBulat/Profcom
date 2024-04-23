@@ -1,6 +1,9 @@
 from django.core.cache import cache
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
+import docxtpl
+import time
+import datetime
 
 from web.decorators import redirect_to_source
 
@@ -18,20 +21,18 @@ def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect('source')
     cache_data = {'assistance_id': id, }
-
     personal_data_form = request.user.personal_data
-    print(personal_data_form.birth_date)
     data_initial = {
         'name': personal_data_form.name,
         'middle_name': personal_data_form.middle_name,
         'surname': personal_data_form.surname,
         'cours': personal_data_form.cours,
         'group_number': personal_data_form.group_number,
-        'birth_date': personal_data_form.birth_date,
+        'birth_date': personal_data_form.birth_date.strftime('%Y-%m-%d'),
         'address': personal_data_form.address,
         'passport_serial': personal_data_form.passport_serial,
         'passport_number': personal_data_form.passport_number,
-        'issue_date': personal_data_form.issue_date,
+        'issue_date': personal_data_form.issue_date.strftime('%Y-%m-%d'),
         'issue_by_whom': personal_data_form.issue_by_whom,
         'inn': personal_data_form.inn,
         'snils': personal_data_form.snils,

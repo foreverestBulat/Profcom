@@ -70,9 +70,6 @@ class UniversityForm(forms.ModelForm):
 
         if len(stripped_number) != 11:
             raise forms.ValidationError("Номер должен состоять из 11 цифрasd")
-
-        if contact_number[0] == '7':
-            contact_number = f'+{contact_number}'
         
         return contact_number
 
@@ -281,9 +278,6 @@ class UnionGrantApplicationForm(forms.ModelForm):
 
         if len(stripped_number) != 11:
             raise forms.ValidationError("Номер должен состоять из 11 цифр")
-
-        if contact_number[0] == '7':
-            contact_number = f'+{contact_number}'
         
         return contact_number
 

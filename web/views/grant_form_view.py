@@ -30,9 +30,9 @@ def union_grant_view(request: HttpRequest, id):
             "passport_serial": personal_data.passport_serial,
             "passport_number": personal_data.passport_number,
             "issue_by_whom": personal_data.issue_by_whom,
-            "issue_date": personal_data.issue_date,
+            "issue_date": personal_data.issue_date.strftime('%Y-%m-%d'),
             "inn": personal_data.inn,
-            "birth_date": personal_data.birth_date,
+            "birth_date": personal_data.birth_date.strftime('%Y-%m-%d'),
             "contact_number": personal_data.contact_number,
         }
         form = UnionGrantApplicationForm(initial=initial_data)
