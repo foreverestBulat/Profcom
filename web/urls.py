@@ -1,14 +1,14 @@
 from django.contrib import admin
 from django.urls import path
 
-from web.views_folder.main_view import *
-from web.views_folder.authorization_view import *
-from web.views_folder.profile_view import *
-from web.views_folder.tables_view import *
-from web.views_folder.types_view import *
-from web.views_folder.generator_view import *
-from web.views_folder.university_form_view import *
-from web.views_folder.grant_form_view import *
+from web.views.main_view import *
+from web.views.authorization_view import *
+from web.views.profile_view import *
+from web.views.tables_view import *
+from web.views.types_view import *
+from web.views.generator_view import *
+from web.views.university_form_view import *
+from web.views.grant_form_view import *
 # from web.views_folder 
 
 # from web.views import (
