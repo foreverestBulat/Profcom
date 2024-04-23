@@ -20,6 +20,7 @@ def university_aid_view(request: HttpRequest, id=None):
     cache_data = {'assistance_id': id, }
 
     personal_data_form = request.user.personal_data
+    print(personal_data_form.birth_date)
     data_initial = {
         'name': personal_data_form.name,
         'middle_name': personal_data_form.middle_name,

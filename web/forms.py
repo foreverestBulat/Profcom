@@ -1,13 +1,7 @@
-# region
 from django import forms
-from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
-
-from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
-# endregion
 
 
 class UniversityForm(forms.ModelForm):
@@ -34,7 +28,7 @@ class UniversityForm(forms.ModelForm):
             'cours': NumberInput(attrs={'class': 'form-control form-label'}),
             'group_number': TextInput(attrs={'class': 'form-control form-label'}),
             'snils': NumberInput(attrs={'class': 'form-control form-label'}),
-            'contact_number': TextInput(attrs={'class': 'form-control form-label'}),
+            'contact_number': NumberInput(attrs={'class': 'form-control form-label'}),
             'inn': NumberInput(attrs={'class': 'form-control form-label'}),
             'birth_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'issue_date': DateInput(attrs={'type': 'date', 'class': 'form-control'}),
@@ -58,15 +52,29 @@ class UniversityForm(forms.ModelForm):
             self.add_error('inn', 'ИНН должен состоять из  12 цифр')
         if len(str(cleaned_data['snils'])) != 11:
             self.add_error('snils', 'СНИЛС должен состоять из 11 цифр')
-        if cleaned_data.get('contact_number')[0] != '8':
-            if cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1] != '+7':
-                self.add_error('contact_number', 'Номер должен начаинаться с 8 или +7')
-        if 'contact_number' in cleaned_data:
-            if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
-                self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
         if cleaned_data['disability'] != '0':
             if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
                 self.add_error('details_disability', 'Укажите подробности инвалидности')
+        
+        if 'contact_number' in cleaned_data and len(str(cleaned_data["contact_number"]).replace('+', '')) != 11:
+            self.add_error(
+                "contact_number", 'Номер должен состоять из 11 цифр'
+            )
+
+    def clean_contact_number(self):
+        contact_number = self.cleaned_data.get("contact_number", "")
+        stripped_number = contact_number.replace("+", "")
+
+        if not (stripped_number.startswith("7") or stripped_number.startswith("8")):
+            raise forms.ValidationError("Номер должен начинаться с 8 или +7")
+
+        if len(stripped_number) != 11:
+            raise forms.ValidationError("Номер должен состоять из 11 цифрasd")
+
+        if contact_number[0] == '7':
+            contact_number = f'+{contact_number}'
+        
+        return contact_number
 
 
 
@@ -259,14 +267,26 @@ class UnionGrantApplicationForm(forms.ModelForm):
             self.add_error("passport_number", "Номер должен состоять из 6 цифр")
         if len(str(cleaned_data["inn"])) != 12:
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
-        print(cleaned_data.get('contact_number'))
-        if cleaned_data.get('contact_number')[0] != '8':
-            if cleaned_data.get('contact_number')[0] + cleaned_data.get('contact_number')[1] != '+7':
-                self.add_error('contact_number', 'Номер должен начаинаться с 8 или +7')
-        print(cleaned_data)
-        if 'contact_number' in cleaned_data:
-            if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
-                self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
+        if 'contact_number' in cleaned_data and len(str(cleaned_data["contact_number"]).replace('+', '')) != 11:
+            self.add_error(
+                "contact_number", 'Номер должен состоять из 11 цифр'
+            )
+
+    def clean_contact_number(self):
+        contact_number = self.cleaned_data.get("contact_number", "")
+        stripped_number = contact_number.replace("+", "")
+
+        if not (stripped_number.startswith("7") or stripped_number.startswith("8")):
+            raise forms.ValidationError("Номер должен начинаться с 8 или +7")
+
+        if len(stripped_number) != 11:
+            raise forms.ValidationError("Номер должен состоять из 11 цифр")
+
+        if contact_number[0] == '7':
+            contact_number = f'+{contact_number}'
+        
+        return contact_number
+
 
     class Meta:
         model = PersonalData
@@ -367,27 +387,22 @@ class ProfileForm(forms.Form):
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
         if len(str(cleaned_data["snils"])) != 11:
             self.add_error("snils", "СНИЛС должен состоять из 11 цифр")
-        if cleaned_data["contact_number"][0] != "8" and cleaned_data["contact_number"][0:2] != "+7":
-            self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
-            
-            
-        if 'contact_number' in cleaned_data:
-            if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
-                self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
-        if cleaned_data['disability'] != '0':
-            if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
-                self.add_error('details_disability', 'Укажите подробности инвалидности')
+        if 'contact_number' in cleaned_data and len(str(cleaned_data["contact_number"]).replace('+', '')) != 11:
+            self.add_error(
+                "contact_number", 'Номер должен состоять из 11 цифр'
+            )
 
-        # if len(str(cleaned_data["contact_number"])) != 11 or not cleaned_data[
-        #     "contact_number"
-        # ].startswith("8"):
-        #     self.add_error(
-        #         "contact_number", 'Номер должен состоять из 11 цифр'
-        #     )
+    def clean_contact_number(self):
+        contact_number = self.cleaned_data.get("contact_number", "")
+        stripped_number = contact_number.replace("+", "")
 
-        # if 'contact_number' in cleaned_data:
-        #     if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
-        #         self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
+        if not (stripped_number.startswith("7") or stripped_number.startswith("8")):
+            raise forms.ValidationError("Номер должен начинаться с 8 или +7")
+
+        if len(stripped_number) != 11:
+            raise forms.ValidationError("Номер должен состоять из 11 цифр")
+        
+        return contact_number
 
     class Meta:
         model = PersonalData
