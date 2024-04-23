@@ -367,9 +367,27 @@ class ProfileForm(forms.Form):
             self.add_error("inn", "ИНН должен состоять из 12 цифр")
         if len(str(cleaned_data["snils"])) != 11:
             self.add_error("snils", "СНИЛС должен состоять из 11 цифр")
+        if cleaned_data["contact_number"][0] != "8" and cleaned_data["contact_number"][0:2] != "+7":
+            self.add_error("contact_number", "Номер должен начинаться с 8 или с +7")
+            
+            
         if 'contact_number' in cleaned_data:
             if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
                 self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
+        if cleaned_data['disability'] != '0':
+            if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
+                self.add_error('details_disability', 'Укажите подробности инвалидности')
+
+        # if len(str(cleaned_data["contact_number"])) != 11 or not cleaned_data[
+        #     "contact_number"
+        # ].startswith("8"):
+        #     self.add_error(
+        #         "contact_number", 'Номер должен состоять из 11 цифр'
+        #     )
+
+        # if 'contact_number' in cleaned_data:
+        #     if len(str(cleaned_data['contact_number']).replace('+', '')[1:]) != 10:
+        #         self.add_error('contact_number', 'Номер должен состоять из 11 цифр')
 
     class Meta:
         model = PersonalData
