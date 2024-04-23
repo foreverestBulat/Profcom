@@ -7,7 +7,7 @@ from web.views import (
     table_need_categories_union_members_view,
     source_view,
     choose_type_view,
-    generator_view,
+    # generator_view,
     university_aid_view,
     union_grant_view,
     unienv_auth_callback,
@@ -18,6 +18,7 @@ from web.views import (
     primary_view,
     additional_view,
     edit_data_view,
+    GeneratorView
 )
 
 urlpatterns = [
@@ -31,13 +32,16 @@ urlpatterns = [
     path('table_need/union_members/', table_need_categories_union_members_view, name='table_need_union_members'),
     path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
     path("choose_type/", choose_type_view, name="choose_type"),
-    path("generator_form/", generator_view, name="generator"),
+    path("generator_form/", GeneratorView.as_view(), name="generator"),
     path('generator_form/university_aid/', university_aid_view, name="generator_university"),
-    # path('generator_form/<str:type_aid>/<str:category_aid>', university_aid_view)
-    path('generator_form/university_aid/', university_aid_view, name='gen_form_budget'),
-    path('generator_form/export_docx/', generator_view, name='export_docx'),
-    path("generator_form/union_grant/", union_grant_view, name="gen_union_grant"),
+    path('generator_form/university_aid/<int:id>/', university_aid_view, name='gen_form_budget'),
+    path('generator_form/export_docx/', GeneratorView.as_view(), name='export_docx'),
+    path('generator_form/union_grant/', union_grant_view, name="generator_union"),
+    path("generator_form/union_grant/<int:id>/", union_grant_view, name="gen_union_grant"),
     path('unienv_auth_callback/', unienv_auth_callback, name="unienv-auth-callback"),
     path("logout/", logout_view, name="logout"),
-    path("generator_form/add_category/", generator_view, name="add_category")
+    path("generator_form/add_category/", GeneratorView.as_view(), name="add_category"),
+    path("generator_form/delete_category/", GeneratorView.as_view(), name="delete_category"),
+    path("generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents"),
+    path("generator_form/export_pdf/", GeneratorView.as_view(), name="export_pdf")
 ]

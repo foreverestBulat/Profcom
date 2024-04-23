@@ -9,7 +9,9 @@
 - `python manage.py runserver` - запуск сервера
 - `python manage.py makemigrations` - создание миграции
 - `python manage.py migrate` - залив миграции в базу данных
-- `python manage.py fill_categories` - заполнение таблицы CategoryNeed
+- `python manage.py fill_documents` - заполнение таблиц Document, AssistanceDocuments
+- `python manage.py fill_categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
+- обязательно применить `fill_documents`, затем `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`
 
 ## Разработчики: 
 - Субуханкулов Булат Ильшатович 11-208

@@ -1,3 +1,44 @@
 from django.contrib import admin
 
-# Register your models here.
+from web.models import (
+    User,
+    PersonalData,
+    CategoriesNeed, 
+    AssistanceTypes,
+    UserCategories,
+    Document,
+    AssistanceDocuments,
+    CategoriesDocuments,
+)
+
+@admin.register(User)
+class UserAdmin(admin.ModelAdmin):
+    list_display = ('name', 'last_name', 'id_kfu')
+    search_fields = ('name', 'last_name', 'id_kfu')
+    
+
+@admin.register(PersonalData)
+class PersonalDataAdmin(admin.ModelAdmin):
+    list_display = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
+    search_fields = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
+
+
+@admin.register(CategoriesNeed)
+class CategoriesNeedAdmin(admin.ModelAdmin):
+    list_display = ('role', 'name', 'short_name', 'documents')
+    list_filter = ('role',)
+    search_fields = ('name', 'short_name', 'documents')
+
+
+@admin.register(AssistanceTypes)
+class AssistanceTypesAdmin(admin.ModelAdmin):
+    list_display = ('name', 'source', 'identifier')
+    # list_filter = ('name',)
+    search_fields = ('source', 'identifier')
+
+
+@admin.register(Document)
+class DocumentAdmin(admin.ModelAdmin):
+    list_display = ('role', 'name')
+    list_filter = ('role',)
+    search_fields = ('name',)

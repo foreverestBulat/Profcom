@@ -2,25 +2,87 @@
 {% block content %}
 
 <script>
+    const docs = {{ all_documents | safe }}
+    const docsCategories = {{ all_categories_documents | safe }}
+
     function addItemToSelection(name, documents, value) {
         let selectedItems = document.querySelector('.selectedCategories');
         let existingItem = selectedItems.querySelector(`tr[value="${value}"]`);
-        
+
         if (!existingItem) {
             let tr = document.createElement('tr');
             tr.setAttribute('value', value);
-            tr.setAttribute('onClick', `deleteItemToSelected(${value})`)
-            console.log(value);
+            
             let td1 = document.createElement('td');
             td1.textContent = name;
             
             let td2 = document.createElement('td');
             td2.textContent = documents;
 
+            let button = document.createElement('button')
+            button.setAttribute('onClick', `deleteItemToSelected(${value})`)
+            button.setAttribute('class', 'btn btn-danger btn-lg')
+            button.textContent = 'Удалить'
+
+            let td3 = document.createElement('td');
+            td3.appendChild(button)
+
             tr.appendChild(td1);
             tr.appendChild(td2);
+            tr.appendChild(td3)
 
             selectedItems.appendChild(tr);
+            console.log(value)
+            sendAnswer('POST', '/generator_form/add_category/', value)
+
+            // sadfffffffffffffffffffff
+
+            let selectedCategories = document.querySelector('.selected-documents-categories')
+            let divDocSelectCategories = document.querySelector('.documents-categories-select')
+            console.log('---------------------------------DIV')
+            console.log(divDocSelectCategories)
+            
+            let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == value)
+            console.log(docsAdd[0])
+            
+            i = 0
+            let ul = document.createElement('ul')
+            ul.setAttribute('class', `list-group m-4 documents-categories-${divDocSelectCategories.children.length}`)
+            ul.setAttribute('value', divDocSelectCategories.children.length)
+            // list-group m-4 documents-categories-{{ forloop.counter }}
+            while (docsAdd.length > i){
+                let li = document.createElement('li')
+                li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between document-category')
+                console.log('-------------------------------------')
+                // console.log(docsAdd[i].fields.document)
+                // console.log(docsAdd[i].fields.category)
+                let docOne = docs.filter((doc) => doc.pk == docsAdd[i].fields.document)[0]
+
+                li.textContent = docOne.fields.writing_document
+                if (docOne.fields.is_choice){
+                    console.log(true)
+                    a = document.createElement('a')
+                    a.setAttribute('class', 'btn btn-primary')
+                    // {{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}'
+                    a.setAttribute('onClick', `selectDocument(${docOne.pk}, ${divDocSelectCategories.children.length}, "${docOne.fields.writing_document}")`)
+                    a.textContent = 'Выбрать'
+                    li.appendChild(a)
+                    console.log(li)
+                    ul.appendChild(li)
+                }
+                else{
+                    console.log(false)
+                    console.log(li)
+                    selectedCategories.append(li)
+                }
+                
+                i++
+            }
+            if (ul.children.length > 0){
+                divDocSelectCategories.append(ul)
+            }
+
+
         }
     }
 
@@ -30,33 +92,67 @@
 
         if (element) {
             selectedItems.removeChild(element);
+            sendAnswer('DELETE', '/generator_form/delete_category/', value)
         }
     }
 
-    function sendValues(){
-        const trElements = document.querySelectorAll('.selectedCategories tr');
-        const values = Array.from(trElements).map(tr => tr.getAttribute('value'));
-        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        console.log(values)
+    function deleteDocument(value){
+        let selectedList = document.querySelector('.selected-documents-categories')
+        let element = document.querySelector(`.selected-documents-categories li[value="${value}"]`)
 
+        if (element){
+            selectedList.removeChild(element)
+            sendAnswer("DELETE", "/generator_form/delete_document/", value)
+
+            let list = document.querySelector('.documents-categories')
+        }
+    }
+
+    function selectDocument(value, number_list, text){
+        let list = document.querySelector(`.documents-categories-${number_list}`)
+        let element = document.querySelector(`.documents-categories-${number_list} li[value="${value}"]`)
+        if (element){
+            list.removeChild(element)
+            if (list.children.length == 1){
+                list.remove()
+                // location.reload()
+            }
+            sendAnswer('POST', '/generator_form/select_document/', value)
+            let selectedList = document.querySelector('.selected-documents-categories')
+            let li = document.createElement('li')
+            li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between')
+            li.setAttribute('value', value)
+            // let a = document.createElement('a')
+            // a.setAttribute('class', 'btn btn-danger')
+            // a.setAttribute('onClick', `deleteDocument(${value})`)
+            // a.textContent = 'Удалить'
+            li.textContent = text
+            // li.appendChild(a)
+            selectedList.appendChild(li)
+        }
+    }
+
+    function sendAnswer(method, name_url, value){
+        const trElements = document.querySelectorAll('.selectedCategories tr');
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         $.ajax({
-            type: 'POST',
-            url: '/generator_form/add_category/',
+            type: method,
+            url: name_url,
             headers: {
                 'X-CSRFToken': csrftoken
             },
             data: {
-                'data': values,
+                'data': value,
                 'csrfmiddlewaretoken': csrftoken
             }
         });
-    }
+    }    
 </script>
 
 <div class="container">
+
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
         <h1 class="text-center">Генератор</h1>
-
 
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle btn-lg m-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -84,46 +180,54 @@
             </thead>
             <tbody class="selectedCategories">
                 {% for category in selected_categories %}
-                    <tr value="{{ category.id }}" onClick="deleteItemToSelected({{ category.id }})">
+                    <tr value="{{ category.id }}">
                         <td>
                             {{ category.name }}
                         </td>
                         <td>
                             {{ category.documents }}
                         </td>
+                        <td>
+                            <a onClick="deleteItemToSelected({{ category.id }})" class="btn btn-danger btn-lg align-items-middle">
+                                Удалить
+                            </a>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <p class="lead text-muted">
-            Нажмите на категорию, чтобы убрать
-        </p>
-        <p class="lead text-muted">
-            Сначала сохраните категории, перед тем как скачать Word файл
-        </p>
-
-        <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить</button>
-
-
         {% if dop_documents != None %}
-        <h2>Дополнительные документы</h2>
-        <ul class="list-group m-4">
+        <h2 class="text-center">Приложение:</h2>
+        <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
                 <li class="list-group-item">
-                    {{ document.document_name }}
+                    {{ document.writing_document }} - {{ document.id }}
                 </li>
             {% endfor %}
         </ul>
         {% endif %}
 
+        <h2 class="text-center">Выберите документы:</h2>
+        <div class="documents-categories-select">
+        {% for group in groups_select_documents %}
+            <ul value="{{ forloop.counter }}" class="list-group m-4 documents-categories-{{ forloop.counter }}">
+                {% for document in group %}
+                    <li value="{{ document.id }}" class="list-group-item align-items-center d-flex justify-content-between document-category">
+                        {{ document.writing_document }} - {{ document.id }}
+                        <a onClick="selectDocument({{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}')" class="btn btn-primary align-right">Выбрать</a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
+        </div>
+
         <p class="lead text-muted m-4">
-            Скачайте файл, распечатайте и отнесите заявление в Профбюро нашего института
+            Скачайте файл, распечатайте и отнесите заявление в Профбюро вашего института
         </p>
 
         {% csrf_token %}
-        {% comment %} <button onClick="sendValues()" class="btn btn-primary btn-lg m-4">Сохранить категории</button> {% endcomment %}
-        <form action="{% url "export_docx" %}" method>
+        <form action="{% url "export_docx" %}" method="export">
             <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
         </form>
 
