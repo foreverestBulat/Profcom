@@ -11,10 +11,11 @@ from web.models import (
     CategoriesDocuments,
 )
 
+
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('name', 'last_name', 'id_kfu')
-    search_fields = ('name', 'last_name', 'id_kfu')
+    list_display = ('name', 'last_name', 'id_kfu', 'personal_data')
+    search_fields = ('name', 'last_name', 'id_kfu', 'personal_data')
 
 
 @admin.register(UserCategories)
