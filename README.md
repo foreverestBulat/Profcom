@@ -1,21 +1,43 @@
 # Profcom
 
-## Запуск проекта: 
+## Описание
+Profcom - сайт для студентов КФУ, удобное и быстрое заполнение заявлений на материальную помощь
 
-- `python -m venv venv` - создание виртуального окружения
-- `venv/scripts/activate.ps1` - войти в виртуальное окружение (windows)
-- `source venv/bin/activate` - войти в виртуальное окружение (macOS)
-- `pip install -r requirements.txt` - установка зависимостей
-- `python manage.py runserver` - запуск сервера
-- `python manage.py makemigrations` - создание миграции
-- `python manage.py migrate` - залив миграции в базу данных
-- `python manage.py fill_documents` - заполнение таблиц Document, AssistanceDocuments
-- `python manage.py fill_categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
-- обязательно применить `fill_documents`, затем `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`
+## Руководители:
+- [@RasiIGaripov](https://git.kpfu.ru/RasiIGaripov) Гарипов Расим Ильнурович - Manager / TeamLead / Employer
+- [@ArtAAtnagulov](https://git.kpfu.ru/ArtAAtnagulov) Атнагулов Артур Александрович - TechLead / Employer
 
 ## Разработчики: 
-- Субуханкулов Булат Ильшатович 11-208
-- Мартемьянов Данил Максимович 11-206
-- Халопова Татьяна Алексеевна 11-203
-- Оздемир Гокай 11-200
-- Дереженко Эвелина Викторовна 11-201
+- [@BISubukhankulov](https://git.kpfu.ru/BISubukhankulov) Субуханкулов Булат Ильшатович 11-208 - TeamLead
+- [@DMMartemyanov](https://git.kpfu.ru/DMMartemyanov) Мартемьянов Данил Максимович 11-206 - Backend Developer
+- [@TAKhalopova](https://git.kpfu.ru/TAKhalopova) Халопова Татьяна Алексеевна 11-203 - Services / Backend Developer
+- [@GokOzdemir](https://git.kpfu.ru/GokOzdemir) Оздемир Гокай 11-200 - Backend Developer
+- [@EVDerezhenko](https://git.kpfu.ru/EVDerezhenko) Дереженко Эвелина Викторовна - 11-201 Frontend / Backend Developer
+
+## Инициализация проекта: 
+- `python -m venv venv` - создание виртуального окружения
+- `venv/scripts/activate.ps1` - войти в виртуальное окружение (windows)
+- `source venv/bin/activate` - войти в виртуальное окружение (macOS/Linux)
+- `pip install -r requirements.txt` - установка зависимостей
+- создайте базу данных в PostgreSQL
+- создайте файл `.env` в корне проекта и укажите значения 
+    ```
+    DB_NAME = 'project-profcom'
+    DB_USER = 'user'
+    DB_PASSWORD = 'your_password'
+    DB_HOST = 'localhost'
+    DB_PORT = 'port'
+    ```
+- `python manage.py initial-app` - создание таблиц и заполение некоторых из них
+
+## Запуск сервера:
+- `python manage.py runserver` - запуск сервера
+- Комбинация клавиш в терминале `CTRL` и `C` остановка сервера
+
+## Команды web:
+- `python manage.py makemigrations` - создание миграции
+- `python manage.py migrate` - залив миграции в базу данных
+- `python manage.py fill-assistance-types` - заполнение таблицы AssistanceTypes
+- `python manage.py fill-documents` - заполнение таблиц Document, AssistanceDocuments
+- `python manage.py fill-categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
+- обязательно применить `fill-assistance-types`, `fill-documents` и `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`

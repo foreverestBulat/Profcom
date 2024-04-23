@@ -1,0 +1,19 @@
+from django.core.cache import cache
+from django.shortcuts import redirect
+from functools import wraps
+
+
+def redirect_generator_to_source(view_func):
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('source')
+        if not cache.has_key(f'data_{request.session.session_key}'):
+            return redirect('source')
+        cache_data = cache.get(f'data_{request.session.session_key}')
+        if cache_data is None:
+            return redirect('source')
+        response = view_func(request, *args, **kwargs)
+        
+        return response
+    return wrapper

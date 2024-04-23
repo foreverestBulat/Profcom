@@ -4,6 +4,8 @@
 <script>
     const docs = {{ all_documents | safe }}
     const docsCategories = {{ all_categories_documents | safe }}
+    const docsAssistanceType = {{ docs_assistance_type | safe }}
+
     let answer = {
         idCategory: null,
         docs: []
@@ -105,6 +107,54 @@
         })
         answer.docs = getDataDocuments()
     }
+    
+    function selectDocumentToAssistanceType(idDoc){
+        let selectDocsCats = document.querySelector('.documents-assistance-types')
+        while (selectDocsCats.firstChild) {
+            selectDocsCats.removeChild(selectDocsCats.firstChild)
+        }
+        
+        let docOne = docs.filter((doc) => doc.pk == idDoc)[0]
+
+        let li = document.createElement('li')
+        li.setAttribute('data', docOne.pk)
+        li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-assistance-type`)
+        li.textContent = docOne.fields.name
+        let a = document.createElement('a')
+        a.setAttribute('onClick', `cancelDocumentAssistanceType()`)
+        a.setAttribute('class', 'btn btn-danger')
+        a.textContent = 'Удалить'
+        li.appendChild(a)
+
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        selectedDocsCats.append(li)
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+    }
+
+    function cancelDocumentAssistanceType(){
+        let selectDocsAType = document.querySelector('.documents-assistance-types')
+        let docAType = document.querySelector('.document-assistance-type')
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        selectedDocsCats.removeChild(docAType)
+
+        docsAssistanceType.forEach((docAType) => {
+            docOne = docs.filter((doc) => doc.pk == docAType.fields.document)[0]
+            if (docOne.fields.is_choice){
+                let li = document.createElement('li')
+                li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-assistance-type`)
+                li.setAttribute('data', docOne.pk)
+                li.textContent = docOne.fields.name
+                let a = document.createElement('a')
+                a.setAttribute('class', 'btn btn-primary')
+                a.setAttribute('onClick', `selectDocumentToAssistanceType(${docOne.pk})`)
+                a.textContent = 'Выбрать'
+                li.appendChild(a)
+                selectDocsAType.append(li)
+            }
+        })
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+    }
+    
 
     function selectDocument(idDoc, categoryList){
         let selectDocsCats = document.querySelector('.select-documents-categories')
@@ -186,6 +236,44 @@
         })
         return data
     }
+
+    function isAllowed(){
+        let selectedCats = document.querySelector('.selectedCategories')
+        let selectDocs = document.querySelector('.select-documents-categories')
+        let groupDocs = selectDocs.querySelectorAll('ul')
+
+        let errorDiv = document.querySelector('.errors')
+
+        while (errorDiv.firstChild) {
+            console.log(errorDiv.firstChild)
+            errorDiv.removeChild(errorDiv.firstChild)
+        }
+
+        let error = document.createElement('div')
+        error.setAttribute('class', 'alert alert-danger')
+
+        let ul = document.createElement('ul')
+        let liCats = document.createElement('li')
+        if (selectedCats.childElementCount <= 0){
+            liCats.textContent = 'Выберите хотя бы одну категорию'
+            ul.appendChild(liCats)
+        }
+        liDocs = document.createElement('li')
+        groupDocs.forEach(group => {
+            if (group.childElementCount > 0){
+                liDocs.textContent = 'Выберите документы'
+                ul.appendChild(liDocs)
+            }
+        })
+
+        if (ul.childElementCount > 0){
+            error.appendChild(ul)
+            errorDiv.appendChild(error)
+            return false
+        }
+        
+        return true
+    }
 </script>
 
 <div class="container">
@@ -232,7 +320,6 @@
             </tbody>
         </table>
 
-        
         <h2 class="text-center">Приложение:</h2>
         <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
@@ -249,6 +336,16 @@
 
         <h2 class="text-center">Выберите документы:</h2>
         <div class="select-documents-categories">
+            <ul class="list-group m-4 documents-assistance-types">
+                {% comment %} {% if docs_assistance_types_is_exist %} {% endcomment %}
+                    {% for document in docs_assistance_types %}
+                    <li class="list-group-item align-items-center d-flex justify-content-between document-category" data="{{ document.id }}">
+                        {{ document.name }}
+                        <a onClick="selectDocumentToAssistanceType({{ document.id }})" class="btn btn-primary align-right">Выбрать</a>
+                    </li>
+                    {% endfor %}
+                {% comment %} {% endif %} {% endcomment %}
+            </ul>
             {% for group in groups %}
             <ul class="list-group m-4 documents-categories-{{ group.0.category.id }}" value="{{ group.0.category.id }}">
                 {% for doc in group %}
@@ -262,13 +359,16 @@
         </div>
 
         <div class="d-flex justify-content-around">
-            <form action="{% url "export_docx" %}" method="export">
-                <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+            <form action="{% url "export" %}" method="export" onsubmit="return isAllowed()">
+                <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
             </form>
 
-            <form action="{% url "export_pdf" %}" method="export">
-                <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
+            <form action="{% url "export" %}" method="export" onsubmit="return isAllowed()">
+                <button type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
             </form>
+        </div>
+
+        <div class="errors">
         </div>
     </div>
 </div>

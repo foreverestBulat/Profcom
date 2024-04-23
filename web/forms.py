@@ -1,8 +1,10 @@
+# region
 from django import forms
 from django.core.exceptions import ValidationError
 
 from web.models import User, PersonalData
 from django.forms import DateInput, TextInput, NumberInput, RadioSelect
+# endregion
 
 
 class UniversityForm(forms.ModelForm):
@@ -62,6 +64,7 @@ class UniversityForm(forms.ModelForm):
         if cleaned_data['disability'] != '0':
             if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
                 self.add_error('details_disability', 'Укажите подробности инвалидности')
+
 
 
 class AuthForm(forms.Form):
@@ -158,18 +161,24 @@ class PersonalDataForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if len(str(cleaned_data["passport_serial"])) != 4:
-            self.add_error("passport_serial", "Серия должна состоять из 4 цифр")
-        if len(str(cleaned_data["passport_number"])) != 6:
-            self.add_error("passport_number", "Номер должен состоять из 6 цифр")
-        if len(str(cleaned_data["inn"])) != 12:
-            self.add_error("inn", "ИНН должен состоять из 12 цифр")
-        if len(str(cleaned_data["contact_number"])) != 11 or not cleaned_data[
-            "contact_number"
-        ].startswith("8"):
-            self.add_error(
-                "contact_number", 'Номер должен состоять из 11 цифр и начинаться с "8"'
-            )
+        if len(str(cleaned_data["passport_serial"])) > 4:
+            self.add_error("passport_serial", "Серия не может быть больше 4 цифр")
+        else:
+            self.add_error("passport_serial", "Серия не может быть меньше 4 цифр")
+        if len(str(cleaned_data["passport_number"])) > 4:
+            self.add_error("passport_number", "Номер не может быть больше 6 цифр")
+        else:
+            self.add_error("passport_number", "Номер не может быть меньше 6 цифр")
+        if len(str(cleaned_data["inn"])) > 4:
+            self.add_error("inn", "ИНН не может быть больше 12 цифр")
+        else:
+            self.add_error("inn", "ИНН не может быть меньше 12 цифр")
+        if len(str(cleaned_data["snils"])) > 4:
+            self.add_error("snils", "СНИЛС не может быть больше 12 цифр")
+        else:
+            self.add_error("snils", "СНИЛС не может быть меньше 12 цифр")
+        if cleaned_data["contact_number"][0] != "8":
+            self.add_error("contact_number", "Номер должен начинаться с 8")
 
 
 class UnionGrantApplicationForm(forms.ModelForm):
@@ -281,6 +290,7 @@ class UnionGrantApplicationForm(forms.ModelForm):
         ]
 
 
+# region ProfileForm
 class ProfileForm(forms.Form):
     birth_date = forms.DateField(
         widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}),
@@ -369,3 +379,4 @@ class ProfileForm(forms.Form):
                   "issue_date", "issue_by_whom", "inn", "snils", "disability", 'details_disability',
                   "state_provision", "study_type", "adress", "contact_number"
                   )
+# endregion

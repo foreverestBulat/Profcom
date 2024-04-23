@@ -15,7 +15,7 @@ class CategoriesNeed(models.Model):
     class Select(models.TextChoices):
         UM = "Union members", "Члены профсоюза"
         SE = "State employees", "Бюджетники"
-        GC = "General category", "Общая категория"
+        # GC = "General category", "Общая категория"
 
     role = models.CharField(choices=Select.choices, verbose_name="Роль")
     name = models.CharField(verbose_name="Имя категории")
@@ -93,16 +93,9 @@ class AssistanceTypes(models.Model):
     
 
 class Document(models.Model):
-    class Select(models.TextChoices):
-        COPY = "Copy", "Копия"
-        ORIG = "Original", "Оригинал"
-        CERT = "Certificate", "Справка"
-        DOCT = "Document", "Документ"  # без доп слова
-
-    role = models.CharField(choices=Select.choices, verbose_name="Тип документа", null=True)
-    is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     name = models.CharField(verbose_name="Название", null=True)
     written_document = models.CharField(verbose_name='Писменный вид документа', null=True)
+    is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
     
     class Meta:
         verbose_name = "Документ"
@@ -115,8 +108,8 @@ class AssistanceDocuments(models.Model):
     document = models.ForeignKey(Document, verbose_name='Приложение', null=True, on_delete=models.SET_NULL)
     
     class Meta:
-        verbose_name = 'Тип помощи и прилежащий к ней документ'
-        verbose_name_plural = 'Типы помощи и прилежащие к ней документы'
+        verbose_name = 'Вид помощи и прилежащий к ней документ'
+        verbose_name_plural = 'Виды помощи и прилежащие к ней документы'
 
 
 class CategoriesDocuments(models.Model):
@@ -125,7 +118,7 @@ class CategoriesDocuments(models.Model):
     
     class Meta:
         verbose_name = 'Категория и прележащий к ней документ'
-        verbose_name_plural = 'Категории и прележащий к ней документы'
+        verbose_name_plural = 'Категории и прележащие к ней документы'
     
 
 class UserCategories(models.Model):
@@ -133,13 +126,7 @@ class UserCategories(models.Model):
     assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
     
-    class Meta:
-        verbose_name = 'Выбранная категория по типу помощи'
-        verbose_name_plural = 'Выбранные категории по типам помощи'
     
-
-# class UserDocument(models.Model):
-#     user = models.ForeignKey(User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL)
-#     assistance_type = models.ForeignKey(AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL)
-#     category = models.ForeignKey(CategoriesNeed, verbose_name="Категория", null=True, on_delete=models.SET_NULL)
-#     document = models.ForeignKey(Document, verbose_name="Документ", null=True, on_delete=models.SET_NULL)
+    class Meta:
+        verbose_name = 'Выбранная категория по виду помощи'
+        verbose_name_plural = 'Выбранные категории по видам помощи'

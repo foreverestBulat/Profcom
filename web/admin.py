@@ -11,15 +11,37 @@ from web.models import (
     CategoriesDocuments,
 )
 
+
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('name', 'last_name', 'id_kfu')
-    search_fields = ('name', 'last_name', 'id_kfu')
+    list_display = ('name', 'last_name', 'id_kfu', 'personal_data')
+    search_fields = ('name', 'last_name', 'id_kfu', 'personal_data')
+
+
+@admin.register(UserCategories)
+class UserCategoriesAdmin(admin.ModelAdmin):
+    list_display = ('user', 'assistance_type', 'category')
+    list_filter = ('assistance_type',)
+    search_fields = ('name',)
+
+
+@admin.register(AssistanceDocuments)
+class AssistanceDocumentsAdmin(admin.ModelAdmin):
+    list_display = ('assistance_type', 'document')
+    search_fields = ('assistance_type', 'document')
     
+    
+@admin.register(CategoriesDocuments)
+class CategoriesDocumentsAdmin(admin.ModelAdmin):
+    list_display = ('category', 'document')
+    list_filter = ('category',)
+    search_fields = ('category', 'document')
+
 
 @admin.register(PersonalData)
 class PersonalDataAdmin(admin.ModelAdmin):
     list_display = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
+    list_filter = ('cours',)
     search_fields = ('name', 'middle_name', 'surname', 'birth_date', 'cours')
 
 
@@ -33,12 +55,10 @@ class CategoriesNeedAdmin(admin.ModelAdmin):
 @admin.register(AssistanceTypes)
 class AssistanceTypesAdmin(admin.ModelAdmin):
     list_display = ('name', 'source', 'identifier')
-    # list_filter = ('name',)
     search_fields = ('source', 'identifier')
 
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
-    list_display = ('role', 'name')
-    list_filter = ('role',)
+    list_display = ('name',)
     search_fields = ('name',)
