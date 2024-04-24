@@ -1,0 +1,24 @@
+{%extends 'web/base_e.html' %}
+{% block content %}
+
+<div class="container">
+    VUE TESTI
+
+    <div id="generator">
+        Загрузка...
+    </div>
+
+
+    {% csrf_token %}
+    <script>
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const categories = {{ categories_json | safe }}
+        // const docs = {{ all_documents | safe }}
+        // const docsCategories = {{ all_categories_documents | safe }}
+    </script>
+    {% load static %}
+    <script src="{% static "web/web-app/assets/index.js" %}"></script>
+    <link href="{% static "web/web-app/assets/index.css" %}" rel="stylesheet">
+</div>
+
+{% endblock %}

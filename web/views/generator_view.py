@@ -24,7 +24,7 @@ from web.services.generator import Generator
 
 @method_decorator(redirect_to_source, name='dispatch')
 class GeneratorView(View):
-    template_name = 'generator_2.html'
+    template_name = 'generator_test_vue.html'
     
     def get(self, request: HttpRequest):
         self.request = request
@@ -196,16 +196,21 @@ class GeneratorView(View):
         all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
         docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
         
+        
         return {
-            "assistance_type": type,
-            "categories": CategoriesNeed.objects.filter(role=category_role),
-            "selected_categories": selected_categories,
-            "dop_documents": application_documents,
-            "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
-            "docs_assistance_types": group_docs_assistance_types,
-            "docs_cats": docs_cats,
-            "groups": groups,
-            "all_documents": all_documents_json,
-            "all_categories_documents": all_categories_documents_json,
-            "docs_assistance_type": docs_assistance_type
+            "categories_json": serialize('json', CategoriesNeed.objects.filter(role=category_role))
         }
+        
+        # return {
+        #     "assistance_type": type,
+        #     "categories": CategoriesNeed.objects.filter(role=category_role),
+        #     "selected_categories": selected_categories,
+        #     "dop_documents": application_documents,
+        #     "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
+        #     "docs_assistance_types": group_docs_assistance_types,
+        #     "docs_cats": docs_cats,
+        #     "groups": groups,
+        #     "all_documents": all_documents_json,
+        #     "all_categories_documents": all_categories_documents_json,
+        #     "docs_assistance_type": docs_assistance_type
+        # }
