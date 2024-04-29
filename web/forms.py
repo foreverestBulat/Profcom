@@ -36,7 +36,7 @@ class UniversityForm(forms.ModelForm):
                 attrs={'class': 'form-label'},
                 choices=[('да', 'Да'), ('нет', 'Нет')]),
             'disability': forms.Select(
-                attrs={'class': 'form-check form-label form-select disability'},
+                attrs={'class': 'form-check form-label form-select disability haveDisability', 'v-model': 'possibleAnswer'},
                 choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
             'details_disability': TextInput(attrs={'class': 'form-control form-label'})
 
@@ -55,7 +55,7 @@ class UniversityForm(forms.ModelForm):
         if cleaned_data['disability'] != '0':
             if cleaned_data['details_disability'] == None or len(cleaned_data['details_disability']) == 0:
                 self.add_error('details_disability', 'Укажите подробности инвалидности')
-        
+
         if 'contact_number' in cleaned_data and len(str(cleaned_data["contact_number"]).replace('+', '')) != 11:
             self.add_error(
                 "contact_number", 'Номер должен состоять из 11 цифр'
@@ -70,9 +70,8 @@ class UniversityForm(forms.ModelForm):
 
         if len(stripped_number) != 11:
             raise forms.ValidationError("Номер должен состоять из 11 цифрasd")
-        
-        return contact_number
 
+        return contact_number
 
 
 class AuthForm(forms.Form):
@@ -224,7 +223,8 @@ class UnionGrantApplicationForm(forms.ModelForm):
     address = forms.CharField(
         max_length=256,
         label="Адрес проживания",
-        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "Адрес места где вы фактически проживаете"}),
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "Адрес места где вы фактически проживаете"}),
     )
     passport_serial = forms.IntegerField(
         label="Серия паспорта",
@@ -278,9 +278,8 @@ class UnionGrantApplicationForm(forms.ModelForm):
 
         if len(stripped_number) != 11:
             raise forms.ValidationError("Номер должен состоять из 11 цифр")
-        
-        return contact_number
 
+        return contact_number
 
     class Meta:
         model = PersonalData
@@ -335,8 +334,8 @@ class ProfileForm(forms.Form):
     disability = forms.CharField(
         label="Инвалидность",
         widget=forms.Select(
-                attrs={'class': 'form-check form-label form-select'},
-                choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
+            attrs={'class': 'form-check form-label form-select'},
+            choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
     )
     details_disability = forms.CharField(
         required=False,
@@ -395,7 +394,7 @@ class ProfileForm(forms.Form):
 
         if len(stripped_number) != 11:
             raise forms.ValidationError("Номер должен состоять из 11 цифр")
-        
+
         return contact_number
 
     class Meta:

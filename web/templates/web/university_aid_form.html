@@ -1,14 +1,15 @@
 {% extends 'web/base_e.html' %}
 {% block content %}
-    <div class="container">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <div id="app" class="container">
         <div class="row justify-content-md-center  mb-5 ">
             <div class="col-sm-8 mb-3 mb-sm-5" style="padding: 5%">
                 <div class="card border-2 shadow" style="margin: auto; border-color: #0069d9; outline-offset: 12px;">
                     <form method="post" action="">
                         {{ form.non_field_errors }}
                         <br>
-                        <div class="card-title">
-                            <center><h2>Форма на заполнение университетской помощи</h2></center>
+                        <div class="card-title text-center">
+                            <h2>Форма на заполнение университетской помощи</h2>
                         </div>
                         <br>
                         {% csrf_token %}
@@ -99,7 +100,7 @@
                                     <div style="margin-left: 15%; margin-top: 3%">
                                         {% for radio in form.state_provision %}
                                             <div class="form-check-inline btn-xs" style="margin-right: 15%">
-                                            {{ radio }}
+                                                {{ radio }}
                                             </div>
                                         {% endfor %}
                                     </div>
@@ -110,15 +111,15 @@
                                     <label for="{{ form.disability.id_for_label }}">Инвалидность</label>
                                     {{ form.disability }}
                                 </div>
-
                                 <div class="col">
+                                    <div v-if="possibleAnswer != 0 ">
                                     <div id="disability">
                                         <label for="{{ form.details_disability.id_for_label }}">Инвалидность по </label>
                                         {{ form.details_disability }}
                                     </div>
                                 </div>
+                                </div>
                             </div>
-
                             <input type="submit" value="Сгенерировать" class="btn btn-primary"
                                    style="margin: auto; display: flex; margin-top: 10px; margin-bottom: 10px">
                         </div>
@@ -127,23 +128,18 @@
             </div>
         </div>
     </div>
-    <script>
-        let disability = document.querySelector('.disability')
-        let id_for_label = document.querySelector('#disability')
-        console.log(id_for_label)
+        <script>
+            const {createApp, ref} = Vue
+            createApp({
+                setup() {
+                    const possibleAnswer = ref('0')
 
-        const toggleDisability = (value) => {
-            if(value === '0') {
-                id_for_label.style.display = 'none'
-            } else {
-                id_for_label.style.display = 'block'
-            }
-        }
-
-        disability.addEventListener('input', (e) => toggleDisability(e.target.value))
-
-        toggleDisability(disability.value)
-    </script>
+                    return {
+                        possibleAnswer
+                    }
+                }
+            }).mount('#app')
+        </script>
 {% endblock %}
 
 
