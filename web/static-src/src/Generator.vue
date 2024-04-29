@@ -7,7 +7,7 @@
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
         <h1 class="text-center">Генерация заявления</h1>
 
-        <Dropdown :selected-category="this.selectedCategory.pk" @update-category="updateCategory"/>
+        <Dropdown :selected-category="this.selectedCategory" @update-category="updateCategory"/>
 
         <SeletedCategories @update-category="updateCategory"/>
     </div>
