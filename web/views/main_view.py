@@ -1,7 +1,7 @@
 from django.http import HttpRequest
 from django.shortcuts import render
 
-from web.services.auth import get_authorization_start_url
+from services.auth import get_authorization_start_url
 
 
 def main_view(request: HttpRequest):
