@@ -4,14 +4,5 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import Generator from './Generator.vue'
 
-// createApp(App).mount('#app')
-
-generator = createApp(Generator).mount('#generator')
-// generator.mixin({
-//     methods: {
-//         test() {
-//             console.log('test')
-//         }
-//     }
-// })
-
+createApp(App).mount('#app')
+createApp(Generator).mount('#generator')

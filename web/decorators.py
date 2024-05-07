@@ -1,11 +1,12 @@
 from django.core.cache import cache
 from django.shortcuts import redirect
+from django.http import HttpRequest
 from functools import wraps
 
 
 def redirect_to_source(view_func):
     @wraps(view_func)
-    def wrapper(request, *args, **kwargs):
+    def wrapper(request: HttpRequest, *args, **kwargs):
         if request.user.is_anonymous:
             return redirect('source')
         return view_func(request, *args, **kwargs)

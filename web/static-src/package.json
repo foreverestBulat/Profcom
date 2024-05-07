@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "serve": "vite",
     "dev": "vite build --watch",
     "build": "vite build",
     "preview": "vite preview"

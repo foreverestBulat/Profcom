@@ -44,6 +44,7 @@ class GeneratorView(View):
         )
 
     def _add_category(self, request, cache_data, data):
+        print(data)
         id_category = int(data['data[idCategory]'][0])
         if 'values' not in cache_data:
             cache_data['values'] = [id_category, ]
@@ -69,6 +70,7 @@ class GeneratorView(View):
     def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode('utf-8'))
         data = json.loads(json.dumps(decoded_data))
+        print(data)
         cache_data = cache.get(f'data_{request.session.session_key}')
         if cache_data is None:
             return redirect('source')
@@ -191,14 +193,35 @@ class GeneratorView(View):
         cache.set(f'data_{self.request.session.session_key}', self.cache_data, timeout=600)
 
         category_role = CategoriesNeed.Select.SE if self.cache_data['context']['type_form'] == 'university' else CategoriesNeed.Select.UM
+        docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
 
         all_documents_json = serialize('json', Document.objects.all())
         all_categories_documents_json = serialize('json', CategoriesDocuments.objects.all())
-        docs_assistance_type = serialize('json', AssistanceDocuments.objects.filter(assistance_type=type))
+        
+        documents_not_choice, documents_choice = [], []
+        for entity in AssistanceDocuments.objects.filter(assistance_type=type):
+            if entity.document.is_choice:
+                documents_choice.append(entity.document)
+            else:
+                documents_not_choice.append(entity.document)
+        
+        docs_assistance_type_not_choice = serialize('json', documents_not_choice)
+        docs_assistance_type_choice = serialize('json', documents_choice)
+        
+        # documents_not_choice, documents_choice = zip(*[(entity.document, entity.document.is_choice) for entity in AssistanceDocuments.objects.filter(assistance_type=type)])
+        # print(documents_not_choice)
+        # print(documents_choice)
+        # print(requiredDocuments)
         
         
         return {
-            "categories_json": serialize('json', CategoriesNeed.objects.filter(role=category_role))
+            "categories_json": serialize('json', CategoriesNeed.objects.filter(role=category_role)),
+            "required_documents": docs_assistance_type_not_choice,
+            "all_documents": all_documents_json,
+            "all_categories_documents": all_categories_documents_json,
+            "select_documents_type": docs_assistance_type_choice,
+            "groups_documents_categories": groups,
+            "saving_categories": serialize('json', selected_categories)
         }
         
         # return {
