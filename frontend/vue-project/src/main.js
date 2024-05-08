@@ -1,5 +1,7 @@
-import './assets/jquery-3.2.1.slim.min'
+// import './assets/jquery-3.2.1.slim.min'
 // import './assets/popper.min.js'
+// import './assets/bootstrap.min.js'
+// import './assets/bootstrap.min.js.map'
 import './assets/bootstrap.min.css'
 // import './assets/jquery-latest.min.js'
 

@@ -27,7 +27,7 @@
                             </div>
                         </div>
                         <div class="text-center">
-                            <a href="unienv_auth_link" class="btn btn-outline-primary mt-1 btn-lg d-grid gap-2 col-11 mx-auto">
+                            <a :href="unienvUrl" class="btn btn-outline-primary mt-1 btn-lg d-grid gap-2 col-11 mx-auto">
                                 Войти через аккаунт КФУ
                             </a>
                         </div>
@@ -39,3 +39,19 @@
         </div>
     </div>
 </template>
+
+<script>
+    import { getUnienvUrl } from '../common/api.service.js';
+    export default {
+        data () {
+            return {
+                unienvUrl: null
+            }
+        },
+        async mounted() {
+            this.unienvUrl = await getUnienvUrl();
+            // console.log(this.unienvUrl);
+            // console.log(this.unienvUrl);
+        }
+    }
+</script>

@@ -33,34 +33,43 @@ from web.models import (
     CategoriesDocuments,
 )
 
+from services.auth import *
+
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
-def table_categories(request, table: str):
-    if table == 'budget':
+@permission_classes([])
+def auth_view(request):
+    return Response({
+        'unienv_url': get_authorization_start_url(request)
+    })
+
+
+# def unienv_auth_callback(request):
+#     token = get_token(request, request.GET.get('code'))
+#     profile = get_profile(token)
+#     login_my(request, profile)
+#     return redirect('source')
+
+
+# def source_view(request):
+#     return render(
+#         request,
+#         "web/source.html"
+#     )
+
+
+# def logout_view(request: HttpRequest):
+#     request.session.delete()
+#     logout(request)
+#     return redirect('main')
+
+
+@api_view(["GET"])
+@permission_classes([])
+def table_categories(request, name: str):
+    if name == 'budget':
         return Response(TableSerializer( instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE), many=True).data)
     return Response(TableSerializer(instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM),many=True).data)
-
-
-# @permission_classes
-# @api_view(["GET"])
-# def table_budget_categories_view(request):
-#     return Response(
-#         TableSerializer(
-#             instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE),
-#             many=True
-#         ).data
-#     )
-    
-
-# @api_view(["GET"])
-# def table_union_employees_categories_view(request):
-#     return Response(
-#         TableSerializer(
-#             instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM),
-#             many=True
-#         ).data
-#     )   
 
 
 class GeneratorView(APIView):

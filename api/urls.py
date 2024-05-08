@@ -4,8 +4,7 @@ from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
 from api.views import (
-    # table_budget_categories_view,
-    # table_union_employees_categories_view,
+    auth_view,
     table_categories,
     GeneratorView
 )
@@ -23,7 +22,9 @@ schema_view = get_schema_view(
 urlpatterns = [
     # path('table/budget', table_budget_categories_view, name='table_budget'),
     # path('table/union_employees', table_union_employees_categories_view, name='table_union_employees'),
-    path('table/<str:table>', table_categories, name='table_categories'),
+    path('unienv/url', auth_view, name='auth'),
+    # path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
+    path('table/<str:name>', table_categories, name='table_categories'),
     path('generator', GeneratorView.as_view(), name='generator'),
     path('swagger/file.<format>', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
