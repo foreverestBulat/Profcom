@@ -1,11 +1,9 @@
 <script setup>
     import { RouterLink } from 'vue-router'
-    // import '../../assets/bootstrap.min.css';
 </script>
 
 <template>
     <li class="nav-item dropdown">
-        <!-- @click="toggleDropdown" -->
         <button class="nav-link dropdown-toggle" @click="toggleDropdown">
             Категории нуждаемости
         </button>
