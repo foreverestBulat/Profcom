@@ -50,8 +50,6 @@
         },
         async mounted() {
             this.unienvUrl = await getUnienvUrl();
-            // console.log(this.unienvUrl);
-            // console.log(this.unienvUrl);
         }
     }
 </script>

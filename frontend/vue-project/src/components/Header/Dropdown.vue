@@ -9,7 +9,6 @@
         <button class="nav-link dropdown-toggle" @click="toggleDropdown">
             Категории нуждаемости
         </button>
-        <!-- class="dropdown-menu" -->
         <ul class="dropdown-menu" id="dropdown-my-script">
             <li>
                 <RouterLink to="/table/budget" class="dropdown-item">Университетская помощь</RouterLink>
@@ -18,10 +17,6 @@
                 <RouterLink to="/table/union_state" class="dropdown-item">Профсоюзная помощь</RouterLink>
             </li>
         </ul>
-        <!-- <button @click="toggleClass">Нажми на меня</button> -->
-        <!-- <div :class="{ active: isActive }">
-            Этот блок изменит свой класс при нажатии кнопки.
-        </div> -->
     </li>
 </template>
 
