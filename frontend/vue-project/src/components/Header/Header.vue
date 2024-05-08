@@ -1,4 +1,5 @@
 <script setup>
+    import { RouterLink, RouterView } from 'vue-router'
     import Dropdown from './Dropdown.vue';
 </script>
 
@@ -14,10 +15,12 @@
                     <li class="nav-item">
                         <RouterLink to="/source" class="nav-link" aria-current="page">Главная</RouterLink>
                     </li>
+
                     <Dropdown />
+                    
                 </ul>
                 <div class="d-flex nav-underline">
-                    <a class="nav-link me-2 fw-medium">Вход</a>
+                    <RouterLink to="/auth" class="nav-link me-2 fw-medium">Вход</RouterLink>
                 </div>
             </div>
         </div>

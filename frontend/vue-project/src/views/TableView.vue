@@ -5,8 +5,33 @@
 <template>
     <div class="container">
         <div class="table-need">
-            <h1 class="mt-5 text-center">asdsad</h1>
-            <Table />
+            <Table :name="table" :categories="categories"/>
         </div>
     </div>
 </template>
+
+<script>
+    import { getCategories } from '../common/api.service.js';
+
+    export default {
+        data () {
+            return {
+                table: '',
+                categories: []
+            }
+        },
+        watch: {
+            '$route.params.table': {
+                immediate: true,
+                async handler(newTable, oldTable) {
+                    if (newTable === 'budget'){
+                        this.table = 'Бюджетники';
+                    } else {
+                        this.table = 'Члены профсоюза'
+                    }
+                    this.categories = await getCategories(newTable);
+                }
+            }
+        }
+    }
+</script>

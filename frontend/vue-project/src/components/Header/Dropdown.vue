@@ -9,10 +9,10 @@
         </button>
         <ul class="dropdown-menu show">
             <li>
-                <RouterLink to="/table" class="dropdown-item">Университетская помощь</RouterLink>
+                <RouterLink to="/table/budget" class="dropdown-item">Университетская помощь</RouterLink>
             </li>
             <li>
-                <RouterLink to="/table" class="dropdown-item">Профсоюзная помощь</RouterLink>
+                <RouterLink to="/table/union_state" class="dropdown-item">Профсоюзная помощь</RouterLink>
             </li>
         </ul>
     </li>

@@ -9,9 +9,15 @@ const router = createRouter({
       component: () => import('../views/SourceView.vue')
     },
     {
-      path: '/table',
+      path: '/table/:table',
       name: 'table',
-      component: () => import('../views/TableView.vue')
+      component: () => import('../views/TableView.vue'),
+      // props: (route)
+    },
+    {
+      path: '/auth',
+      name: 'auth',
+      component: () => import('../views/AuthView.vue')
     }
   ]
 })
