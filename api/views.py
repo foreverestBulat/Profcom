@@ -1,6 +1,7 @@
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.mixins import ListModelMixin, CreateModelMixin
 from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 from rest_framework.views import APIView
 from rest_framework.decorators import permission_classes, authentication_classes
@@ -43,7 +44,6 @@ def auth_view(request):
         'unienv_url': get_authorization_start_url(request)
     })
 
-
 # def unienv_auth_callback(request):
 #     token = get_token(request, request.GET.get('code'))
 #     profile = get_profile(token)
@@ -72,23 +72,58 @@ def table_categories(request, name: str):
     return Response(TableSerializer(instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM),many=True).data)
 
 
-class GeneratorView(APIView):
-    def get(self, request):
-        documents_queryset = Document.objects.all()
-        categories_queryset = CategoriesNeed.objects.all()
-        # user_categories_queryset = UserCategories.objects.filter(user=request.user)
-        serailzer_documents = DocumentSerializer(
-            instance=documents_queryset,
+
+@api_view(["GET"])
+@permission_classes([])
+def generator_categories(request, form: str):
+    if (form == 'univer'):
+        categoties = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE)
+    else:
+        categoties = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM)
+    return Response({
+        'categories': CategoriesNeedSerializer(
+            instance=categoties, 
             many=True
-        )
-        serailzer_categories = CategoriesNeedSerializer(
-            instance=categories_queryset,
-            many=True
-        )
-        data = {
-            'categories': serailzer_categories.data,
-            'documents': serailzer_documents.data
-        }
+        ).data
+    })
+
+
+@api_view(["POST"])
+def test(request):
+    print(request)
+    print(request.data)
+    print(request.data.get('danil'))
+    return Response(status=status.HTTP_201_CREATED)
+    
+
+
+# class GeneratorView(APIView):
+#     def get(self, request, form):
+#         if (form == 'univer'):
+#             categoties = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE)
+#         else:
+#             categoties = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM)
+#         return Response({
+#             'categories': CategoriesNeedSerializer(
+#                 instance=categoties, 
+#                 many=True
+#             )
+#         })
+        # documents_queryset = Document.objects.all()
+        # categories_queryset = CategoriesNeed.objects.all()
+        # # user_categories_queryset = UserCategories.objects.filter(user=request.user)
+        # serailzer_documents = DocumentSerializer(
+        #     instance=documents_queryset,
+        #     many=True
+        # )
+        # serailzer_categories = CategoriesNeedSerializer(
+        #     instance=categories_queryset,
+        #     many=True
+        # )
+        # data = {
+        #     'categories': serailzer_categories.data,
+        #     'documents': serailzer_documents.data
+        # }
         
-        return Response(data)
+        # return Response(data)
     

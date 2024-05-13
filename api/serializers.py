@@ -20,7 +20,7 @@ class TableSerializer(serializers.ModelSerializer):
 class CategoriesNeedSerializer(serializers.ModelSerializer):
     class Meta:
         model = CategoriesNeed
-        fields = '__all__'
+        fields = ('name', 'short_name', 'documents')
         
     
 class PersonalDataSerializer(serializers.ModelSerializer):

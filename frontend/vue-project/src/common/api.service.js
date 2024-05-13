@@ -11,6 +11,15 @@ export async function getCategories(tableName) {
     return response.data;
 }
 
+export async function getCategoriesForGenerator(form) {
+    const response = await instance.get();
+}
+
+export async function postForm(data){
+    const response = await instance.post('/test', data);
+    return response.json;
+}
+
 export async function getUnienvUrl() {
     const response = await instance.get('/unienv/url');
     return response.data;

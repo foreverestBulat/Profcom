@@ -6,7 +6,9 @@ from drf_yasg import openapi
 from api.views import (
     auth_view,
     table_categories,
-    GeneratorView
+    generator_categories,
+    test
+    # GeneratorView
 )
 
 
@@ -25,7 +27,10 @@ urlpatterns = [
     path('unienv/url', auth_view, name='auth'),
     # path("unienv_auth_callback/", unienv_auth_callback, name="unienv-auth-callback"),
     path('table/<str:name>', table_categories, name='table_categories'),
-    path('generator', GeneratorView.as_view(), name='generator'),
+    path('generator_categories/<str:form>', generator_categories, name='generator_categoeries'),
+    # path('generator', GeneratorView.as_view(), name='generator'),
+    path('test', test),
+    
     path('swagger/file.<format>', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
