@@ -15,10 +15,9 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - [@EVDerezhenko](https://git.kpfu.ru/EVDerezhenko) Дереженко Эвелина Викторовна - 11-201 Frontend / Backend Developer
 
 ## Инициализация проекта: 
-- `python -m venv venv` - создание виртуального окружения
-- `venv/scripts/activate.ps1` - войти в виртуальное окружение (windows)
-- `source venv/bin/activate` - войти в виртуальное окружение (macOS/Linux)
-- `pip install -r requirements.txt` - установка зависимостей
+- `poetry init` - создание виртуального окружения
+- `poetry shell` - войти в виртуальное окружение
+- `poetry install` - установка зависимостей
 - создайте базу данных в PostgreSQL
 - создайте файл `.env` в корне проекта и укажите значения 
     ```
