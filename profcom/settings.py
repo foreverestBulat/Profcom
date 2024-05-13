@@ -33,7 +33,6 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -43,7 +42,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "web"
+    "drf_yasg",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "corsheaders",
+    "web",
+    "api"
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -60,6 +64,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "corsheaders.middleware.CorsMiddleware"
 ]
 
 ROOT_URLCONF = "profcom.urls"
@@ -141,7 +146,9 @@ AUTHENTICATION_BACKENDS = [
 
 AUTH_USER_MODEL = "web.User"
 
-
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
 UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'
 UNIENV_CLIENT_SECRET = 'x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr'
+
+
+CORS_ALLOWED_ORIGINS = ["http://localhost:5173", ]

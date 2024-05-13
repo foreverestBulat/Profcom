@@ -2,7 +2,7 @@ from django.http import HttpRequest
 from django.contrib.auth import logout
 from django.shortcuts import render, redirect
 
-from web.services.auth import login_my, get_profile, get_token
+from services.auth import login_my, get_profile, get_token
 
 
 def unienv_auth_callback(request):

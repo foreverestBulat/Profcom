@@ -19,7 +19,7 @@ from web.models import (
     Document
 )
 
-from web.services.generator import Generator
+from services.generator import Generator
 
 
 @method_decorator(redirect_to_source, name='dispatch')
