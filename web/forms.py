@@ -13,7 +13,7 @@ class UniversityForm(forms.ModelForm):
             '2': '2 группа'
         }
         model = PersonalData
-        fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address',
+        fields = ['name', 'middle_name', 'surname', 'cours', 'group_number', 'birth_date', 'address_reg',
                   'passport_serial', 'passport_number', 'issue_date', 'issue_by_whom', 'snils',
                   'inn', 'disability', 'state_provision', 'contact_number', 'details_disability']
         widgets = {
@@ -21,10 +21,11 @@ class UniversityForm(forms.ModelForm):
             'middle_name': TextInput(attrs={'class': 'form-control form-label', 'placeholder': 'необязательное поле'}),
             'surname': TextInput(attrs={'class': 'form-control form-label'}),
             'issue_by_whom': TextInput(attrs={'class': 'form-control form-label'}),
-            'address': TextInput(
+            'address_reg': TextInput(
                 attrs={'class': 'form-control form-label', 'placeholder': 'Точно так же, как в паспорте'}),
             'passport_number': NumberInput(attrs={'class': 'form-control form-label'}),
-            'passport_serial': NumberInput(attrs={'class': 'form-control form-label'}),
+            'passport_serial': NumberInput(attrs={
+                'class': 'form-control form-label'}),
             'cours': NumberInput(attrs={'class': 'form-control form-label'}),
             'group_number': TextInput(attrs={'class': 'form-control form-label'}),
             'snils': NumberInput(attrs={'class': 'form-control form-label'}),
@@ -36,7 +37,8 @@ class UniversityForm(forms.ModelForm):
                 attrs={'class': 'form-label'},
                 choices=[('да', 'Да'), ('нет', 'Нет')]),
             'disability': forms.Select(
-                attrs={'class': 'form-check form-label form-select disability haveDisability', 'v-model': 'possibleAnswer'},
+                attrs={'class': 'form-check form-label form-select disability haveDisability',
+                       'v-model': 'possibleAnswer'},
                 choices=[('0', 'Нет'), ('1', '1 группы'), ('2', '2 группы')]),
             'details_disability': TextInput(attrs={'class': 'form-control form-label'})
 

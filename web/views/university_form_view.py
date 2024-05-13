@@ -31,7 +31,7 @@ def university_aid_view(request: HttpRequest, id=None):
         'group_number': personal_data_form.group_number,
         'birth_date': personal_data_form.birth_date.strftime(
             '%Y-%m-%d') if personal_data_form.birth_date is not None else None,
-        'address': personal_data_form.address,
+        'address_reg': personal_data_form.address_reg,
         'passport_serial': personal_data_form.passport_serial,
         'passport_number': personal_data_form.passport_number,
         'issue_date': personal_data_form.issue_date.strftime(
