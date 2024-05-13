@@ -4,8 +4,8 @@
 
 <template>
     <div class="d-flex justify-content-around">
-        <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
-            <button class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+        <form action="/generator_form/export/" method="export">
+            <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
         </form>
 
         <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
@@ -39,6 +39,7 @@
                     event.preventDefault();
                     this.errors.push('Добавьте хотя бы одну категорию или выберите документ');
                 }
+                console.log(123);
             }
         }
     }

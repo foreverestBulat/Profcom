@@ -30,11 +30,15 @@ class GeneratorView(View):
         self.request = request
         self.cache_data = cache.get(f'data_{request.session.session_key}')
 
+        print(request.GET, '-----------------GET DOCSX')
         if 'export' in request.GET:
             format_file = request.GET.get('export')
+            print(request.GET, '-----------EXPORT')
             if format_file == 'DOCX':
+                print(request.GET)
                 return self._export_docx(self.cache_data)
             elif format_file == 'PDF':
+                print(request.GET)
                 return self._export_pdf(self.cache_data)
 
         return render(
