@@ -4,7 +4,7 @@
 
 <template>
     <div class="d-flex justify-content-around">
-        <form action="/generator_form/export/" method="export">
+        <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
             <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
         </form>
 
