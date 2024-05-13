@@ -174,3 +174,8 @@ cython_debug/
 # Ignore Mac DS_Store files
 .DS_Store
 # End of https://www.toptal.com/developers/gitignore/api/django
+
+
+web/static/web/web-app
+web/static/web/web-app-2
+web/static-src-2

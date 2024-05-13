@@ -1,0 +1,23 @@
+{%extends 'web/base_e.html' %}
+{% block content %}
+
+<div class="container">    
+    
+    <div id="generator">Загрузка...</div>
+    {% csrf_token %}
+    <script>
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const categories = {{ categories_json | safe }};
+        const savingCategories = {{ saving_categories | safe }};
+        const allDocuments = {{ all_documents | safe }};
+        const requiredDocuments = {{ required_documents | safe }};
+        const categoriesDocuments = {{ all_categories_documents | safe }};
+        const selectDocumentsType = {{ select_documents_type | safe }};
+    </script>
+    
+    {% load static %}
+    <script src={% static "web/web-app-2/assets/index.js" %}></script>
+    <link href={% static "web/web-app-2/assets/index.css" %} rel="stylesheet">
+</div>
+
+{% endblock %}
