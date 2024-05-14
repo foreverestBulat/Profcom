@@ -1,0 +1,16 @@
+version: '3'
+
+services:
+  postgres:
+    image: postgres:16-alphine
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_DB: project-profcom
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: subuhankulov
+    volumes:
+      - "db:/var/lib/postgresql/data"
+
+volumes:
+  db:

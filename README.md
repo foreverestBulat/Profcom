@@ -30,13 +30,18 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `python manage.py initial-app` - создание таблиц и заполение некоторых из них
 
 ## Запуск сервера:
-- `python manage.py runserver` - запуск сервера
+- `python src/manage.py runserver` - запуск сервера
 - Комбинация клавиш в терминале `CTRL` и `C` остановка сервера
 
 ## Команды web:
-- `python manage.py makemigrations` - создание миграции
-- `python manage.py migrate` - залив миграции в базу данных
-- `python manage.py fill-assistance-types` - заполнение таблицы AssistanceTypes
-- `python manage.py fill-documents` - заполнение таблиц Document, AssistanceDocuments
-- `python manage.py fill-categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
+- `python src/manage.py makemigrations` - создание миграции
+- `python src/manage.py migrate` - залив миграции в базу данных
+- `python src/manage.py fill-assistance-types` - заполнение таблицы AssistanceTypes
+- `python src/manage.py fill-documents` - заполнение таблиц Document, AssistanceDocuments
+- `python src/manage.py fill-categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
 - обязательно применить `fill-assistance-types`, `fill-documents` и `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`
+
+
+## Docker:
+- `docker build -t profcom -f deploy/python/Dockerfile .` - контейнеризация
+- `docker run -p 8000:8000 -ti profcom:latest` - запуск контейнера

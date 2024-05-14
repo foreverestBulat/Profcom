@@ -15,14 +15,14 @@ class Generator:
         self.type_form = type_form
         self.assistance_type = assistance_type
         if type_form == 'university':
-            self.doc = DocxTemplate(f'web/services/template_docx/university/newTemplate_2.2.docx')
+            self.doc = DocxTemplate(f'src/services/template_docx/university/newTemplate_2.2.docx')
         else:
             if assistance_type.name == 'Материальная помощь':
-                self.doc = DocxTemplate(f'web/services/template_docx/profburo/template_prof_1.docx')
+                self.doc = DocxTemplate(f'src/services/template_docx/profburo/template_prof_1.docx')
             elif assistance_type.name == 'Электронный кошелёк (общественный транспорт)':
-                self.doc = DocxTemplate(f'web/services/template_docx/profburo/template_prof_2.docx')
+                self.doc = DocxTemplate(f'src/services/template_docx/profburo/template_prof_2.docx')
             else:
-                self.doc = DocxTemplate(f'web/services/template_docx/profburo/template_prof_3.docx')
+                self.doc = DocxTemplate(f'src/services/template_docx/profburo/template_prof_3.docx')
                 
     
     def set_data(self, context_personal_data: dict):

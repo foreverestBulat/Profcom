@@ -1,0 +1,27 @@
+version: '3'
+
+services:
+  app:
+    build: 
+      context: .
+      dockerfile: deploy/python/Dockerfile
+    environment:
+      DB_HOST:
+    ports:
+      - 8000
+    depends_on:
+      - postgres
+  
+  postgres:
+    image: postgres:16-alphine
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_DB: project-profcom
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: subuhankulov
+    volumes:
+      - "db:/var/lib/postgresql/data"
+
+volumes:
+  db:
