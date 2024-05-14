@@ -12,9 +12,9 @@ from web.forms import (
 @redirect_to_source
 def union_grant_view(request: HttpRequest, id):
     if id is None:
-        return redirect('source')
+        return redirect("source")
 
-    cache_data = {'assistance_id': id}
+    cache_data = {"assistance_id": id}
     form = UnionGrantApplicationForm()
 
     try:
@@ -30,9 +30,9 @@ def union_grant_view(request: HttpRequest, id):
             "passport_serial": personal_data.passport_serial,
             "passport_number": personal_data.passport_number,
             "issue_by_whom": personal_data.issue_by_whom,
-            "issue_date": personal_data.issue_date.strftime('%Y-%m-%d'),
+            "issue_date": personal_data.issue_date.strftime("%Y-%m-%d"),
             "inn": personal_data.inn,
-            "birth_date": personal_data.birth_date.strftime('%Y-%m-%d'),
+            "birth_date": personal_data.birth_date.strftime("%Y-%m-%d"),
             "contact_number": personal_data.contact_number,
         }
         form = UnionGrantApplicationForm(initial=initial_data)
@@ -50,12 +50,12 @@ def union_grant_view(request: HttpRequest, id):
 
         if form.is_valid():
             context = form.cleaned_data
-            context['type_form'] = 'union'
-            cache_data['context'] = context
-            cache.set(f'data_{request.session.session_key}', cache_data, timeout=1200)
+            context["type_form"] = "union"
+            cache_data["context"] = context
+            cache.set(f"data_{request.session.session_key}", cache_data, timeout=1200)
             if needing_fill:
                 personal_data = request.user.personal_data
                 form.save()
-            return redirect('generator')
+            return redirect("generator")
 
     return render(request, "web/union_grant_form.html", {"form": form})

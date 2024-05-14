@@ -9,7 +9,7 @@ from web.models import (
 
 @redirect_to_source
 def choose_type_view(request):
-    assistances = AssistanceTypes.objects.filter(source='U')
+    assistances = AssistanceTypes.objects.filter(source="U")
     type = None
     if "U" in request.POST:
         assistances = AssistanceTypes.objects.filter(source="U")
@@ -18,10 +18,5 @@ def choose_type_view(request):
         assistances = AssistanceTypes.objects.filter(source="P")
         type = "P"
     return render(
-        request,
-        "web/app_types.html",
-        {
-            "assistances": assistances,
-            "type": type
-        }
+        request, "web/app_types.html", {"assistances": assistances, "type": type}
     )

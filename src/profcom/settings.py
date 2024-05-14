@@ -31,7 +31,7 @@ DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
@@ -47,7 +47,7 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "corsheaders",
     "web",
-    "api"
+    "api",
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -64,7 +64,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "corsheaders.middleware.CorsMiddleware"
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
 ROOT_URLCONF = "profcom.urls"
@@ -138,7 +138,7 @@ STATIC_URL = "static/"
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
@@ -147,8 +147,10 @@ AUTHENTICATION_BACKENDS = [
 AUTH_USER_MODEL = "web.User"
 
 UNIENV_HOST = "https://uenv-core.kpfu.ru"
-UNIENV_CLIENT_ID = 'aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8'
-UNIENV_CLIENT_SECRET = 'x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr'
+UNIENV_CLIENT_ID = "aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8"
+UNIENV_CLIENT_SECRET = "x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr"
 
 
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173", ]
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+]

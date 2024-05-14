@@ -19,13 +19,13 @@ from api.serializers import (
     UserCategoriesSerializer,
     DocumentSerializer,
     AssistanceDocumentsSerializer,
-    CategoriesDocumentsSerializer
+    CategoriesDocumentsSerializer,
 )
 
 from web.models import (
     User,
     PersonalData,
-    CategoriesNeed, 
+    CategoriesNeed,
     AssistanceTypes,
     UserCategories,
     Document,
@@ -39,9 +39,7 @@ from services.auth import *
 @api_view(["GET"])
 @permission_classes([])
 def auth_view(request):
-    return Response({
-        'unienv_url': get_authorization_start_url(request)
-    })
+    return Response({"unienv_url": get_authorization_start_url(request)})
 
 
 # def unienv_auth_callback(request):
@@ -67,9 +65,19 @@ def auth_view(request):
 @api_view(["GET"])
 @permission_classes([])
 def table_categories(request, name: str):
-    if name == 'budget':
-        return Response(TableSerializer( instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE), many=True).data)
-    return Response(TableSerializer(instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM),many=True).data)
+    if name == "budget":
+        return Response(
+            TableSerializer(
+                instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE),
+                many=True,
+            ).data
+        )
+    return Response(
+        TableSerializer(
+            instance=CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM),
+            many=True,
+        ).data
+    )
 
 
 class GeneratorView(APIView):
@@ -77,18 +85,13 @@ class GeneratorView(APIView):
         documents_queryset = Document.objects.all()
         categories_queryset = CategoriesNeed.objects.all()
         # user_categories_queryset = UserCategories.objects.filter(user=request.user)
-        serailzer_documents = DocumentSerializer(
-            instance=documents_queryset,
-            many=True
-        )
+        serailzer_documents = DocumentSerializer(instance=documents_queryset, many=True)
         serailzer_categories = CategoriesNeedSerializer(
-            instance=categories_queryset,
-            many=True
+            instance=categories_queryset, many=True
         )
         data = {
-            'categories': serailzer_categories.data,
-            'documents': serailzer_documents.data
+            "categories": serailzer_categories.data,
+            "documents": serailzer_documents.data,
         }
-        
+
         return Response(data)
-    
