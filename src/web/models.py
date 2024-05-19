@@ -18,12 +18,12 @@ class CategoriesNeed(models.Model):
         # GC = "General category", "Общая категория"
 
     role = models.CharField(choices=Select.choices, verbose_name="Роль", max_length=20)
-    name = models.CharField(verbose_name="Имя категории", max_length=256)
+    name = models.CharField(verbose_name="Имя категории", max_length=400)
     short_name = models.CharField(
-        verbose_name="Краткое название", null=True, max_length=256
+        verbose_name="Краткое название", null=True, max_length=400
     )
-    documents = models.CharField(verbose_name="Документы", null=True, max_length=256)
-    written = models.CharField(verbose_name="Писменный вид", null=True, max_length=256)
+    documents = models.CharField(verbose_name="Документы", null=True, max_length=400)
+    written = models.CharField(verbose_name="Писменный вид", null=True, max_length=400)
 
     class Meta:
         verbose_name = "Категория нуждаемости"
@@ -136,9 +136,9 @@ class AssistanceTypes(models.Model):
 
 
 class Document(models.Model):
-    name = models.CharField(verbose_name="Название", null=True, max_length=256)
+    name = models.CharField(verbose_name="Название", null=True, max_length=512)
     written_document = models.CharField(
-        verbose_name="Писменный вид документа", null=True, max_length=256
+        verbose_name="Писменный вид документа", null=True, max_length=512
     )
     is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
 

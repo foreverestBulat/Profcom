@@ -7,12 +7,9 @@ services:
       context: .
       dockerfile: deploy/python/Dockerfile
     environment:
-      POSTGRES_HOST: localhost
-      POSTGRES_DB: project-profcom
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: subuhankulov
+      - DB_HOST=profcom.database
     ports:
-      - "8000:8001"
+      - 8000:8000
     depends_on:
       - profcom.database
     restart: always
@@ -21,6 +18,7 @@ services:
     container_name: profcom.database
     image: postgres:alpine
     environment: 
+      - POSTGRES_HOST=localhost
       - POSTGRES_DB=project-profcom
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=subuhankulov
@@ -28,6 +26,7 @@ services:
       - db:/var/lib/postgresql/data
     ports:
       - 5432:5432
+
       
 volumes:
   db:

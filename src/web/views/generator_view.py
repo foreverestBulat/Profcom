@@ -24,17 +24,14 @@ from services.generator import Generator
 
 @method_decorator(authorize_redirect, name="dispatch")
 class GeneratorView(View):
-    template_name = "generator_vue.html"
-    # template_name = "generator_test_vue.html"
+    template_name = "generator.html"
 
     def get(self, request: HttpRequest):
         self.request = request
         self.cache_data = cache.get(f"data_{request.session.session_key}")
 
-        print(request.GET, "-----------------GET DOCSX")
         if "export" in request.GET:
             format_file = request.GET.get("export")
-            print(request.GET, "-----------EXPORT")
             if format_file == "DOCX":
                 print(request.GET)
                 return self._export_docx(self.cache_data)
@@ -81,7 +78,6 @@ class GeneratorView(View):
     def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode("utf-8"))
         data = json.loads(json.dumps(decoded_data))
-        print(data)
         cache_data = cache.get(f"data_{request.session.session_key}")
         if cache_data is None:
             return redirect("source")
@@ -250,28 +246,29 @@ class GeneratorView(View):
         # print(documents_choice)
         # print(requiredDocuments)
 
-        return {
-            "categories_json": serialize(
-                "json", CategoriesNeed.objects.filter(role=category_role)
-            ),
-            "required_documents": docs_assistance_type_not_choice,
-            "all_documents": all_documents_json,
-            "all_categories_documents": all_categories_documents_json,
-            "select_documents_type": docs_assistance_type_choice,
-            "groups_documents_categories": groups,
-            "saving_categories": serialize("json", selected_categories),
-        }
-
         # return {
-        #     "assistance_type": type,
-        #     "categories": CategoriesNeed.objects.filter(role=category_role),
-        #     "selected_categories": selected_categories,
-        #     "dop_documents": application_documents,
-        #     "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
-        #     "docs_assistance_types": group_docs_assistance_types,
-        #     "docs_cats": docs_cats,
-        #     "groups": groups,
+        #     "categories_json": serialize(
+        #         "json", CategoriesNeed.objects.filter(role=category_role)
+        #     ),
+        #     "required_documents": docs_assistance_type_not_choice,
         #     "all_documents": all_documents_json,
         #     "all_categories_documents": all_categories_documents_json,
-        #     "docs_assistance_type": docs_assistance_type
+        #     "select_documents_type": docs_assistance_type_choice,
+        #     "groups_documents_categories": groups,
+        #     "saving_categories": serialize("json", selected_categories),
         # }
+
+        # для версии без vue
+        return {
+            "assistance_type": type,
+            "categories": CategoriesNeed.objects.filter(role=category_role),
+            "selected_categories": selected_categories,
+            "dop_documents": application_documents,
+            "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
+            "docs_assistance_types": group_docs_assistance_types,
+            "docs_cats": docs_cats,
+            "groups": groups,
+            "all_documents": all_documents_json,
+            "all_categories_documents": all_categories_documents_json,
+            "docs_assistance_type": docs_assistance_type,
+        }

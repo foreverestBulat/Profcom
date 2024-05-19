@@ -90,11 +90,11 @@ WSGI_APPLICATION = "profcom.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("DB_NAME"),
-        "USER": os.getenv("DB_USER"),
-        "PASSWORD": os.getenv("DB_PASSWORD"),
-        "HOST": os.getenv("DB_HOST"),
-        "PORT": os.getenv("DB_PORT"),
+        "NAME": os.environ.get("DB_NAME", "project-profcom"),  # "project-profcom",
+        "USER": os.environ.get("DB_USER", "postgres"),  # "postgres",
+        "PASSWORD": os.environ.get("DB_PASSWORD", "subuhankulov"),  # "subuhankulov",
+        "HOST": os.environ.get("DB_HOST", "localhost"),  # "localhost",
+        "PORT": 5432,
     }
 }
 
