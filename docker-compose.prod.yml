@@ -11,9 +11,11 @@ services:
       - 8000
     depends_on:
       - postgres
+    restart: always
   
   postgres:
-    image: postgres:16-alphine
+    container_name: postgres
+    image: postgres:alpine
     ports:
       - 5432:5432
     environment:
@@ -22,6 +24,7 @@ services:
       POSTGRES_PASSWORD: subuhankulov
     volumes:
       - "db:/var/lib/postgresql/data"
+    restart: always
 
 volumes:
   db:

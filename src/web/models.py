@@ -17,11 +17,13 @@ class CategoriesNeed(models.Model):
         SE = "State employees", "Бюджетники"
         # GC = "General category", "Общая категория"
 
-    role = models.CharField(choices=Select.choices, verbose_name="Роль")
-    name = models.CharField(verbose_name="Имя категории")
-    short_name = models.CharField(verbose_name="Краткое название", null=True)
-    documents = models.CharField(verbose_name="Документы", null=True)
-    written = models.CharField(verbose_name="Писменный вид", null=True)
+    role = models.CharField(choices=Select.choices, verbose_name="Роль", max_length=20)
+    name = models.CharField(verbose_name="Имя категории", max_length=256)
+    short_name = models.CharField(
+        verbose_name="Краткое название", null=True, max_length=256
+    )
+    documents = models.CharField(verbose_name="Документы", null=True, max_length=256)
+    written = models.CharField(verbose_name="Писменный вид", null=True, max_length=256)
 
     class Meta:
         verbose_name = "Категория нуждаемости"
@@ -41,17 +43,25 @@ class PersonalData(models.Model):
     address_reg = models.CharField(
         max_length=256, verbose_name="Адрес регистрации", default=None, null=True
     )
-    passport_serial = models.CharField(verbose_name="Серия", default=None, null=True)
-    passport_number = models.CharField(verbose_name="Номер", default=None, null=True)
-    issue_date = models.DateField(verbose_name="Дата выдачи", default=None, null=True)
-    issue_by_whom = models.CharField(verbose_name="Кем выдан", default=None, null=True)
-    inn = models.CharField(verbose_name="ИНН", default=None, null=True)
-    snils = models.PositiveBigIntegerField(
-        verbose_name="СНИЛС", default=None, null=True
+    passport_serial = models.CharField(
+        verbose_name="Серия", default=None, null=True, max_length=4
     )
-    disability = models.CharField(verbose_name="Инвалидность", default=None, null=True)
+    passport_number = models.CharField(
+        verbose_name="Номер", default=None, null=True, max_length=6
+    )
+    issue_date = models.DateField(verbose_name="Дата выдачи", default=None, null=True)
+    issue_by_whom = models.CharField(
+        verbose_name="Кем выдан", default=None, null=True, max_length=256
+    )
+    inn = models.CharField(verbose_name="ИНН", default=None, null=True, max_length=20)
+    snils = models.PositiveBigIntegerField(
+        verbose_name="СНИЛС", default=None, null=True, max_length=20
+    )
+    disability = models.CharField(
+        verbose_name="Инвалидность", default=None, null=True, max_length=256
+    )
     details_disability = models.CharField(
-        verbose_name="Подробности инвалидности", default=None, null=True
+        verbose_name="Подробности инвалидности", default=None, null=True, max_length=512
     )
     state_provision = models.CharField(
         verbose_name="Государственное обеспечение",
@@ -60,7 +70,7 @@ class PersonalData(models.Model):
         null=True,
     )
     contact_number = models.CharField(
-        verbose_name="Контактный номер", default=None, null=True
+        verbose_name="Контактный номер", default=None, null=True, max_length=20
     )
     cours = models.IntegerField(verbose_name="Курс", default=None)
     group_number = models.CharField(verbose_name="Группа", max_length=10, default=None)
@@ -126,9 +136,9 @@ class AssistanceTypes(models.Model):
 
 
 class Document(models.Model):
-    name = models.CharField(verbose_name="Название", null=True)
+    name = models.CharField(verbose_name="Название", null=True, max_length=256)
     written_document = models.CharField(
-        verbose_name="Писменный вид документа", null=True
+        verbose_name="Писменный вид документа", null=True, max_length=256
     )
     is_choice = models.BooleanField(verbose_name="Выбирать или нет", null=True)
 
