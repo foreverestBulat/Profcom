@@ -5,13 +5,10 @@ from django.core.management.base import BaseCommand
 from web.models import CategoriesNeed, CategoriesDocuments, Document
 
 
-
-
 class Command(BaseCommand):
-    help = 'Fills in categories and documents for categories'
-    
+    help = "Fills in categories and documents for categories"
+
     def handle(self, *args, **kwargs):
-        
         values = [
             (
                 CategoriesNeed.Select.SE,
@@ -25,9 +22,9 @@ class Command(BaseCommand):
                         "copy",
                         "копия паспорта (страницы с фото и регистрацией)",
                         "копия паспорта (страницы с фото и регистрацией)",
-                        False
+                        False,
                     )
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -41,15 +38,15 @@ class Command(BaseCommand):
                         "copy",
                         "копии свидетельств о рождении детей в семье",
                         "копии свидетельств о рождении детей в семье",
-                        False
+                        False,
                     ),
                     (
                         "original",
                         "оригиналы справок с места учебы детей",
                         "оригиналы справок с места учебы детей",
-                        False
+                        False,
                     ),
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -88,9 +85,8 @@ class Command(BaseCommand):
                         "копия паспорта единственного родителя",
                         "копия паспорта единственного родителя",
                         False,
-                    ), 
-                ]
-                
+                    ),
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -129,9 +125,8 @@ class Command(BaseCommand):
                         "копия паспорта единственного родителя",
                         "копия паспорта единственного родителя",
                         False,
-                    ), 
-                ]
-                
+                    ),
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -158,8 +153,8 @@ class Command(BaseCommand):
                         "справка из ПФР",
                         "справка из ПФР",
                         True,
-                    )
-                ]
+                    ),
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -175,7 +170,7 @@ class Command(BaseCommand):
                         "документ, подтверждающий назначение государственной социальной помощи",
                         False,
                     )
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -191,7 +186,7 @@ class Command(BaseCommand):
                         "документ, подтверждающий назначение государственной социальной помощи",
                         False,
                     )
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -230,8 +225,8 @@ class Command(BaseCommand):
                     #     "копии документов об установлении опеки ребенка, оставшегося без попечения родителей, на воспитание в приемную семью",
                     #     "копии документов об установлении опеки ребенка, оставшегося без попечения родителей, на воспитание в приемную семью",
                     #     True,
-                    # ),  
-                ]
+                    # ),
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -270,8 +265,8 @@ class Command(BaseCommand):
                     #     "копии документов об установлении опеки ребенка, оставшегося без попечения родителей, на воспитание в приемную семью",
                     #     "копии документов об установлении опеки ребенка, оставшегося без попечения родителей, на воспитание в приемную семью",
                     #     True,
-                    # ),  
-                ]
+                    # ),
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -286,9 +281,9 @@ class Command(BaseCommand):
                         "копия справки ВТЭК, МСЭ об инвалидности",
                         "копия справки ВТЭК, МСЭ об инвалидности",
                         False,
-                    ) 
+                    )
                     # -----------------------------
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -303,9 +298,9 @@ class Command(BaseCommand):
                         "копия справки ВТЭК, МСЭ об инвалидности",
                         "копия справки ВТЭК, МСЭ об инвалидности",
                         False,
-                    ) 
+                    )
                     # -----------------------------
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -319,34 +314,34 @@ class Command(BaseCommand):
                         "copy",
                         "копия свидетельства о рождении обучающегося",
                         "копия свидетельства о рождении обучающегося",
-                        False
+                        False,
                     ),
                     (
                         "copy",
                         "копия свидетельства о смерти",
                         "копия свидетельства о смерти",
-                        True
+                        True,
                     ),
                     (
                         "copy",
                         "копия свидетельства о расторжении брака",
                         "копия свидетельства о расторжении брака",
-                        True
+                        True,
                     ),
                     (
                         "copy",
                         "копия справки матери-одиночки",
                         "копия справки матери-одиночки",
-                        True
+                        True,
                     ),
                     (
                         "copy",
                         "копия паспорта единственного родителя",
                         "копия паспорта единственного родителя",
-                        False
+                        False,
                     )
                     # ----------------------
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -367,8 +362,8 @@ class Command(BaseCommand):
                         "копии справки ВТЭК, МСЭ об инвалидности родителя",
                         "копии справки ВТЭК, МСЭ об инвалидности родителя",
                         False,
-                    ) # ----------------------------
-                ]
+                    ),  # ----------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -389,8 +384,8 @@ class Command(BaseCommand):
                         "копии справки ВТЭК, МСЭ об инвалидности родителя",
                         "копии справки ВТЭК, МСЭ об инвалидности родителя",
                         False,
-                    ) # ----------------------------
-                ]
+                    ),  # ----------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -418,7 +413,7 @@ class Command(BaseCommand):
                     #     "копия справки с места учебы супруги",
                     #     True,
                     # ), # ----------------------
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.SE,
@@ -457,7 +452,7 @@ class Command(BaseCommand):
                         "копия удостоверения ветерана боевых действий",
                         "удостоверения ветерана боевых действий",
                         False,
-                    ), # ------------------
+                    ),  # ------------------
                 ]
                 # "копия справки об инвалидности"
             ),
@@ -486,8 +481,8 @@ class Command(BaseCommand):
                         "копия документа, подтверждающего факт лица, пострадавшего в радиационной катастрофе",
                         "копия документа, подтверждающего факт лица, пострадавшего в радиационной катастрофе",
                         True,
-                    ) # --------------
-                ]
+                    ),  # --------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -514,8 +509,8 @@ class Command(BaseCommand):
                         "копия документа, подтверждающего факт лица, пострадавшего в радиационной катастрофе",
                         "копия документа, подтверждающего факт лица, пострадавшего в радиационной катастрофе",
                         True,
-                    ) # --------------
-                ]
+                    ),  # --------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -531,7 +526,7 @@ class Command(BaseCommand):
                         "документы, подтверждающие возникновение тяжелой жизненной ситуации",
                         False,
                     ),
-                ] # ----------------
+                ]  # ----------------
                 # "документ, подтверждающий тяжклую жизненную ситуацию"
             ),
             (
@@ -548,7 +543,7 @@ class Command(BaseCommand):
                         "документы, подтверждающие возникновение тяжелой жизненной ситуации",
                         False,
                     ),
-                ] # ----------------
+                ]  # ----------------
                 # "документ, подтверждающий тяжклую жизненную ситуацию"
             ),
             (
@@ -570,8 +565,8 @@ class Command(BaseCommand):
                         "копия удостоверения ветерана боевых действий",
                         "копия удостоверения ветерана боевых действий",
                         False,
-                    ) # --------------------
-                ]
+                    ),  # --------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -592,8 +587,8 @@ class Command(BaseCommand):
                         "справка о составе семьи",
                         "справка о составе семьи",
                         True,
-                    )   # ---------------------------
-                ]
+                    ),  # ---------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -620,8 +615,8 @@ class Command(BaseCommand):
                         "копия справки из ПФР",
                         "копия справки из ПФР",
                         True,
-                    ), # ---------------------------------
-                ]
+                    ),  # ---------------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -649,7 +644,7 @@ class Command(BaseCommand):
                     #     "оригинал справки с места учебы супруги",
                     #     False,
                     # ), # ---------------------
-                ]
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -664,8 +659,8 @@ class Command(BaseCommand):
                         "копия свидетельства о рождении ребенка",
                         "копия свидетельства о рождении ребенка",
                         False,
-                    ), # ---------------------
-                ]
+                    ),  # ---------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -710,8 +705,8 @@ class Command(BaseCommand):
                         "копия паспорта единственного родителя",
                         "копия паспорта единственного родителя",
                         False,
-                    ), # --------------------------
-                ]
+                    ),  # --------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -732,8 +727,8 @@ class Command(BaseCommand):
                         "копия документа, подтверждающего родственные отношения",
                         "копия документа, подтверждающего родственные отношения",
                         False,
-                    ), # ---------------------------
-                ]
+                    ),  # ---------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -748,8 +743,8 @@ class Command(BaseCommand):
                         "копии медицинских документов",
                         "копии медицинских документов",
                         False,
-                    ), # ---------------------
-                ]
+                    ),  # ---------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -764,8 +759,8 @@ class Command(BaseCommand):
                         "копия справки из государственных органов",
                         "копия справки из государственных органов",
                         False,
-                    ), # ---------------------------------
-                ]
+                    ),  # ---------------------------------
+                ],
             ),
             (
                 CategoriesNeed.Select.UM,
@@ -787,14 +782,20 @@ class Command(BaseCommand):
                         "справка с места жительства родителей иногороднего студента",
                         False,
                     ),
-                ]
+                ],
             ),
         ]
 
         CategoriesNeed.objects.all().delete()
         CategoriesDocuments.objects.all().delete()
         for item in values:
-            category = CategoriesNeed.objects.create(role=item[0], name=item[1], documents=item[2], short_name=item[3], written=item[4])
+            category = CategoriesNeed.objects.create(
+                role=item[0],
+                name=item[1],
+                documents=item[2],
+                short_name=item[3],
+                written=item[4],
+            )
             for document in item[5]:
                 # if document[0] == 'copy':
                 #     role = Document.Select.COPY
@@ -804,15 +805,15 @@ class Command(BaseCommand):
                 #     role = Document.Select.CERT
                 # else:
                 #     role = Document.Select.DOCT
-                
+
                 CategoriesDocuments.objects.create(
                     category=category,
                     document=Document.objects.create(
                         name=str.capitalize(document[1]),
                         # role=role,
                         is_choice=document[3],
-                        written_document=document[2]
-                    )
+                        written_document=document[2],
+                    ),
                 )
 
         print("The category table is filled in!")

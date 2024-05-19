@@ -6,31 +6,20 @@ from web.models import (
 
 
 def table_need_categories_state_employees_view(request):
-    categories = CategoriesNeed.objects.filter(
-        role=CategoriesNeed.Select.SE
-    )
+    categories = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.SE)
     if request.method == "GET":
         return render(
             request,
-            'web/table_need.html',
-            {
-                'table_name': 'Бюджетники',
-                'categories': categories
-            }
+            "web/table_need.html",
+            {"table_name": "Бюджетники", "categories": categories},
         )
 
 
 def table_need_categories_union_members_view(request):
-    categories = CategoriesNeed.objects.filter(
-        role=CategoriesNeed.Select.UM
-    )
+    categories = CategoriesNeed.objects.filter(role=CategoriesNeed.Select.UM)
     if request.method == "GET":
         return render(
             request,
-            'web/table_need.html',
-            {
-                'table_name': 'Члены профсоюза',
-                'categories': categories
-            }
+            "web/table_need.html",
+            {"table_name": "Члены профсоюза", "categories": categories},
         )
-        

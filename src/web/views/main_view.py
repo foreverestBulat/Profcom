@@ -9,6 +9,8 @@ def main_view(request: HttpRequest):
         request.session.create()
         request.session.set_expiry(86400)
     request.session.create()
-    return render(request, 'web/auth.html', {
-        "unienv_auth_link": get_authorization_start_url(request)
-    })
+    return render(
+        request,
+        "web/auth.html",
+        {"unienv_auth_link": get_authorization_start_url(request)},
+    )

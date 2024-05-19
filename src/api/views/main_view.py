@@ -3,6 +3,7 @@ from rest_framework.mixins import ListModelMixin, CreateModelMixin
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet, GenericViewSet
 from drf_yasg.utils import swagger_auto_schema
+
 # from django_filters import rest_framework as filters
 
 from api.serializers import (
@@ -13,13 +14,13 @@ from api.serializers import (
     UserCategoriesSerializer,
     DocumentSerializer,
     AssistanceDocumentsSerializer,
-    CategoriesDocumentsSerializer
+    CategoriesDocumentsSerializer,
 )
 
 from web.models import (
     User,
     PersonalData,
-    CategoriesNeed, 
+    CategoriesNeed,
     AssistanceTypes,
     UserCategories,
     Document,
