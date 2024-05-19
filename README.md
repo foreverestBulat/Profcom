@@ -45,3 +45,5 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 ## Docker:
 - `docker build -t profcom -f deploy/python/Dockerfile .` - контейнеризация
 - `docker run -p 8000:8000 -ti profcom:latest` - запуск контейнера
+- `docker-compose build` - билдинг контейнеров
+- `docker-compose up -d` - запуск контейнеров проекта
