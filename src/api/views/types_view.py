@@ -1,13 +1,13 @@
 from django.shortcuts import render
 
-from web.decorators import redirect_to_source
+from web.decorators import authorize_redirect
 
 from web.models import (
     AssistanceTypes,
 )
 
 
-@redirect_to_source
+@authorize_redirect
 def choose_type_view(request):
     assistances = AssistanceTypes.objects.filter(source="U")
     type = None

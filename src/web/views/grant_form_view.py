@@ -2,14 +2,14 @@ from django.core.cache import cache
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 
-from web.decorators import redirect_to_source
+from web.decorators import authorize_redirect
 
 from web.forms import (
     UnionGrantApplicationForm,
 )
 
 
-@redirect_to_source
+@authorize_redirect
 def union_grant_view(request: HttpRequest, id):
     if id is None:
         return redirect("source")

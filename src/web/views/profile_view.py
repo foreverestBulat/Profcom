@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 
-from web.decorators import redirect_to_source
+from web.decorators import authorize_redirect
 
 from web.forms import ProfileForm
 
@@ -9,26 +9,26 @@ from web.models import (
 )
 
 
-@redirect_to_source
+@authorize_redirect
 def profile_view(request):
     return render(request, "web/primary.html")
 
 
-@redirect_to_source
+@authorize_redirect
 def primary_view(request):
     user = request.user
     personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
     return render(request, "web/primary.html", {"personaldata": personal_data})
 
 
-@redirect_to_source
+@authorize_redirect
 def additional_view(request):
     user = request.user
     personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
     return render(request, "web/additional.html", {"personaldata": personal_data})
 
 
-@redirect_to_source
+@authorize_redirect
 def edit_data_view(request):
     form = ProfileForm()
     personal_data = get_object_or_404(PersonalData, id=request.user.personal_data_id)

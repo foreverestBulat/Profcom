@@ -1,9 +1,13 @@
 {%extends 'web/base_e.html' %}
+{% load static %}
 {% block content %}
 
-<div class="container">    
+<div class="container">
+    <div id="generator" class="d-flex justify-content-center mt-5">
+        <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+        </div>
+    </div>
     
-    <div id="generator">Загрузка...</div>
     {% csrf_token %}
     <script>
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
@@ -16,8 +20,8 @@
     </script>
     
     {% load static %}
-    <script src={% static "web/web-app-2/assets/index.js" %}></script>
-    <link href={% static "web/web-app-2/assets/index.css" %} rel="stylesheet">
+    <script src={% static "web/web-app/assets/index.js" %}></script>
+    <link href={% static "web/web-app/assets/index.css" %} rel="stylesheet">
 </div>
 
 {% endblock %}

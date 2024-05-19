@@ -8,7 +8,7 @@ from django.core.serializers import serialize
 from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect
 
-from web.decorators import redirect_to_source
+from web.decorators import authorize_redirect
 
 from web.models import (
     CategoriesNeed,
@@ -22,7 +22,7 @@ from web.models import (
 from services.generator import Generator
 
 
-@method_decorator(redirect_to_source, name="dispatch")
+@method_decorator(authorize_redirect, name="dispatch")
 class GeneratorView(View):
     template_name = "generator_2.html"
 

@@ -4,8 +4,14 @@
 <script>
     const docs = {{ all_documents | safe }}
     const docsCategories = {{ all_categories_documents | safe }}
+    const docsAssistanceType = {{ docs_assistance_type | safe }}
 
-    function addItemToSelection(name, documents, value) {
+    let answer = {
+        idCategory: null,
+        docs: []
+    }
+
+    function addCategory(name, documents, value){
         let selectedItems = document.querySelector('.selectedCategories');
         let existingItem = selectedItems.querySelector(`tr[value="${value}"]`);
 
@@ -20,7 +26,7 @@
             td2.textContent = documents;
 
             let button = document.createElement('button')
-            button.setAttribute('onClick', `deleteItemToSelected(${value})`)
+            button.setAttribute('onClick', `deleteCategory(${value})`)
             button.setAttribute('class', 'btn btn-danger btn-lg')
             button.textContent = 'Удалить'
 
@@ -32,127 +38,248 @@
             tr.appendChild(td3)
 
             selectedItems.appendChild(tr);
-            console.log(value)
-            sendAnswer('POST', '/generator_form/add_category/', value)
-
-            // sadfffffffffffffffffffff
-
-            let selectedCategories = document.querySelector('.selected-documents-categories')
-            let divDocSelectCategories = document.querySelector('.documents-categories-select')
-            console.log('---------------------------------DIV')
-            console.log(divDocSelectCategories)
-            
-            let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == value)
-            console.log(docsAdd[0])
-            
-            i = 0
-            let ul = document.createElement('ul')
-            ul.setAttribute('class', `list-group m-4 documents-categories-${divDocSelectCategories.children.length}`)
-            ul.setAttribute('value', divDocSelectCategories.children.length)
-            // list-group m-4 documents-categories-{{ forloop.counter }}
-            while (docsAdd.length > i){
-                let li = document.createElement('li')
-                li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between document-category')
-                console.log('-------------------------------------')
-                // console.log(docsAdd[i].fields.document)
-                // console.log(docsAdd[i].fields.category)
-                let docOne = docs.filter((doc) => doc.pk == docsAdd[i].fields.document)[0]
-
-                li.textContent = docOne.fields.writing_document
-                if (docOne.fields.is_choice){
-                    console.log(true)
-                    a = document.createElement('a')
-                    a.setAttribute('class', 'btn btn-primary')
-                    // {{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}'
-                    a.setAttribute('onClick', `selectDocument(${docOne.pk}, ${divDocSelectCategories.children.length}, "${docOne.fields.writing_document}")`)
-                    a.textContent = 'Выбрать'
-                    li.appendChild(a)
-                    console.log(li)
-                    ul.appendChild(li)
-                }
-                else{
-                    console.log(false)
-                    console.log(li)
-                    selectedCategories.append(li)
-                }
-                
-                i++
-            }
-            if (ul.children.length > 0){
-                divDocSelectCategories.append(ul)
-            }
-
+            addDocuments(value)
+            answer.idCategory = value
+            sendAnswer('POST', '/generator_form/add_category/', answer)
 
         }
     }
 
-    function deleteItemToSelected(value){
+    function addDocuments(idCategory){
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        let selectDocsCats = document.querySelector('.select-documents-categories')
+
+        let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == idCategory)
+        let ul = document.createElement('ul')
+        ul.setAttribute('class', `list-group m-4 documents-categories-${idCategory}`)
+        ul.setAttribute('value', idCategory)
+        i = 0
+        while (docsAdd.length > i){
+            let li = document.createElement('li')
+            li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between document-category')
+            fields = docsAdd[i].fields
+            let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
+            li.setAttribute('value', fields.category)
+            li.setAttribute('data', docOne.pk)
+            li.textContent = docOne.fields.name
+            if (docOne.fields.is_choice){
+                let a = document.createElement('a')
+                a.setAttribute('class', 'btn btn-primary')
+                a.setAttribute('onClick', `selectDocument(${docOne.pk}, ${idCategory})`)
+                a.textContent = 'Выбрать'
+                li.appendChild(a)
+                ul.appendChild(li)
+            } else {
+                selectedDocsCats.append(li)
+            }
+            i++
+        }
+        if (ul.children.length > 0){
+            selectDocsCats.append(ul)
+        }
+        answer.docs = getDataDocuments()
+    }
+
+    function deleteCategory(value){
         let selectedItems = document.querySelector('.selectedCategories');
         let element = document.querySelector(`.selectedCategories tr[value="${value}"]`);
 
         if (element) {
             selectedItems.removeChild(element);
-            sendAnswer('DELETE', '/generator_form/delete_category/', value)
+            deleteDocuments(value)
+            answer.idCategory = value
+            sendAnswer('DELETE', '/generator_form/delete_category/', answer)
         }
     }
 
-    function deleteDocument(value){
-        let selectedList = document.querySelector('.selected-documents-categories')
-        let element = document.querySelector(`.selected-documents-categories li[value="${value}"]`)
+    function deleteDocuments(idCategory){
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        let selectDocsCats = document.querySelector('.select-documents-categories')
+        let childsToSelected = selectedDocsCats.querySelectorAll(`[value="${idCategory}"]`)
+        let childsToSelect = selectDocsCats.querySelectorAll(`ul[value="${idCategory}"]`)
 
-        if (element){
-            selectedList.removeChild(element)
-            sendAnswer("DELETE", "/generator_form/delete_document/", value)
+        childsToSelected.forEach(child => {
+            selectedDocsCats.removeChild(child);
+        })
 
-            let list = document.querySelector('.documents-categories')
+        childsToSelect.forEach(child => {
+            selectDocsCats.removeChild(child);
+        })
+        answer.docs = getDataDocuments()
+    }
+    
+    function selectDocumentToAssistanceType(idDoc){
+        let selectDocsCats = document.querySelector('.documents-assistance-types')
+        while (selectDocsCats.firstChild) {
+            selectDocsCats.removeChild(selectDocsCats.firstChild)
         }
+        
+        let docOne = docs.filter((doc) => doc.pk == idDoc)[0]
+
+        let li = document.createElement('li')
+        li.setAttribute('data', docOne.pk)
+        li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-assistance-type`)
+        li.textContent = docOne.fields.name
+        let a = document.createElement('a')
+        a.setAttribute('onClick', `cancelDocumentAssistanceType()`)
+        a.setAttribute('class', 'btn btn-danger')
+        a.textContent = 'Удалить'
+        li.appendChild(a)
+
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        selectedDocsCats.append(li)
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
     }
 
-    function selectDocument(value, number_list, text){
-        let list = document.querySelector(`.documents-categories-${number_list}`)
-        let element = document.querySelector(`.documents-categories-${number_list} li[value="${value}"]`)
-        if (element){
-            list.removeChild(element)
-            if (list.children.length == 1){
-                list.remove()
-                // location.reload()
+    function cancelDocumentAssistanceType(){
+        let selectDocsAType = document.querySelector('.documents-assistance-types')
+        let docAType = document.querySelector('.document-assistance-type')
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        selectedDocsCats.removeChild(docAType)
+
+        docsAssistanceType.forEach((docAType) => {
+            docOne = docs.filter((doc) => doc.pk == docAType.fields.document)[0]
+            if (docOne.fields.is_choice){
+                let li = document.createElement('li')
+                li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-assistance-type`)
+                li.setAttribute('data', docOne.pk)
+                li.textContent = docOne.fields.name
+                let a = document.createElement('a')
+                a.setAttribute('class', 'btn btn-primary')
+                a.setAttribute('onClick', `selectDocumentToAssistanceType(${docOne.pk})`)
+                a.textContent = 'Выбрать'
+                li.appendChild(a)
+                selectDocsAType.append(li)
             }
-            sendAnswer('POST', '/generator_form/select_document/', value)
-            let selectedList = document.querySelector('.selected-documents-categories')
+        })
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+    }
+    
+
+    function selectDocument(idDoc, categoryList){
+        let selectDocsCats = document.querySelector('.select-documents-categories')
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        let ul = selectDocsCats.querySelector(`[value="${categoryList}"]`)
+        let docOne = docs.filter((doc) => doc.pk == idDoc)[0]
+        
+        let li = document.createElement('li')
+        li.setAttribute('value', categoryList)
+        li.setAttribute('data', docOne.pk)
+        li.setAttribute('class', `list-group-item align-items-center d-flex justify-content-between document-category document-category-${categoryList}`)
+        li.textContent = docOne.fields.name
+        let a = document.createElement('a')
+        a.setAttribute('onClick', `cancelDocument(${categoryList})`)
+        a.setAttribute('class', 'btn btn-danger')
+        a.textContent = 'Удалить'
+        li.appendChild(a)
+        selectedDocsCats.append(li)
+        selectDocsCats.removeChild(ul)
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+    }
+
+    function cancelDocument(idCategory){
+        let selectedDocsCats = document.querySelector('.selected-documents-categories')
+        let li = selectedDocsCats.querySelector(`.document-category-${idCategory}`)
+        selectedDocsCats.removeChild(li)
+        sendAnswer('POST', '/generator_form/edit_documents/', getDataDocuments())
+        let docsAdd = docsCategories.filter((docCategory) => docCategory.fields.category == idCategory)
+        let ul = document.createElement('ul')
+        ul.setAttribute('class', `list-group m-4 documents-categories-${idCategory}`)
+        ul.setAttribute('value', idCategory)
+        i = 0
+        while (docsAdd.length > i){
             let li = document.createElement('li')
-            li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between')
-            li.setAttribute('value', value)
-            // let a = document.createElement('a')
-            // a.setAttribute('class', 'btn btn-danger')
-            // a.setAttribute('onClick', `deleteDocument(${value})`)
-            // a.textContent = 'Удалить'
-            li.textContent = text
-            // li.appendChild(a)
-            selectedList.appendChild(li)
+            li.setAttribute('class', 'list-group-item align-items-center d-flex justify-content-between document-category')
+            fields = docsAdd[i].fields
+            let docOne = docs.filter((doc) => doc.pk == fields.document)[0]
+            li.setAttribute('value', fields.category)
+            li.setAttribute('data', docOne.pk)
+            li.textContent = docOne.fields.name
+            if (docOne.fields.is_choice){
+                let a = document.createElement('a')
+                a.setAttribute('class', 'btn btn-primary')
+                a.setAttribute('onClick', `selectDocument(${docOne.pk}, ${idCategory})`)
+                a.textContent = 'Выбрать'
+                li.appendChild(a)
+                ul.appendChild(li)
+            }
+            i++
+        }
+
+        if (ul.children.length > 0){
+            let selectDocsCats = document.querySelector('.select-documents-categories')
+            selectDocsCats.append(ul)
         }
     }
 
-    function sendAnswer(method, name_url, value){
-        const trElements = document.querySelectorAll('.selectedCategories tr');
+    function sendAnswer(method, url, data){
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         $.ajax({
             type: method,
-            url: name_url,
+            url: url,
             headers: {
                 'X-CSRFToken': csrftoken
             },
             data: {
-                'data': value,
+                'data': data,
                 'csrfmiddlewaretoken': csrftoken
             }
         });
-    }    
+    }
+
+    function getDataDocuments(){
+        let selectedDocuments = document.querySelector('.selected-documents-categories')
+        let documents = selectedDocuments.querySelectorAll('li')
+        data = []
+        documents.forEach(doc => {
+            data.push(doc.getAttribute('data'))
+        })
+        return data
+    }
+
+    function isAllowed(){
+        let selectedCats = document.querySelector('.selectedCategories')
+        let selectDocs = document.querySelector('.select-documents-categories')
+        let groupDocs = selectDocs.querySelectorAll('ul')
+
+        let errorDiv = document.querySelector('.errors')
+
+        while (errorDiv.firstChild) {
+            console.log(errorDiv.firstChild)
+            errorDiv.removeChild(errorDiv.firstChild)
+        }
+
+        let error = document.createElement('div')
+        error.setAttribute('class', 'alert alert-danger')
+
+        let ul = document.createElement('ul')
+        let liCats = document.createElement('li')
+        if (selectedCats.childElementCount <= 0){
+            liCats.textContent = 'Выберите хотя бы одну категорию'
+            ul.appendChild(liCats)
+        }
+        liDocs = document.createElement('li')
+        groupDocs.forEach(group => {
+            if (group.childElementCount > 0){
+                liDocs.textContent = 'Выберите документы'
+                ul.appendChild(liDocs)
+            }
+        })
+
+        if (ul.childElementCount > 0){
+            error.appendChild(ul)
+            errorDiv.appendChild(error)
+            return false
+        }
+        
+        return true
+    }
 </script>
 
 <div class="container">
-
+    {% csrf_token %}
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
-        <h1 class="text-center">Генератор</h1>
+        <h1 class="text-center">Генерация заявления</h1>
 
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle btn-lg m-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -161,15 +288,11 @@
             <ul class="dropdown-menu">
                 {% for category in categories %}
                 <li>
-                    <a class="dropdown-item" onClick="addItemToSelection('{{ category.name }}', '{{ category.documents }}',{{ category.id }})">{{ category.short_name }}</a>
+                    <a class="dropdown-item" onClick="addCategory('{{ category.name }}', '{{ category.documents }}',{{ category.id }})">{{ category.short_name }}</a>
                 </li>
                 {% endfor %}
             </ul>
         </div>
-
-        <p class="lead">
-            Выберите ваши категории и скачайте заявление
-        </p>
 
         <table class="table table-hover">
             <thead>
@@ -188,7 +311,7 @@
                             {{ category.documents }}
                         </td>
                         <td>
-                            <a onClick="deleteItemToSelected({{ category.id }})" class="btn btn-danger btn-lg align-items-middle">
+                            <a onClick="deleteCategory({{ category.id }})" class="btn btn-danger btn-lg align-items-middle">
                                 Удалить
                             </a>
                         </td>
@@ -197,44 +320,66 @@
             </tbody>
         </table>
 
-        {% if dop_documents != None %}
         <h2 class="text-center">Приложение:</h2>
         <ul class="list-group m-4 selected-documents-categories">
             {% for document in dop_documents %}
-                <li class="list-group-item">
-                    {{ document.writing_document }} - {{ document.id }}
+                <li class="list-group-item" data="{{ document.id }}">
+                    {{ document.name }}
+                </li>
+            {% endfor %}
+            {% for doc_cat in docs_cats %}
+                <li class="list-group-item" data="{{ doc_cat.document.id }}" value="{{ doc_cat.category.id }}">
+                    {{ doc_cat.document.name }}
                 </li>
             {% endfor %}
         </ul>
-        {% endif %}
 
         <h2 class="text-center">Выберите документы:</h2>
-        <div class="documents-categories-select">
-        {% for group in groups_select_documents %}
-            <ul value="{{ forloop.counter }}" class="list-group m-4 documents-categories-{{ forloop.counter }}">
-                {% for document in group %}
-                    <li value="{{ document.id }}" class="list-group-item align-items-center d-flex justify-content-between document-category">
-                        {{ document.writing_document }} - {{ document.id }}
-                        <a onClick="selectDocument({{ document.id }}, {{ forloop.parentloop.counter }}, '{{ document.writing_document }}')" class="btn btn-primary align-right">Выбрать</a>
+        <div class="select-documents-categories">
+            <ul class="list-group m-4 documents-assistance-types">
+                {% comment %} {% if docs_assistance_types_is_exist %} {% endcomment %}
+                    {% for document in docs_assistance_types %}
+                    <li class="list-group-item align-items-center d-flex justify-content-between document-category" data="{{ document.id }}">
+                        {{ document.name }}
+                        <a onClick="selectDocumentToAssistanceType({{ document.id }})" class="btn btn-primary align-right">Выбрать</a>
+                    </li>
+                    {% endfor %}
+                {% comment %} {% endif %} {% endcomment %}
+            </ul>
+            {% for group in groups %}
+            <ul class="list-group m-4 documents-categories-{{ group.0.category.id }}" value="{{ group.0.category.id }}">
+                {% for doc in group %}
+                    <li class="list-group-item align-items-center d-flex justify-content-between document-category" data="{{ doc.document.id }}">
+                        {{ doc.document.name }}
+                        <a onClick="selectDocument({{ doc.document.id }}, {{ doc.category.id }})" class="btn btn-primary align-right">Выбрать</a>
                     </li>
                 {% endfor %}
             </ul>
             {% endfor %}
         </div>
 
-        <p class="lead text-muted m-4">
-            Скачайте файл, распечатайте и отнесите заявление в Профбюро вашего института
-        </p>
+        <div class="d-flex justify-content-around">
+            <form action="{% url "export" %}" method="export" onsubmit="return isAllowed()">
+                <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+            </form>
 
-        {% csrf_token %}
-        <form action="{% url "export_docx" %}" method="export">
-            <button type="submit" name="export" value="export" class="btn btn-primary btn-lg m-4">Скачать</button>
-        </form>
+            <form action="{% url "export" %}" method="export" onsubmit="return isAllowed()">
+                <button type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
+            </form>
+        </div>
 
-        <p class="lead text-muted m-3">
-            <b>Предупреждение:</b> Скачайте файл, в течение 10 минут, иначе придется заново сгенерировать файл
-        </p>
+        <div class="errors">
+        </div>
     </div>
 
+    {% comment %} <div id="generator">
+        
+    </div>
+
+    {% load static %}
+    <script src="{% static "web/web-app/assets/index.js" %}"></script>
+    <link href="{% static "web/web-app/assets/index.css" %}" rel="stylesheet"> {% endcomment %}
+
 </div>
+
 {% endblock %}

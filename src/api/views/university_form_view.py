@@ -5,7 +5,7 @@ import docxtpl
 import time
 import datetime
 
-from web.decorators import redirect_to_source
+from web.decorators import authorize_redirect
 
 from web.forms import (
     UniversityForm,
@@ -16,7 +16,7 @@ from web.models import (
 )
 
 
-@redirect_to_source
+@authorize_redirect
 def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect("source")

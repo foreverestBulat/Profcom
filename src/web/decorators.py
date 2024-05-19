@@ -4,11 +4,11 @@ from django.http import HttpRequest
 from functools import wraps
 
 
-def redirect_to_source(view_func):
+def authorize_redirect(view_func):
     @wraps(view_func)
     def wrapper(request: HttpRequest, *args, **kwargs):
         if request.user.is_anonymous:
-            return redirect("source")
+            return redirect("main")
         return view_func(request, *args, **kwargs)
 
     return wrapper
