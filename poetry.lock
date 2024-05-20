@@ -363,6 +363,17 @@ coreapi = ["coreapi (>=2.3.3)", "coreschema (>=0.0.4)"]
 validation = ["swagger-spec-validator (>=2.1.0)"]
 
 [[package]]
+name = "flup"
+version = "1.0.3"
+description = "Random assortment of WSGI servers (py3)"
+optional = false
+python-versions = "*"
+files = [
+    {file = "flup-1.0.3-py3-none-any.whl", hash = "sha256:ca9fd78e1cc0431da1236f73fafd1c01db684675b4d369460d5f5c62e6f0b8d6"},
+    {file = "flup-1.0.3.tar.gz", hash = "sha256:5eb09f26eb0751f8380d8ac43d1dfb20e1d42eca0fa45ea9289fa532a79cd159"},
+]
+
+[[package]]
 name = "idna"
 version = "3.7"
 description = "Internationalized Domain Names in Applications (IDNA)"
@@ -1234,4 +1245,4 @@ zstd = ["zstandard (>=0.18.0)"]
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
-content-hash = "659093e10e259ef5e67c8641b9f30bccd20b6c0148dd518b218f12f5e32787f2"
+content-hash = "0e887e712d950cd01fbdee5901a0c14022f4f7be965c4799e34a2c2758d543b3"

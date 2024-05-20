@@ -12,6 +12,8 @@ services:
       - 8000:8000
     depends_on:
       - profcom.database
+    volumes:
+      - static:/app/static
     restart: always
 
   profcom.database:
@@ -27,7 +29,19 @@ services:
     ports:
       - 5432:5432
 
-      
+  profcom.nginx:
+    container_name: profcom.nginx
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    ports:
+      - 7777:4444
+    volumes:
+      - static:/app/static
+    depends_on:
+      - profcom.web
+
 volumes:
   db:
+  static:
 
