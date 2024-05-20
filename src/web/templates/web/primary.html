@@ -1,8 +1,19 @@
 {%extends 'web/profile.html' %}
 {% block content %}
 {{ block.super }}
+
 <div class="row justify-content-md-center">
 <div class="table-need" style="width: 50rem;">
+    <script>
+        const primaryData = {{ primary_data | safe }};
+    </script>
+    <div id="profile">
+        Загрузка...
+        {% load static %}
+        <script src="{% static "web/web-app/assets/index.js" %}"></script>
+        <link href="{% static "web/web-app/assets/index.css" %}" rel="stylesheet">
+    </div>
+
     <table class="table table-hover table-bordered mt-5">
         <tbody class="table-group-divider" style="border-top-color:#0069d9">
             <tr>

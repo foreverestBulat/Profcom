@@ -31,7 +31,7 @@ urlpatterns = [
     ),
     # profile
     path("profile/", profile_view, name="profile"),
-    path("profile/primary/", primary_view, name="primary"),
+    path("profile/primary/", PrimaryView.as_view(), name="get"),
     path("profile/additional/", additional_view, name="additional"),
     path("profile/additional/edit/", edit_data_view, name="edit_view"),
     # university view

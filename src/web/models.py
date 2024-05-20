@@ -79,6 +79,9 @@ class PersonalData(models.Model):
         blank=True,
     )
 
+    # def get_model_fields(self):
+    #     return self._meta.fields
+
     class Meta:
         verbose_name = "Персональные данные"
         verbose_name_plural = "Персональные данные"
