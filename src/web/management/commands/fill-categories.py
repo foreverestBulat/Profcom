@@ -786,10 +786,10 @@ class Command(BaseCommand):
             ),
         ]
 
-        CategoriesNeed.objects.all().delete()
-        CategoriesDocuments.objects.all().delete()
+        # CategoriesNeed.objects.all().delete()
+        # CategoriesDocuments.objects.all().delete()
         for item in values:
-            category = CategoriesNeed.objects.create(
+            category, created = CategoriesNeed.objects.get_or_create(
                 role=item[0],
                 name=item[1],
                 documents=item[2],
@@ -805,15 +805,14 @@ class Command(BaseCommand):
                 #     role = Document.Select.CERT
                 # else:
                 #     role = Document.Select.DOCT
-
-                CategoriesDocuments.objects.create(
-                    category=category,
-                    document=Document.objects.create(
-                        name=str.capitalize(document[1]),
-                        # role=role,
-                        is_choice=document[3],
-                        written_document=document[2],
-                    ),
+                cat_document, created = Document.objects.get_or_create(
+                    name=str.capitalize(document[1]),
+                    # role=role,
+                    is_choice=document[3],
+                    written_document=document[2],
+                )
+                CategoriesDocuments.objects.get_or_create(
+                    category=category, document=cat_document
                 )
 
         print("The category table is filled in!")

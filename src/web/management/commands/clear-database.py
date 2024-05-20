@@ -5,11 +5,13 @@ from web.models import *
 
 class Command(BaseCommand):
     def handle(self, *args, **kwargs):
-        # CategoriesNeed
-        # PersonalData
-        # User
-        # AssistanceTypes
-        # Document
-        # AssistanceDocuments
+        CategoriesNeed.objects.all().delete()
+        PersonalData.objects.all().delete()
+        User.objects.all().delete()
+        AssistanceTypes.objects.all().delete()
+        Document.objects.all().delete()
+        AssistanceDocuments.objects.all().delete()
+        CategoriesDocuments.objects.all().delete()
+        UserCategories.objects.all().delete()
 
-        print("Test Finished")
+        print("Database cleared")
