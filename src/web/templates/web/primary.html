@@ -13,35 +13,6 @@
         <script src="{% static "web/web-app/assets/index.js" %}"></script>
         <link href="{% static "web/web-app/assets/index.css" %}" rel="stylesheet">
     </div>
-
-    <table class="table table-hover table-bordered mt-5">
-        <tbody class="table-group-divider" style="border-top-color:#0069d9">
-            <tr>
-                <th scope="row">ФИО</th>
-                <td>
-                    {{ personaldata.surname }} {{ personaldata.name }} {{ personaldata.middle_name }}
-                </td>
-            </tr>
-            <tr>
-                <th scope="row">Институт</th>
-                <td>
-                    ИТИС
-                </td>
-            </tr>
-            <tr>
-                <th scope="row">Курс</th>
-                <td>
-                    {{ personaldata.cours }}
-                </td>
-            </tr>
-            <tr>
-                <th scope="row">Группа</th>
-                <td>
-                    {{ personaldata.group_number }}
-                </td>
-            </tr>
-        </tbody>
-    </table>
 </div>
 </div>
 {% endblock %}
