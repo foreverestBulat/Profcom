@@ -18,7 +18,7 @@
 
 <script>
     export default {
-        props: ['selectedCategories', 'selectedDocuments', 'selectedDocumentsWithHandler', 'selectDocumentsCategories'],
+        props: ['selectedCategories', 'selectedDocuments', 'selectedDocumentsWithHandler', 'selectDocumentsCategories', 'selectDocumentsTypeDefault'],
         data () {
             return {
                 errors: []
@@ -33,7 +33,7 @@
                     }
                 })
                 
-                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0) && items.length == 0) {
+                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0 || this.selectDocumentsTypeDefault.length > 0) && items.length == 0) {
                     errors = [];
                 } else {
                     event.preventDefault();

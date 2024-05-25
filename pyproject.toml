@@ -22,6 +22,7 @@ flup = "^1.0.3"
 gunicorn = "^22.0.0"
 uwsgi = "^2.0.25.1"
 psycopg2 = "^2.9.9"
+ooo-dev-tools = "^0.44.2"
 
 
 [build-system]

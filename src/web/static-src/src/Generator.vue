@@ -26,7 +26,8 @@
             :selectedCategories="selectedCategories" 
             :selectedDocuments="selectedDocuments" 
             :selectDocumentsCategories="selectDocumentsCategories"
-            :selectedDocumentsWithHandler="selectedDocumentsWithHandler"/>
+            :selectedDocumentsWithHandler="selectedDocumentsWithHandler"
+            :selectDocumentsTypeDefault="selectDocumentsTypeDefault"/>
     </div>
 </template>
 
@@ -47,7 +48,9 @@
             };
         },
         mounted() {
-            // добавление сохранненых категорий в бд
+            // console.log(this.selectedDocuments);
+            // console.log(this.selectDocumentsTypeDefault);
+            // console.log('asdasdasd_--------------------');
             this.selectedCategories = savingCategories;
             let pks = this.categoriesDocuments.filter((item) => savingCategories.map(item => item.pk).includes(item.fields.category)).map(item => item.fields.document);
             let addDocuments = this.allDocuments.filter((doc) => pks.includes(doc.pk));

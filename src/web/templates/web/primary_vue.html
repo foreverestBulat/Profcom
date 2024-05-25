@@ -1,0 +1,20 @@
+{%extends 'web/profile.html' %}
+{% block content %}
+{{ block.super }}
+
+<div class="row justify-content-md-center">
+    <div class="table-need" style="width: 50rem;">
+        <div id="profile">
+            Загрузка...
+        </div>
+        
+        <script>
+            const primaryData = {{ primary_data | safe }};
+        </script>
+        
+        {% load static %}
+        <script src="{% static "web/web-app/assets/index.js" %}"></script>
+        <link href="{% static "web/web-app/assets/index.css" %}" rel="stylesheet">
+    </div>
+</div>
+{% endblock %}

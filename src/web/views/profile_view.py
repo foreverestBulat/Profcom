@@ -1,5 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.core.serializers import serialize
+from django.forms.models import model_to_dict
+from django.utils.decorators import method_decorator
+from django.views import View
+from django.http import HttpRequest
+from django.http import HttpResponse
 
+import json
+from datetime import date
 from web.decorators import authorize_redirect
 
 from web.forms import ProfileForm
@@ -14,11 +22,34 @@ def profile_view(request):
     return render(request, "web/primary.html")
 
 
-@authorize_redirect
-def primary_view(request):
-    user = request.user
-    personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
-    return render(request, "web/primary.html", {"personaldata": personal_data})
+def default_serializer(obj):
+    if isinstance(obj, date):
+        return obj.isoformat()
+
+@method_decorator(authorize_redirect, name="dispatch")
+class PrimaryView(View):
+    template_name = "primary_vue.html"
+
+    def get(self, request: HttpRequest):
+        self.request = request
+        if (request.GET):
+            print("get request")
+        return render(
+            request=request,
+            template_name=f"web/{self.template_name}",
+            context=self.get_context_data(request),
+        )
+
+
+
+    def get_context_data(self, request):
+        user = request.user
+        personal_data = get_object_or_404(PersonalData, id=user.personal_data_id)
+        primary_data = model_to_dict(personal_data)
+
+        return {
+            "primary_data": json.dumps(primary_data, default=default_serializer),
+        }
 
 
 @authorize_redirect

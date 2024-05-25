@@ -2,6 +2,8 @@ from django.http import HttpResponse
 
 from docx2pdf import convert
 from docxtpl import DocxTemplate
+# import aspose
+import subprocess
 
 import platform
 import os
@@ -117,17 +119,21 @@ class Generator:
         if format == "docx":
             self.doc.save(response)
         else:
-            temp_docx = tempfile.TemporaryFile(suffix=".docx", delete=False)
-            temp_pdf = tempfile.TemporaryFile(suffix=".pdf", delete=False)
+            temp_docx = tempfile.NamedTemporaryFile(suffix=".docx", delete=False)#TemporaryFile(suffix=".docx", delete=False)
+            temp_pdf = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
             temp_pdf.close()
             temp_docx.close()
             self.doc.save(temp_docx.name)
             print(temp_docx.name)
+            print('------------------------------')
+            print(platform.system())
             if platform.system() == "Windows":
                 from pythoncom import CoInitialize
-
                 CoInitialize()
-            convert(temp_docx.name, temp_pdf.name)
+            print(temp_docx)
+            # convert(temp_docx.name, temp_pdf.name)
+            # pdf_path = self.generate_pdf(temp_docx.name, temp_pdf.name)
+            print(pdf_path)
             with open(temp_pdf.name, "rb") as pdf_file:
                 pdf_data = pdf_file.read()
             response.write(pdf_data)
@@ -142,6 +148,17 @@ class Generator:
         if number[0] == "7":
             return number.replace("7", "+7", 1)
         return f"+7{number}"
+
+    # def generate_pdf(self, doc_path, path):
+
+    #     subprocess.call(['soffice',
+    #              # '--headless',
+    #              '--convert-to',
+    #              'pdf',
+    #              '--outdir',
+    #              path,
+    #              doc_path])
+    #     return doc_path
 
     # fields_grant = [
     #     'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address',

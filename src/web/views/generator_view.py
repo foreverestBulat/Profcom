@@ -24,7 +24,7 @@ from services.generator import Generator
 
 @method_decorator(authorize_redirect, name="dispatch")
 class GeneratorView(View):
-    template_name = "generator.html"
+    template_name = "generator_vue.html"
 
     def get(self, request: HttpRequest):
         self.request = request
@@ -246,29 +246,29 @@ class GeneratorView(View):
         # print(documents_choice)
         # print(requiredDocuments)
 
-        # return {
-        #     "categories_json": serialize(
-        #         "json", CategoriesNeed.objects.filter(role=category_role)
-        #     ),
-        #     "required_documents": docs_assistance_type_not_choice,
-        #     "all_documents": all_documents_json,
-        #     "all_categories_documents": all_categories_documents_json,
-        #     "select_documents_type": docs_assistance_type_choice,
-        #     "groups_documents_categories": groups,
-        #     "saving_categories": serialize("json", selected_categories),
-        # }
-
-        # для версии без vue
         return {
-            "assistance_type": type,
-            "categories": CategoriesNeed.objects.filter(role=category_role),
-            "selected_categories": selected_categories,
-            "dop_documents": application_documents,
-            "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
-            "docs_assistance_types": group_docs_assistance_types,
-            "docs_cats": docs_cats,
-            "groups": groups,
+            "categories_json": serialize(
+                "json", CategoriesNeed.objects.filter(role=category_role)
+            ),
+            "required_documents": docs_assistance_type_not_choice,
             "all_documents": all_documents_json,
             "all_categories_documents": all_categories_documents_json,
-            "docs_assistance_type": docs_assistance_type,
+            "select_documents_type": docs_assistance_type_choice,
+            "groups_documents_categories": groups,
+            "saving_categories": serialize("json", selected_categories),
         }
+
+        # для версии без vue
+        # return {
+        #     "assistance_type": type,
+        #     "categories": CategoriesNeed.objects.filter(role=category_role),
+        #     "selected_categories": selected_categories,
+        #     "dop_documents": application_documents,
+        #     "docs_assistance_types_is_exist": len(group_docs_assistance_types) > 0,
+        #     "docs_assistance_types": group_docs_assistance_types,
+        #     "docs_cats": docs_cats,
+        #     "groups": groups,
+        #     "all_documents": all_documents_json,
+        #     "all_categories_documents": all_categories_documents_json,
+        #     "docs_assistance_type": docs_assistance_type,
+        # }
