@@ -56,16 +56,17 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `wsl --install -d Ubuntu-24.04` - установка ubuntu(не знаю скачивает ли сразу и wsl и ubuntu)
 - `wsl -d Ubuntu-24.04` - запуск в PowerShell WSL среды (Ubuntu-24.04 моя версия, у вас может быть другая)
 - `sudo -i` - войти как Admin, `exit`/`logout` выйти
-- создайте папку для репозитория и присвоить ее пользователю `sudo chown -R {user} {folder_name}`
+- создайте папку для репозитория и присвойте ее пользователю `sudo chown -R {user} {folder_name}`
 - `code .` - запуск VSCode в текущей папке(работает и для wsl)
 - Установите PostgreSQL для WSL
 
 ## Установка PostgreSQL на WSL
-- `sudo apt update`
-- `sudo apt install postgresql postgresql-contrib`
-- `psql --version`
+- `sudo apt update` - обновие пакеты
+- `sudo apt install postgresql postgresql-contrib` - установите postgres
+- `psql --version` - узнать версию postgres
 - `sudo service postgresql start` - запустите postgres
 `sudo service postgresql status` позволяет проверить состояние базы данных.
+\
 `sudo service postgresql stop` позволяет завершить работу с базой данных.
 - `sudo passwd postgres` - задайте пароль
 - `sudo -u postgres psql` - подклучиться к службе (должно появиться `postgres=#`)
