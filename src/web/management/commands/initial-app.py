@@ -14,3 +14,4 @@ class Command(BaseCommand):
         call_command("fill-categories")
         call_command("create-superusers")
         print("Application is initialized!")
+        
