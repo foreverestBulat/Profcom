@@ -39,6 +39,8 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `python src/manage.py fill-assistance-types` - заполнение таблицы AssistanceTypes
 - `python src/manage.py fill-documents` - заполнение таблиц Document, AssistanceDocuments
 - `python src/manage.py fill-categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
+- `python src/manage.py clear-database` - очистить базу данных
+- `python src/manage.py create-superusers` - создать админов (участнки команды)
 - обязательно применить `fill-assistance-types`, `fill-documents` и `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`
 
 
@@ -51,7 +53,7 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `docker-compose -f docker-compose.prod.yml up` - запуск другого docker compose для production
 
 ## WSL (Windows Subsystem for Linux):
-Если первый раз работаете в WSL то вам будет нужно установить wsl и ubuntu или другой дистрибутив(не советую) понадобятся команды:
+Если раньше не работали в WSL то вот краткая инструкция как установить WSL с Ubuntu:
 - `wsl --install` - установка WSL
 - `wsl --install -d Ubuntu-24.04` - установка ubuntu(не знаю скачивает ли сразу и wsl и ubuntu)
 - `wsl -d Ubuntu-24.04` - запуск в PowerShell WSL среды (Ubuntu-24.04 моя версия, у вас может быть другая)
@@ -61,7 +63,7 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - Установите PostgreSQL для WSL
 
 ## Установка PostgreSQL на WSL
-- `sudo apt update` - обновие пакеты
+- `sudo apt update` - обновите пакеты
 - `sudo apt install postgresql postgresql-contrib` - установите postgres
 - `psql --version` - узнать версию postgres
 - `sudo service postgresql start` - запустите postgres
@@ -70,7 +72,7 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 
 `sudo service postgresql stop` позволяет завершить работу с базой данных.
 - `sudo passwd postgres` - задайте пароль
-- `sudo -u postgres psql` - подклучиться к службе (должно появиться `postgres=#`)
+- `sudo -u postgres psql` - подключиться к службе (должно появиться `postgres=#`)
 - `create user {name} password '{password}';` - создайте пользователя postgres
 - `create database profcom owner {name};` - создайте базу данных для этого пользователя
 - используйте назначенное имя и пароль в settings.py для подключения
