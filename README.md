@@ -65,8 +65,9 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `sudo apt install postgresql postgresql-contrib` - установите postgres
 - `psql --version` - узнать версию postgres
 - `sudo service postgresql start` - запустите postgres
+
 `sudo service postgresql status` позволяет проверить состояние базы данных.
-\
+
 `sudo service postgresql stop` позволяет завершить работу с базой данных.
 - `sudo passwd postgres` - задайте пароль
 - `sudo -u postgres psql` - подклучиться к службе (должно появиться `postgres=#`)
