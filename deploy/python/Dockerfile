@@ -1,4 +1,4 @@
-FROM python:3.11
+FROM python:3.12.3
 
 ENV PYTHONUNBUFFERED 1
 
@@ -16,4 +16,7 @@ COPY . .
 
 EXPOSE 8000
 
-CMD python src/manage.py initial-app && python src/manage.py runserver 0.0.0.0:8000
+RUN python src/manage.py collectstatic --noinput
+
+CMD python src/manage.py initial-app && uwsgi deploy/python/uwsgi.ini
+# python src/manage.py runserver 0.0.0.0:8000

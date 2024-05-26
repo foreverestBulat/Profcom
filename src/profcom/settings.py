@@ -33,6 +33,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
+STATIC_ROOT = "static/"
 # Application definition
 
 INSTALLED_APPS = [
@@ -90,8 +91,8 @@ WSGI_APPLICATION = "profcom.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "profcom"),  # "project-profcom",
-        "USER": os.environ.get("DB_USER", "bulat"),  # "postgres",
+        "NAME": os.environ.get("DB_NAME", "project-profcom"),  # "project-profcom",
+        "USER": os.environ.get("DB_USER", "postgres"),  # "postgres",
         "PASSWORD": os.environ.get("DB_PASSWORD", "subuhankulov"),  # "subuhankulov",
         "HOST": os.environ.get("DB_HOST", "localhost"),  # "localhost",
         "PORT": 5432,

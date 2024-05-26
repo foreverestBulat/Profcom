@@ -46,4 +46,15 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `docker build -t profcom -f deploy/python/Dockerfile .` - контейнеризация
 - `docker run -p 8000:8000 -ti profcom:latest` - запуск контейнера
 - `docker-compose build` - билдинг контейнеров
-- `docker-compose up -d` - запуск контейнеров проекта
+- `docker-compose up` - запуск контейнеров проекта
+- `docker-compose up -d` - фоновый запуск контейнеров проекта
+
+## WSL(только для пользователей Windows):
+Если первый раз работаете в WSL то вам будет нужно установить wsl и ubuntu или другой дистрибутив(не советую) понадобятся команды:
+- `wsl --install` - установка WSL
+- `wsl --install -d Ubuntu-24.04` - установка ubuntu(не знаю скачивает ли сразу и wsl и ubuntu)
+- `wsl -d Ubuntu-24.04` - запуск в PowerShell WSL среды (Ubuntu-24.04 моя версия, у вас может быть другая)
+- `sudo -i` - войти как Admin. `exit` выйти
+- советую создать папку для репозитория и присвоить ее пользователю `sudo chown -R user repository_folder`
+- `code .` - запуск VSCode в текущей папке(работает и для wsl)
+

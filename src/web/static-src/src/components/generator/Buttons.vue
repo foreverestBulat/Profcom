@@ -18,7 +18,7 @@
 
 <script>
     export default {
-        props: ['selectedCategories', 'selectedDocuments', 'selectedDocumentsWithHandler', 'selectDocumentsCategories', 'selectDocumentsTypeDefault'],
+        props: ['selectedCategories', 'selectedDocuments', 'selectDocumentsCategories', 'selectedDocumentsWithHandler', 'selectDocumentsTypeDefault'],
         data () {
             return {
                 errors: []
@@ -32,14 +32,12 @@
                         items.push(item);
                     }
                 })
-                
-                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0 || this.selectDocumentsTypeDefault.length > 0) && items.length == 0) {
+                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0) && items.length == 0 && this.selectDocumentsTypeDefault.length === 0) {
                     errors = [];
                 } else {
                     event.preventDefault();
                     this.errors.push('Добавьте хотя бы одну категорию или выберите документ');
                 }
-                console.log(123);
             }
         }
     }

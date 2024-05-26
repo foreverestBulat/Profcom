@@ -48,9 +48,6 @@
             };
         },
         mounted() {
-            // console.log(this.selectedDocuments);
-            // console.log(this.selectDocumentsTypeDefault);
-            // console.log('asdasdasd_--------------------');
             this.selectedCategories = savingCategories;
             let pks = this.categoriesDocuments.filter((item) => savingCategories.map(item => item.pk).includes(item.fields.category)).map(item => item.fields.document);
             let addDocuments = this.allDocuments.filter((doc) => pks.includes(doc.pk));
@@ -83,14 +80,12 @@
                 if (category){
                     this.selectedCategories.push(category);
                 }
-                // docs = [];
                 if (addDocuments){
                     let groupSelectDocuments = [];
                     addDocuments.forEach(element => {
                         if (!(this.selectedDocuments.some((item) => item.pk === element.pk))){
                             if (element.fields.is_choice){
                                 groupSelectDocuments.push(element);
-                                // docs.push(element.pk);
                             } else {
                                 this.selectedDocuments.push(element);
                             }
@@ -101,7 +96,6 @@
                         this.selectDocumentsCategories.push(groupSelectDocuments);
                     }
                 }
-                // console.log(this.selectedDocuments.concat(this.selectedDocumentsWithHandler));
                 this.request.addCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
             },
             deleteCategory(value){

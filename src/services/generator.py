@@ -18,7 +18,7 @@ class Generator:
         self.assistance_type = assistance_type
         if type_form == "university":
             self.doc = DocxTemplate(
-                f"src/services/template_docx/university/newTemplate_2.2.docx"
+                f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/university/newTemplate_2.2.docx"
             )
         else:
             if assistance_type.name == "Материальная помощь":
@@ -124,16 +124,10 @@ class Generator:
             temp_pdf.close()
             temp_docx.close()
             self.doc.save(temp_docx.name)
-            print(temp_docx.name)
-            print('------------------------------')
-            print(platform.system())
             if platform.system() == "Windows":
                 from pythoncom import CoInitialize
                 CoInitialize()
-            print(temp_docx)
-            # convert(temp_docx.name, temp_pdf.name)
-            # pdf_path = self.generate_pdf(temp_docx.name, temp_pdf.name)
-            print(pdf_path)
+            convert(temp_docx.name, temp_pdf.name)
             with open(temp_pdf.name, "rb") as pdf_file:
                 pdf_data = pdf_file.read()
             response.write(pdf_data)
