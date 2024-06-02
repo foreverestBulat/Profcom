@@ -15,7 +15,6 @@ class CategoriesNeed(models.Model):
     class Select(models.TextChoices):
         UM = "Union members", "Члены профсоюза"
         SE = "State employees", "Бюджетники"
-        # GC = "General category", "Общая категория"
 
     role = models.CharField(choices=Select.choices, verbose_name="Роль", max_length=20)
     name = models.CharField(verbose_name="Имя категории", max_length=400)
@@ -179,7 +178,7 @@ class CategoriesDocuments(models.Model):
 class UserCategories(models.Model):
     user = models.ForeignKey(
         User, verbose_name="Пользователь", null=True, on_delete=models.SET_NULL
-    )  # session_key = models.CharField(verbose_name='Сессионый ключ', null=True)
+    )
     assistance_type = models.ForeignKey(
         AssistanceTypes, verbose_name="Тип помощи", null=True, on_delete=models.SET_NULL
     )

@@ -5,11 +5,11 @@
 <template>
     <div class="d-flex justify-content-around">
         <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
-            <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+            <button :disabled="isLoading" type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
         </form>
 
         <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
-            <button type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
+            <button :disabled="isLoading" type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
         </form>
     </div>
     
@@ -18,7 +18,7 @@
 
 <script>
     export default {
-        props: ['selectedCategories', 'selectedDocuments', 'selectDocumentsCategories', 'selectedDocumentsWithHandler', 'selectDocumentsTypeDefault'],
+        props: ['selectedCategories', 'selectedDocuments', 'selectDocumentsCategories', 'selectedDocumentsWithHandler', 'isLoading'],
         data () {
             return {
                 errors: []
@@ -32,7 +32,7 @@
                         items.push(item);
                     }
                 })
-                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0) && items.length == 0 && this.selectDocumentsTypeDefault.length === 0) {
+                if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0) && items.length == 0) {
                     errors = [];
                 } else {
                     event.preventDefault();

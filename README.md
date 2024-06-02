@@ -40,7 +40,7 @@ Profcom - сайт для студентов КФУ, удобное и быст�
 - `python src/manage.py fill-documents` - заполнение таблиц Document, AssistanceDocuments
 - `python src/manage.py fill-categories` - заполнение таблиц CategoryNeed, CategoriesDocuments, Document
 - `python src/manage.py clear-database` - очистить базу данных
-- `python src/manage.py create-superusers` - создать админов (участнки команды)
+- `python src/manage.py create-superusers` - создать админов (участники команды)
 - обязательно применить `fill-assistance-types`, `fill-documents` и `fill_categories`, именно в таком порядке. Если ошиблись, то повторите процедуру, так как `fill_documents` сначала удаляет все записи нужных таблиц, и затем снова добавляет, тоже самое для `fill_categories`
 
 
@@ -109,6 +109,8 @@ MacOS:
 - `source "/home/bulat/.bashrc"`
 - Создайте политику удаления
 
+<!-- - `docker push cr.yandex/crpu5vlc1vuaddv0haij/profcom-serverless:latest`
+- `docker build -t cr.yandex/crpu5vlc1vuaddv0haij/profcom-serverless:latest -f deploy/profcom-serverless/Dockerfile .` -->
 Создание версии контейнера:
 ```
 Ресурсы 

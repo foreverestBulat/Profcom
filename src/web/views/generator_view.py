@@ -33,11 +33,9 @@ class GeneratorView(View):
         if "export" in request.GET:
             format_file = request.GET.get("export")
             if format_file == "DOCX":
-                print(request.GET)
-                return self._export_docx(self.cache_data)
+                return self._export_docx()
             elif format_file == "PDF":
-                print(request.GET)
-                return self._export_pdf(self.cache_data)
+                return self._export_pdf()
 
         return render(
             request=request,
@@ -46,7 +44,6 @@ class GeneratorView(View):
         )
 
     def _add_category(self, request, cache_data, data):
-        print(data)
         id_category = int(data["data[idCategory]"][0])
         if "values" not in cache_data:
             cache_data["values"] = [
@@ -111,10 +108,11 @@ class GeneratorView(View):
         cache.set(f"data_{request.session.session_key}", cache_data, timeout=600)
         return HttpResponse(status=200)
 
-    def _export_docx(self, cache_data):
-        selected_categories = list(set(cache_data["values"]))
-        if "app_documents" in cache_data:
-            application_documents = list(set(cache_data["app_documents"]))
+    def _export_docx(self):
+        print(self.cache_data)
+        selected_categories = list(set(self.cache_data["values"]))
+        if "app_documents" in self.cache_data:
+            application_documents = list(set(self.cache_data["app_documents"]))
         else:
             application_documents = []
         written_categories = []
@@ -125,12 +123,12 @@ class GeneratorView(View):
         written_docs = []
         for doc_id in application_documents:
             written_docs.append(Document.objects.get(id=doc_id).written_document)
-        type = AssistanceTypes.objects.get(id=cache_data["assistance_id"])
+        type = AssistanceTypes.objects.get(id=self.cache_data["assistance_id"])
         response = HttpResponse(
             content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
         response["Content-Disposition"] = 'inline; filename="exported_document.docx"'
-        context = cache_data["context"]
+        context = self.cache_data["context"]
         gen = Generator(assistance_type=type, type_form=context.get("type_form"))
         gen.set_data(context_personal_data=context)
         gen.set_categories(written_categories)
@@ -139,9 +137,9 @@ class GeneratorView(View):
         gen.save(response, "docx")
         return response
 
-    def _export_pdf(self, cache_data):
-        selected_categories = list(set(cache_data["values"]))
-        application_documents = list(set(cache_data["app_documents"]))
+    def _export_pdf(self):
+        selected_categories = list(set(self.cache_data["values"]))
+        application_documents = list(set(self.cache_data["app_documents"]))
         print(application_documents)
         written_categories = []
         for category_id in selected_categories:
@@ -151,10 +149,10 @@ class GeneratorView(View):
         written_docs = []
         for doc_id in application_documents:
             written_docs.append(Document.objects.get(id=doc_id).written_document)
-        type = AssistanceTypes.objects.get(id=cache_data["assistance_id"])
+        type = AssistanceTypes.objects.get(id=self.cache_data["assistance_id"])
         response = HttpResponse(content_type="application/pdf")
         response["Content-Disposition"] = 'inline; filename="exported_document.pdf"'
-        context = cache_data["context"]
+        context = self.cache_data["context"]
         gen = Generator(assistance_type=type, type_form=context.get("type_form"))
         gen.set_data(context_personal_data=context)
         gen.set_categories(written_categories)
@@ -222,9 +220,9 @@ class GeneratorView(View):
             if self.cache_data["context"]["type_form"] == "university"
             else CategoriesNeed.Select.UM
         )
-        docs_assistance_type = serialize(
-            "json", AssistanceDocuments.objects.filter(assistance_type=type)
-        )
+        # docs_assistance_type = serialize(
+        #     "json", AssistanceDocuments.objects.filter(assistance_type=type)
+        # )
 
         all_documents_json = serialize("json", Document.objects.all())
         all_categories_documents_json = serialize(

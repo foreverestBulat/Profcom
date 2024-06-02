@@ -15,7 +15,10 @@
                     {{ category.fields.documents }}
                 </td>
                 <td>
-                    <a class="btn btn-danger btn-lg align-items-middle" @click="removeCategory(category.pk)">
+                    <a v-if="!isLoading" class="btn btn-danger btn-lg align-items-middle" @click="removeCategory(category.pk)">
+                        Удалить
+                    </a>
+                    <a v-else class="disabled btn btn-danger btn-lg align-items-middle" @click="removeCategory(category.pk)">
                         Удалить
                     </a>
                 </td>
@@ -26,7 +29,7 @@
 
 <script>
     export default {
-        props: ["categories"],
+        props: ["categories", "isLoading"],
         methods: {
             removeCategory(pk) {
                 this.$emit('delete-category', {

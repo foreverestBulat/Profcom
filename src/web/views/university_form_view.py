@@ -1,9 +1,6 @@
 from django.core.cache import cache
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
-import docxtpl
-import time
-import datetime
 
 from web.decorators import authorize_redirect
 
@@ -52,11 +49,8 @@ def university_aid_view(request: HttpRequest, id=None):
     if request.method == "POST":
         needing_fill = False
         instance = PersonalData.objects.get(id=request.user.personal_data.id)
+        needing_fill = instance.passport_serial == None and instance.passport_serial == None
         form = UniversityForm(data=request.POST, instance=instance)
-        passport_serial_filled = instance.passport_serial == None
-        passport_number_filled = instance.passport_number == None
-        print(passport_number_filled, passport_serial_filled)
-        needing_fill = passport_number_filled and passport_serial_filled
 
         if form.is_valid():
             context = form.cleaned_data

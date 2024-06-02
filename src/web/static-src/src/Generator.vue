@@ -10,24 +10,30 @@
     <div class="bg-light p-5 rounded border border-primary m-4 shadow p-3 mb-5 bg-body rounded">
         <h1 class="text-center">Генерация заявления</h1>
         <Dropdown 
-            :categories="categories" 
+            :categories="categories"
+            :isLoading="isLoading"
             @add-category="addCategory"/> 
         <SelectedCategories 
             :categories="selectedCategories" 
+            :isLoading="isLoading"
             @delete-category="deleteCategory"/>
         <Documents 
             :selectedDocuments="selectedDocuments" 
             :selectDocumentsType="selectDocumentsType" 
             :selectDocumentsCategories="selectDocumentsCategories"
             :selectedDocumentsWithHandler="selectedDocumentsWithHandler"
+            :isLoading="isLoading"
             @select-document="selectDocument" 
             @delete-document="deleteDocument"/>
         <Buttons 
             :selectedCategories="selectedCategories" 
-            :selectedDocuments="selectedDocuments" 
+            :selectedDocuments="selectedDocuments"
             :selectDocumentsCategories="selectDocumentsCategories"
             :selectedDocumentsWithHandler="selectedDocumentsWithHandler"
-            :selectDocumentsTypeDefault="selectDocumentsTypeDefault"/>
+            :isLoading="isLoading"/>
+    </div>
+    <div v-if="isLoading">
+        Загрузка...
     </div>
 </template>
 
@@ -44,7 +50,8 @@
                 selectDocumentsTypeDefault: selectDocumentsType,
                 selectDocumentsType: selectDocumentsType,
                 selectDocumentsCategories: [],
-                request: new GeneratorRequest(csrftoken)
+                request: new GeneratorRequest(csrftoken),
+                isLoading: false
             };
         },
         mounted() {
@@ -70,7 +77,7 @@
             }
         },
         methods: {
-            addCategory(value) {
+            async addCategory(value) {
                 if (this.selectedCategories.some((item) => item.pk === value.pk)){ return; }
 
                 let category = this.categories.find((category) => category.pk === value.pk);
@@ -96,9 +103,11 @@
                         this.selectDocumentsCategories.push(groupSelectDocuments);
                     }
                 }
-                this.request.addCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = true
+                await this.request.addCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = false
             },
-            deleteCategory(value){
+            async deleteCategory(value){
                 this.selectedCategories = this.selectedCategories.filter(category => category.pk !== value.pk)
                 let pks = this.categoriesDocuments.filter((item) => item.fields.category == value.pk).map(item => item.fields.document);
                 this.selectedDocuments = this.selectedDocuments.filter((item) => !pks.includes(item.pk));
@@ -116,9 +125,11 @@
                 }
 
                 this.selectedDocumentsWithHandler = this.selectedDocumentsWithHandler.filter((item) => !pks2.includes(item.pk));
-                this.request.deleteCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = true
+                await this.request.deleteCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = false
             },
-            selectDocument(value){
+            async selectDocument(value){
                 let document = allDocuments.find((item) => item.pk === value.pk);
 
                 if (this.selectDocumentsType.map(item => item.pk).includes(value.pk)){
@@ -138,9 +149,11 @@
                         }
                     }
                 }
-                this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = true
+                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = false
             },
-            deleteDocument(value) {
+            async deleteDocument(value) {
                 let document = allDocuments.find((item) => item.pk === value.pk);
                 this.selectedDocumentsWithHandler = this.selectedDocumentsWithHandler.filter((item) => item.pk !== value.pk);
 
@@ -170,7 +183,9 @@
                         this.selectDocumentsCategories.push(groupSelectDocuments);
                     }
                 }
-                this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = true
+                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                this.isLoading = false
             }
         },
     }

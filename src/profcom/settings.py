@@ -29,8 +29,6 @@ SECRET_KEY = "django-insecure-37$^q#pdmre08(@91rq9qrrh)!-bthxu+0sl)fpi&o%0u582#_
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
-DEBUG = True
-
 ALLOWED_HOSTS = ["*"]
 
 STATIC_ROOT = "static/"
@@ -42,9 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
-    "drf_yasg",
-    "rest_framework",
+    "django.contrib.staticfiles",    
     "rest_framework.authtoken",
     "corsheaders",
     "web",
@@ -96,6 +92,13 @@ DATABASES = {
         "PASSWORD": os.environ.get("DB_PASSWORD", "subuhankulov"),  # "subuhankulov",
         "HOST": os.environ.get("DB_HOST", "localhost"),  # "localhost",
         "PORT": 5432,
+    }
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": "/var/tmp/django_cache",
     }
 }
 

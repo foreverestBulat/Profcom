@@ -18,5 +18,5 @@ EXPOSE 8000
 
 RUN python src/manage.py collectstatic --noinput
 
-CMD python src/manage.py initial-app && uwsgi deploy/python/uwsgi.ini
+CMD python src/manage.py initial-app && uwsgi deploy/python/uwsgi.ini --static-map /static=/app/static
 # python src/manage.py runserver 0.0.0.0:8000
