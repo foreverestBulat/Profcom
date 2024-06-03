@@ -7,6 +7,7 @@ from django.core.serializers import serialize
 from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect
 
+
 from web.decorators import authorize_redirect
 
 from web.models import (
@@ -107,20 +108,14 @@ class GeneratorView(View):
         written_docs = [
             item.document.written_document for item in UserDocument.objects.filter(user=self.user, assistance_type=self.type)
         ]
-        response = HttpResponse(
-            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        ) if export_type == "docx" else HttpResponse(
-            content_type="application/pdf"
-        )
-        response["Content-Disposition"] = f'inline; filename="exported_document.{export_type}"'
+        
         type_form = "university" if self.type.identifier is not None else "grant"
         gen = Generator(assistance_type=self.type, type_form=type_form)
         gen.set_data(personal_data=self.personal_data)
         gen.set_categories(written_categories)
         gen.set_documents(written_docs)
         gen.fill_template()
-        gen.save(response, export_type)
-        return response
+        return gen.save(export_type)
     
     def get_context_data(self):                
         UserDocument.objects.filter(user=self.user, assistance_type=self.type).delete()

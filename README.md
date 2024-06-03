@@ -109,8 +109,6 @@ MacOS:
 - `source "/home/bulat/.bashrc"`
 - Создайте политику удаления
 
-<!-- - `docker push cr.yandex/crpu5vlc1vuaddv0haij/profcom-serverless:latest`
-- `docker build -t cr.yandex/crpu5vlc1vuaddv0haij/profcom-serverless:latest -f deploy/profcom-serverless/Dockerfile .` -->
 Создание версии контейнера:
 ```
 Ресурсы 
@@ -142,4 +140,11 @@ paths:
         type: serverless_containers
         container_id: {container_id}
         service_account_id: {service_account_id}
+```
+
+## Настройка конвертации
+Установите LibreOffice по двум командам ниже
+```
+sudo apt-get install libreoffice-common
+sudo apt-get install libreoffice-writer
 ```

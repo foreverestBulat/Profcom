@@ -1,13 +1,10 @@
-from django.http import HttpResponse
-
-from docx2pdf import convert
-from docxtpl import DocxTemplate
-# import aspose
-import subprocess
-
-import platform
 import os
-import tempfile
+import subprocess
+from subprocess import Popen
+
+from docxtpl import DocxTemplate
+
+from django.http import HttpResponse
 
 from web.models import AssistanceTypes, PersonalData
 
@@ -23,15 +20,15 @@ class Generator:
         else:
             if assistance_type.name == "Материальная помощь":
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_1.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_1.docx"
                 )
             elif assistance_type.name == "Электронный кошелёк (общественный транспорт)":
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_2.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_2.docx"
                 )
             else:
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_3.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_3.docx"
                 )
 
     def set_data(self, personal_data: PersonalData):
@@ -172,25 +169,48 @@ class Generator:
 
     def fill_template(self):
         self.doc.render(self.data)
-
-    def save(self, response: HttpResponse, format):
+        
+    def generate_pdf(self, doc_path, path):
+        subprocess.call(['soffice',
+                        '--headless',
+                        '--convert-to',
+                        'pdf',
+                        '--outdir',
+                        path,
+                        doc_path])
+        return doc_path
+    
+    def convert_to_pdf(self, input_docx, out_folder):
+        p = Popen(['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
+                out_folder, input_docx])
+        print(['soffice', '--convert-to', 'pdf', input_docx])
+        p.communicate()
+    
+    def pdf_file_save(self):
+        path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.pdf'
+        readed = None
+        with open(path, "rb") as pdf:
+            readed = pdf.read()
+        return readed  
+    
+    def save(self, format):
         if format == "docx":
+            response = HttpResponse(
+                content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            )
+            response["Content-Disposition"] = f'inline; filename="document.{format}"'            
             self.doc.save(response)
+            return response
         else:
-            temp_docx = tempfile.NamedTemporaryFile(suffix=".docx", delete=False)#TemporaryFile(suffix=".docx", delete=False)
-            temp_pdf = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
-            temp_pdf.close()
-            temp_docx.close()
-            self.doc.save(temp_docx.name)
-            if platform.system() == "Windows":
-                from pythoncom import CoInitialize
-                CoInitialize()
-            convert(temp_docx.name, temp_pdf.name)
-            with open(temp_pdf.name, "rb") as pdf_file:
-                pdf_data = pdf_file.read()
-            response.write(pdf_data)
-            os.remove(temp_pdf.name)
-            os.remove(temp_docx.name)
+            doc_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.docx'
+            pdf_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf'
+            self.doc.save(doc_path)
+            self.generate_pdf(doc_path, pdf_path)  
+            response = HttpResponse(
+                self.pdf_file_save(),
+                content_type="application/pdf"
+            )
+            return response
 
     def _get_formatted_contact_number(self, number: str):
         if number[0] == "+":
@@ -200,39 +220,3 @@ class Generator:
         if number[0] == "7":
             return number.replace("7", "+7", 1)
         return f"+7{number}"
-
-    # def generate_pdf(self, doc_path, path):
-
-    #     subprocess.call(['soffice',
-    #              # '--headless',
-    #              '--convert-to',
-    #              'pdf',
-    #              '--outdir',
-    #              path,
-    #              doc_path])
-    #     return doc_path
-
-    # fields_grant = [
-    #     'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address',
-    #     'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils',
-    #     'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
-    # ]
-
-    # fields_university = [
-    #     'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial',
-    #     'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-    #     'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
-    # ]
-
-
-#     fields_grant = [
-#         'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address',
-#         'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils',
-#         'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
-#     ]
-
-#     fields_university = [
-#         'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial',
-#         'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-#         'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
-#     ]
