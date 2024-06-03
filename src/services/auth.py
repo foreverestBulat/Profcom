@@ -1,7 +1,8 @@
+import random
+
 from django.contrib.auth import login
 from django.urls import reverse
 from django.http import HttpRequest
-
 import requests
 
 from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
@@ -46,11 +47,22 @@ def get_profile(token: str) -> dict:
     return response.json()
 
 
+def get_random_char(ip_str, n):
+    return (''.join(
+        random.choice(ip_str)
+        for i in range(n)
+    ))
+
+
+def create_unique_username(id_kfu, name, surname):
+    return f'{id_kfu}_{get_random_char()}'
+    
+
 def login_my(request: HttpRequest, profile: dict) -> User:
     user = User.objects.filter(id_kfu=profile["id"]).first()
     if user is None:
         user = User.objects.create(
-            username=request.session.session_key,
+            # username=,
             id_kfu=profile["id"],
             email=profile["email"],
             name=profile["first_name"],

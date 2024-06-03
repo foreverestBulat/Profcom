@@ -31,7 +31,7 @@ class GeneratorView(View):
         self.user = request.user
         self.type = AssistanceTypes.objects.get(id=id)
         self.personal_data = request.user.personal_data_for_form
-        if (self.personal_data.passport_serial is None and self.personal_data.passport_nuumber is None):
+        if (self.personal_data.passport_serial is None and self.personal_data.passport_number is None):
             self.personal_data = request.user.personal_data
             
         self.selected_categories = [item.category for item in UserCategories.objects.filter(
@@ -76,6 +76,7 @@ class GeneratorView(View):
 
     def post(self, request: HttpRequest):
         decoded_data = urllib.parse.parse_qs(request.body.decode("utf-8"))
+        print(decoded_data)
         data = json.loads(json.loads(json.dumps(decoded_data))['data'][0])        
         if request.path.endswith("add_category/"):
             self._add_category(request, data)

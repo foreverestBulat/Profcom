@@ -9,6 +9,7 @@ from web.models import (
     Document,
     AssistanceDocuments,
     CategoriesDocuments,
+    UserDocument
 )
 
 
@@ -61,4 +62,10 @@ class AssistanceTypesAdmin(admin.ModelAdmin):
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
     list_display = ("name",)
+    search_fields = ("name",)
+
+
+@admin.register(UserDocument)
+class UserDocumentAdmin(admin.ModelAdmin):
+    list_display = ("user", "assistance_type", "document")
     search_fields = ("name",)

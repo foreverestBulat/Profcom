@@ -16,7 +16,7 @@ class UniversityForm(forms.ModelForm):
             "cours",
             "group_number",
             "birth_date",
-            "address",
+            "address_reg",
             "passport_serial",
             "passport_number",
             "issue_date",
@@ -38,7 +38,7 @@ class UniversityForm(forms.ModelForm):
             ),
             "surname": TextInput(attrs={"class": "form-control form-label"}),
             "issue_by_whom": TextInput(attrs={"class": "form-control form-label"}),
-            "address": TextInput(
+            "address_reg": TextInput(
                 attrs={
                     "class": "form-control form-label",
                     "placeholder": "Точно так же, как в паспорте",

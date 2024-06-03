@@ -8,7 +8,6 @@ from django.http import HttpResponse
 
 from web.models import AssistanceTypes, PersonalData
 
-
 class Generator:
     def __init__(self, assistance_type: AssistanceTypes, type_form):
         self.type_form = type_form
@@ -49,6 +48,7 @@ class Generator:
             "issue_by_whom": personal_data.issue_by_whom,
             "snils": personal_data.snils,
             "inn": personal_data.inn,
+            "address_reg": personal_data.address_reg,
             "address": personal_data.address,
             "birth_date": personal_data.birth_date.strftime("%d.%m.%Y"),
             "disability": "",
@@ -89,67 +89,6 @@ class Generator:
 
         self.data["disability_and_state_provision"] = disability_and_state_provision
 
-    def set_data_2(self, context_personal_data: dict):
-        name = context_personal_data.get("name")
-        surname = context_personal_data.get("surname")
-        middle_name = context_personal_data.get("middle_name")
-        self.data = {
-            "name": name,
-            "middle_name": middle_name,
-            "surname": surname,
-            "full_name": f"{surname} {name} {middle_name}",
-            "group": context_personal_data.get("group_number"),
-            "number_mat": self.assistance_type.identifier,
-            "course": context_personal_data.get("cours"),
-            "passport_serial": context_personal_data.get("passport_serial"),
-            "passport_number": context_personal_data.get("passport_number"),
-            "issue_date": context_personal_data.get("issue_date").strftime("%d.%m.%Y"),
-            "issue_by_whom": context_personal_data.get("issue_by_whom"),
-            "snils": context_personal_data.get("snils"),
-            "inn": context_personal_data.get("inn"),
-            "address": context_personal_data.get("address"),
-            "birth_date": context_personal_data.get("birth_date").strftime("%d.%m.%Y"),
-            "disability": "",
-            "state_provision": "",
-            "contact_number": self._get_formatted_contact_number(
-                context_personal_data.get("contact_number")
-            ),
-            "categories": "",
-            "documents": "",
-            "disability_and_state_provision": "",
-            "study_type": context_personal_data.get("study_type"),
-        }
-        disability_and_state_provision = ""
-
-        if self.data["study_type"] == "budget":
-            self.data["study_type"] = "бюджет"
-        elif self.data["study_type"] == "contract":
-            self.data["study_type"] = "контракт"
-
-        if context_personal_data.get("disability") == "1":
-            details = context_personal_data.get("details_disability")
-            self.data[
-                "disability"
-            ] = f"Инвалидность 1 группы\nОсобые условия: {details}"
-            disability_and_state_provision += self.data["disability"] + "\n"
-        elif context_personal_data.get("disability") == "2":
-            details = context_personal_data.get("details_disability")
-            self.data[
-                "disability"
-            ] = f"Инвалидность 2 группы\nОсобые условия: {details}"
-            disability_and_state_provision += self.data["disability"]
-
-        if (
-            context_personal_data.get("state_provision") != None
-            and context_personal_data.get("state_provision") != "нет"
-        ):
-            state_provision = context_personal_data.get("state_provision")
-            self.data[
-                "state_provision"
-            ] = f"Полное государственное обеспечение: {state_provision}"
-            disability_and_state_provision += self.data["state_provision"] + "\n"
-
-        self.data["disability_and_state_provision"] = disability_and_state_provision
 
     def set_categories(self, categories):
         str_categories = ""
@@ -171,7 +110,8 @@ class Generator:
         self.doc.render(self.data)
         
     def generate_pdf(self, doc_path, path):
-        subprocess.call(['soffice',
+        # SOFFICE = subprocess.check_output(['which', 'soffice']).decode().strip()
+        subprocess.call(['/usr/bin/soffice',
                         '--headless',
                         '--convert-to',
                         'pdf',

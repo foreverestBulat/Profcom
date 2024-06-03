@@ -8,12 +8,12 @@
 </head>
 <body>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-
+{% load static %}
 {% block header %}
 <nav class="navbar navbar-expand-lg bg-body-tertiary shadow">
   <div class="container-fluid">
     <a href={% url "source" %} class="navbar-brand" style="color: #0069d9" href="#">
-      <img src="/web/images/kfu.png"  alt="Logo" width="100" height="40" class="d-inline-block align-text-center">
+      <img src={% static "images/kfu.png" %}  alt="Logo" width="100" height="40" class="d-inline-block align-text-center">
       Профком
     </a>
     <div class="collapse navbar-collapse" id="navbarSupportedContent">

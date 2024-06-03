@@ -29,7 +29,7 @@ SECRET_KEY = "django-insecure-37$^q#pdmre08(@91rq9qrrh)!-bthxu+0sl)fpi&o%0u582#_
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
-DEBUG = True
+# DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
@@ -89,8 +89,8 @@ WSGI_APPLICATION = "profcom.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "profcom"),  # "project-profcom",
-        "USER": os.environ.get("DB_USER", "bulat"),  # "postgres",
+        "NAME": os.environ.get("DB_NAME", "profcom-project"),  # "project-profcom",
+        "USER": os.environ.get("DB_USER", "postgres"),  # "postgres",
         "PASSWORD": os.environ.get("DB_PASSWORD", "subuhankulov"),  # "subuhankulov",
         "HOST": os.environ.get("DB_HOST", "localhost"),  # "localhost",
         "PORT": 5432,
@@ -155,4 +155,3 @@ UNIENV_HOST = "https://uenv-core.kpfu.ru"
 UNIENV_CLIENT_ID = "aOETjGIDDbOkzc81HbrPC5fsIUTlGFICz7gXXin8"
 UNIENV_CLIENT_SECRET = "x023p5I1uI1UTturVETyMh23XttaPdb15HeDKZ9PX6rbcJ05lVrbJ2MlUsXIrI4Z9QZ21PGY7ObAsuxUtC54CgleZWXiyTtT95RbbJM2MmbbUd9eWF0mx1xLtDX8FqTr"
 
-SOFFICE = os.environ.get("soffice", "soffice")
