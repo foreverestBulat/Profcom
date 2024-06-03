@@ -8,31 +8,6 @@ from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
 from web.models import User, PersonalData
 
 
-def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: dict):
-    email = unienv_user_profile["email"]
-    id_kfu = unienv_user_profile["id"]
-    name = unienv_user_profile["first_name"]
-    last_name = unienv_user_profile["last_name"]
-    middle_name = unienv_user_profile["middle_name"]
-    cours = unienv_user_profile["course_number"]
-    group_number = unienv_user_profile["student_group"]["title"]
-    personalData, _ = PersonalData.objects.get_or_create(
-        name=name,
-        middle_name=middle_name,
-        surname=last_name,
-        cours=cours,
-        group_number=group_number,
-    )
-    user, _ = User.objects.get_or_create(
-        email=email,
-        id_kfu=id_kfu,
-        name=name,
-        last_name=last_name,
-        personal_data=personalData,
-    )
-    login(request, user)
-
-
 def _get_redirect_uri(request):
     return request.build_absolute_uri(reverse("unienv-auth-callback"))
 
@@ -87,6 +62,13 @@ def login_my(request: HttpRequest, profile: dict) -> User:
                 group_number=profile["student_group"]["title"],
                 cours=profile["course_number"],
             ),
+            personal_data_for_form=PersonalData.objects.create(
+                name=profile["first_name"],
+                surname=profile["last_name"],
+                middle_name=profile["middle_name"],
+                group_number=profile["student_group"]["title"],
+                cours=profile["course_number"],
+            )
         )
 
     login(request, user)

@@ -1,4 +1,3 @@
-from django.core.cache import cache
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 
@@ -17,9 +16,6 @@ from web.models import (
 def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect("source")
-    cache_data = {
-        "assistance_id": id,
-    }
     personal_data_form = request.user.personal_data
     data_initial = {
         "name": personal_data_form.name,
@@ -48,17 +44,14 @@ def university_aid_view(request: HttpRequest, id=None):
 
     if request.method == "POST":
         needing_fill = False
-        instance = PersonalData.objects.get(id=request.user.personal_data.id)
+        instance = request.user.personal_data
         needing_fill = instance.passport_serial == None and instance.passport_serial == None
+        if not needing_fill:
+            instance = request.user.personal_data_for_form
         form = UniversityForm(data=request.POST, instance=instance)
 
         if form.is_valid():
-            context = form.cleaned_data
-            context["type_form"] = "university"
-            cache_data["context"] = context
-            cache.set(f"data_{request.session.session_key}", cache_data, timeout=1200)
-            if needing_fill:
-                form.save()
-            return redirect("generator")
+            form.save()
+            return redirect("generator", id=id)
 
     return render(request, "web/university_aid_form.html", {"form": form})

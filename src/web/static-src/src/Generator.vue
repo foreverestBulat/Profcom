@@ -26,6 +26,7 @@
             @select-document="selectDocument" 
             @delete-document="deleteDocument"/>
         <Buttons 
+            :idType="idType"
             :selectedCategories="selectedCategories" 
             :selectedDocuments="selectedDocuments"
             :selectDocumentsCategories="selectDocumentsCategories"
@@ -41,6 +42,7 @@
     export default {
         data () {
             return {
+                idType: idType,
                 allDocuments: allDocuments,
                 categoriesDocuments: categoriesDocuments,
                 categories: categories,
@@ -61,19 +63,22 @@
 
             if (addDocuments){
                 let groupSelectDocuments = [];
-                addDocuments.forEach(element => {
-                    if (!(this.selectedDocuments.some((item) => item.pk === element.pk))){
-                        if (element.fields.is_choice){
-                            groupSelectDocuments.push(element);
-                        } else {
-                            this.selectedDocuments.push(element);
+
+                this.selectedCategories.map(item => item.pk).forEach(idCategory => {
+                    let groupSelectDocuments = [];
+                    addDocuments.filter((doc) => this.categoriesDocuments.filter((item) => item.fields.category === idCategory).map(item => item.fields.document).includes(doc.pk)).forEach(element => {
+                        if (!(this.selectedDocuments.some((item) => item.pk === element.pk))){
+                            if (element.fields.is_choice){
+                                groupSelectDocuments.push(element);
+                            } else {
+                                this.selectedDocuments.push(element);
+                            }
                         }
+                    })
+                    if (groupSelectDocuments.length > 0){
+                        this.selectDocumentsCategories.push(groupSelectDocuments);
                     }
                 });
-
-                if (groupSelectDocuments.length > 0){
-                    this.selectDocumentsCategories.push(groupSelectDocuments);
-                }
             }
         },
         methods: {
@@ -104,7 +109,7 @@
                     }
                 }
                 this.isLoading = true
-                await this.request.addCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                await this.request.addCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk), this.idType);
                 this.isLoading = false
             },
             async deleteCategory(value){
@@ -126,7 +131,7 @@
 
                 this.selectedDocumentsWithHandler = this.selectedDocumentsWithHandler.filter((item) => !pks2.includes(item.pk));
                 this.isLoading = true
-                await this.request.deleteCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                await this.request.deleteCategory(value.pk, this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk), this.idType);
                 this.isLoading = false
             },
             async selectDocument(value){
@@ -150,7 +155,7 @@
                     }
                 }
                 this.isLoading = true
-                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk), this.idType);
                 this.isLoading = false
             },
             async deleteDocument(value) {
@@ -159,14 +164,16 @@
 
                 this.selectDocumentsCategories = this.selectDocumentsCategories.filter((item) => item.length > 0);
                 if (this.selectDocumentsTypeDefault.map(item => item.pk).includes(value.pk)){
-                    this.selectDocumentsType = this.selectDocumentsTypeDefault;
+                    this.selectDocumentsType = this.selectDocumentsTypeDefault;                    
+                    await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk), this.idType);
                     return;
-                }             
+                }
                 
                 let category = this.categoriesDocuments.find((item) => item.fields.document === value.pk).fields.category;
+                
                 let pks = categoriesDocuments.filter((el) => el.fields.category === category).map(item => item.fields.document);
                 let addDocuments = allDocuments.filter((doc) => pks.includes(doc.pk));
-
+                
                 if (addDocuments){
                     let groupSelectDocuments = [];
                     addDocuments.forEach(element => {
@@ -184,7 +191,7 @@
                     }
                 }
                 this.isLoading = true
-                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk));
+                await this.request.editDocuments(this.selectedDocuments.concat(this.selectedDocumentsWithHandler).map(item => item.pk), this.idType);
                 this.isLoading = false
             }
         },

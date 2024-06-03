@@ -51,7 +51,7 @@ urlpatterns = [
         "generator_form/union_grant/<int:id>/", union_grant_view, name="gen_union_grant"
     ),
     # generator
-    path("generator_form/", GeneratorView.as_view(), name="generator"),
+    path("generator_form/<int:id>", GeneratorView.as_view(), name="generator"),
     path("generator_form/add_category/", GeneratorView.as_view(), name="add_category"),
     path(
         "generator_form/delete_category/",
@@ -61,5 +61,5 @@ urlpatterns = [
     path(
         "generator_form/edit_documents/", GeneratorView.as_view(), name="edit_documents"
     ),
-    path("generator_form/export/", GeneratorView.as_view(), name="export"),
+    path("generator_form/export/<int:id>", GeneratorView.as_view(), name="export"),
 ]

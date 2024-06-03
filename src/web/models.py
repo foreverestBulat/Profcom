@@ -104,6 +104,13 @@ class User(AbstractUser):
         verbose_name="Персональные данные",
         null=True,
     )
+    personal_data_for_form = models.ForeignKey(
+        PersonalData,
+        on_delete=models.CASCADE,
+        related_name="personal_data_for_form",
+        verbose_name="Персональные данные для формы",
+        null=True,
+    )
     last_login = models.DateTimeField(auto_now_add=True, null=True)
     groups = models.ManyToManyField(
         Group, related_name="web_user_groups", verbose_name=""
@@ -189,3 +196,19 @@ class UserCategories(models.Model):
     class Meta:
         verbose_name = "Выбранная категория по виду помощи"
         verbose_name_plural = "Выбранные категории по видам помощи"
+
+
+class UserDocument(models.Model):
+    user = models.ForeignKey(
+        User, verbose_name="Пользователь", null=False, on_delete=models.CASCADE
+    )
+    assistance_type = models.ForeignKey(
+        AssistanceTypes, verbose_name="Вид помощи", null=False, on_delete=models.CASCADE
+    )
+    document = models.ForeignKey(
+        Document, verbose_name="Документ", null=False, on_delete=models.CASCADE
+    )
+    
+    class Meta:
+        verbose_name = "Пользователь и выбранный документ"
+        verbose_name_plural = "Пользователи и выбранные документы"

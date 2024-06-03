@@ -17,6 +17,5 @@ def source_view(request):
 
 
 def logout_view(request: HttpRequest):
-    request.session.delete()
     logout(request)
     return redirect("main")
