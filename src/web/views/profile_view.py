@@ -21,6 +21,9 @@ from web.models import (
 def profile_view(request):
     return render(request, "web/primary.html")
 
+def default_serializer(obj):
+    if isinstance(obj, date):
+        return obj.isoformat()
 
 def default_serializer(obj):
     if isinstance(obj, date):
