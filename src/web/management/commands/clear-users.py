@@ -9,5 +9,5 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         UserCategories.objects.all().delete()
         PersonalData.objects.all().delete()
-        User.objects.all().delete()
-        print("The user table has been cleared (and related records)!")
+        User.objects.filter(is_superuser=False).delete()
+        print("The user table has been cleared (and related records) (not superusers)!")

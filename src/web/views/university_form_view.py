@@ -17,7 +17,6 @@ def university_aid_view(request: HttpRequest, id=None):
     if id is None:
         return redirect("source")
     personal_data_form = request.user.personal_data
-    print(personal_data_form.address_reg)
     data_initial = {
         "name": personal_data_form.name,
         "middle_name": personal_data_form.middle_name,

@@ -3,8 +3,6 @@ import subprocess
 from subprocess import Popen
 
 from docxtpl import DocxTemplate
-from spire.doc import *
-from spire.doc.common import *
 import convertapi
 
 from django.http import HttpResponse
@@ -118,34 +116,6 @@ class Generator:
         convertapi.convert('pdf', {
             'File': doc_path
         }, from_format = 'docx').save_files(path)
-    
-    def spire_office_convert_to_pdf(self, doc_path, path):
-        document = Document()
-        document.LoadFromFile(doc_path)
-        parameter = ToPdfParameterList()
-        parameter.DisableLink = True
-        parameter.IsEmbeddedAllFonts = True
-        document.SaveToFile(path, parameter)
-        document.Close()
-    
-    def soffice_convert_to_pdf(self, doc_path, path):
-        # print('SOFFICE ?')
-        # SOFFICE = subprocess.check_output(['which', 'soffice']).decode().strip()
-        # print(SOFFICE)
-        subprocess.call(['/usr/bin/soffice',
-                        '--headless',
-                        '--convert-to',
-                        'pdf',
-                        '--outdir',
-                        path,
-                        doc_path])
-        return doc_path
-    
-    def convert_to_pdf(self, input_docx, out_folder):
-        p = Popen(['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
-                out_folder, input_docx])
-        print(['soffice', '--convert-to', 'pdf', input_docx])
-        p.communicate()
     
     def pdf_file_save(self):
         path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.pdf'

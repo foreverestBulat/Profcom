@@ -65,9 +65,9 @@ class UniversityForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        if len(str(cleaned_data["passport_serial"])) != 4:
+        if "passport_serial" in cleaned_data and len(str(cleaned_data["passport_serial"])) != 4:
             self.add_error("passport_serial", "Серия должна состоять из 4 цифр")
-        if len(str(cleaned_data["passport_number"])) != 6:
+        if "passport_number" in cleaned_data and len(str(cleaned_data["passport_number"])) != 6:
             self.add_error("passport_number", "Номер должен состоять из 6 цифр")
         if len(str(cleaned_data["inn"])) != 12:
             self.add_error("inn", "ИНН должен состоять из  12 цифр")
