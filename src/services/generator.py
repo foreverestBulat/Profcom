@@ -3,10 +3,15 @@ import subprocess
 from subprocess import Popen
 
 from docxtpl import DocxTemplate
+from spire.doc import *
+from spire.doc.common import *
+import convertapi
 
 from django.http import HttpResponse
 
 from web.models import AssistanceTypes, PersonalData
+
+from profcom.settings import CONVERTAPI_API_SECRET
 
 class Generator:
     def __init__(self, assistance_type: AssistanceTypes, type_form):
@@ -89,7 +94,6 @@ class Generator:
 
         self.data["disability_and_state_provision"] = disability_and_state_provision
 
-
     def set_categories(self, categories):
         str_categories = ""
         for category in categories:
@@ -108,9 +112,26 @@ class Generator:
 
     def fill_template(self):
         self.doc.render(self.data)
-        
-    def generate_pdf(self, doc_path, path):
+    
+    def convertapi_convert_to_pdf(self, doc_path, path):
+        convertapi.api_secret = CONVERTAPI_API_SECRET
+        convertapi.convert('pdf', {
+            'File': doc_path
+        }, from_format = 'docx').save_files(path)
+    
+    def spire_office_convert_to_pdf(self, doc_path, path):
+        document = Document()
+        document.LoadFromFile(doc_path)
+        parameter = ToPdfParameterList()
+        parameter.DisableLink = True
+        parameter.IsEmbeddedAllFonts = True
+        document.SaveToFile(path, parameter)
+        document.Close()
+    
+    def soffice_convert_to_pdf(self, doc_path, path):
+        # print('SOFFICE ?')
         # SOFFICE = subprocess.check_output(['which', 'soffice']).decode().strip()
+        # print(SOFFICE)
         subprocess.call(['/usr/bin/soffice',
                         '--headless',
                         '--convert-to',
@@ -131,7 +152,7 @@ class Generator:
         readed = None
         with open(path, "rb") as pdf:
             readed = pdf.read()
-        return readed  
+        return readed
     
     def save(self, format):
         if format == "docx":
@@ -143,9 +164,9 @@ class Generator:
             return response
         else:
             doc_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.docx'
-            pdf_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf'
+            pdf_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.pdf'
             self.doc.save(doc_path)
-            self.generate_pdf(doc_path, pdf_path)  
+            self.convertapi_convert_to_pdf(doc_path, pdf_path)
             response = HttpResponse(
                 self.pdf_file_save(),
                 content_type="application/pdf"

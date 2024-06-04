@@ -1,4 +1,5 @@
 import random
+import string
 
 from django.contrib.auth import login
 from django.urls import reverse
@@ -47,22 +48,22 @@ def get_profile(token: str) -> dict:
     return response.json()
 
 
-def get_random_char(ip_str, n):
-    return (''.join(
-        random.choice(ip_str)
-        for i in range(n)
-    ))
+def generate_random_string(min_length=10):
+  characters = string.ascii_letters + string.digits
+  return ''.join(random.choice(characters) for _ in range(random.randint(min_length, 20)))
 
 
 def create_unique_username(id_kfu, name, surname):
-    return f'{id_kfu}_{get_random_char()}'
-    
+    username = f'{id_kfu}_{generate_random_string(15)}_{name}_{surname}'
+    if (User.objects.filter(username=username).exists()):
+        return create_unique_username(id_kfu, name, username)
+    return username
 
 def login_my(request: HttpRequest, profile: dict) -> User:
     user = User.objects.filter(id_kfu=profile["id"]).first()
     if user is None:
         user = User.objects.create(
-            # username=,
+            username=create_unique_username(profile["id"], profile["first_name"], profile["last_name"]),
             id_kfu=profile["id"],
             email=profile["email"],
             name=profile["first_name"],

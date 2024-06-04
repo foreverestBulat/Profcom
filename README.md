@@ -104,7 +104,7 @@ MacOS:
 После установки желательно перезапустить терминал
 - Выполните `yc container registry configure-docker`
 - Скопируйте Regsitry Id и вставьте в поля ниже вместо `registry_id`
-- `docker build -t cr.yandex/{registry_id}/profcom-serverless:latest .`
+- `docker build -t cr.yandex/{registry_id}/profcom-serverless:latest -f deploy/profcom-serverless/Dockerfile .`
 - `docker push cr.yandex/{registry_id}/profcom-serverless:latest`
 - `source "/home/bulat/.bashrc"`
 - Создайте политику удаления

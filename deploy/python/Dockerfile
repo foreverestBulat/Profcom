@@ -32,10 +32,3 @@ RUN python src/manage.py collectstatic --noinput
 EXPOSE 8000
 
 CMD python src/manage.py initial-app && uwsgi deploy/python/uwsgi.ini --static-map /static=/app/static
-
-
-# FROM linuxserver/ffmpeg
-
-# RUN apt-get update && apt-get install -y apt-utils \
-#     && apt-get install -y libreoffice-common && libreoffice-writer 
-# ENV SOFFICE_PATH="/usr/bin/soffice"

@@ -27,9 +27,9 @@ COPY . .
 
 COPY --from=node /app/src/web/static/web/web-app /app/src/web/static/web/web-app
 
-RUN python src/manage.py collectstatic --noinput
-
 ENV PORT 8000
+
+RUN python src/manage.py collectstatic --noinput
 
 CMD python src/manage.py initial-app && \
     uwsgi deploy/profcom-serverless/uwsgi.ini --http-socket :$PORT --static-map /static=/app/static
