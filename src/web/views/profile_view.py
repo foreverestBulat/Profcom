@@ -25,9 +25,13 @@ def default_serializer(obj):
     if isinstance(obj, date):
         return obj.isoformat()
 
+def default_serializer(obj):
+    if isinstance(obj, date):
+        return obj.isoformat()
+
 @method_decorator(authorize_redirect, name="dispatch")
 class PrimaryView(View):
-    template_name = "primary.html"
+    template_name = "primary_vue.html"
 
     def get(self, request: HttpRequest):
         self.request = request

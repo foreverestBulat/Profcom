@@ -1,4 +1,15 @@
-FROM python:3.11
+FROM node:alpine as node
+
+WORKDIR /app/src/web/static-src
+
+COPY src/web/static-src/package.json .
+COPY src/web/static-src/package-lock.json .
+RUN npm ci
+
+COPY src/web/static-src .
+RUN npm run build
+
+FROM python:3.12.3
 
 ENV PYTHONUNBUFFERED 1
 
@@ -14,6 +25,10 @@ RUN poetry install
 
 COPY . .
 
+COPY --from=node /app/src/web/static/web/web-app /app/src/web/static/web/web-app
+
+RUN python src/manage.py collectstatic --noinput
+
 EXPOSE 8000
 
-CMD python src/manage.py initial-app && python src/manage.py runserver 0.0.0.0:8000
+CMD python src/manage.py initial-app && uwsgi deploy/python/uwsgi.ini --static-map /static=/app/static

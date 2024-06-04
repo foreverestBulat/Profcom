@@ -8,7 +8,8 @@
         </button>
         <ul class="dropdown-menu">
             <li v-for="item in categories" :key="item.pk">
-                <a class="dropdown-item" @click="clickHandler(item.pk)">{{ item.fields.short_name }}</a>
+                <a v-if="!isLoading" class="dropdown-item" @click="clickHandler(item.pk)">{{ item.fields.short_name }}</a>
+                <a v-else class="disabled dropdown-item" @click="clickHandler(item.pk)">{{ item.fields.short_name }}</a>
             </li>
         </ul>
     </div>
@@ -16,7 +17,7 @@
 
 <script>
     export default {
-        props: ["categories"],
+        props: ["categories", "isLoading"],
         methods: {
             clickHandler(pk) {
                 this.$emit('add-category', {

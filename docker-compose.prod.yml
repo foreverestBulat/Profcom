@@ -1,27 +1,31 @@
-version: '3'
+version: '3.4'
 
 services:
-  app:
+  profcom.nginx:
+    container_name: profcom.nginx
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    ports:
+      - 80:80
+    volumes:
+      - static:/app/static
+    depends_on:
+      - profcom.web
+
+  profcom.web:
+    container_name: profcom.web
     build: 
       context: .
       dockerfile: deploy/python/Dockerfile
     environment:
-      DB_HOST:
+      - DB_HOST=profcom.database
     ports:
-      - 8000
-    depends_on:
-      - postgres
-  
-  postgres:
-    image: postgres:16-alphine
-    ports:
-      - 5432:5432
-    environment:
-      POSTGRES_DB: project-profcom
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: subuhankulov
+      - 8000:8000
     volumes:
-      - "db:/var/lib/postgresql/data"
+      - static:/app/static
+    restart: always
+
 
 volumes:
-  db:
+  static:

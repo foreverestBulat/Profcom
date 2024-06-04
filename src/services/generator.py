@@ -1,14 +1,15 @@
+import os
+import subprocess
+from subprocess import Popen
+
+from docxtpl import DocxTemplate
+import convertapi
+
 from django.http import HttpResponse
 
-from docx2pdf import convert
-from docxtpl import DocxTemplate
+from web.models import AssistanceTypes, PersonalData
 
-import platform
-import os
-import tempfile
-
-from web.models import AssistanceTypes
-
+from profcom.settings import CONVERTAPI_API_SECRET
 
 class Generator:
     def __init__(self, assistance_type: AssistanceTypes, type_form):
@@ -16,51 +17,52 @@ class Generator:
         self.assistance_type = assistance_type
         if type_form == "university":
             self.doc = DocxTemplate(
-                f"src/services/template_docx/university/newTemplate_2.2.docx"
+                f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/university/newTemplate_2.2.docx"
             )
         else:
             if assistance_type.name == "Материальная помощь":
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_1.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_1.docx"
                 )
             elif assistance_type.name == "Электронный кошелёк (общественный транспорт)":
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_2.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_2.docx"
                 )
             else:
                 self.doc = DocxTemplate(
-                    f"src/services/template_docx/profburo/template_prof_3.docx"
+                    f"{os.path.dirname(os.path.abspath(__file__))}/template_docx/profburo/template_prof_3.docx"
                 )
 
-    def set_data(self, context_personal_data: dict):
-        name = context_personal_data.get("name")
-        surname = context_personal_data.get("surname")
-        middle_name = context_personal_data.get("middle_name")
+    def set_data(self, personal_data: PersonalData):
+        name = personal_data.name
+        surname = personal_data.surname
+        middle_name = personal_data.middle_name
         self.data = {
             "name": name,
             "middle_name": middle_name,
             "surname": surname,
             "full_name": f"{surname} {name} {middle_name}",
-            "group": context_personal_data.get("group_number"),
+            "group": personal_data.group_number,
             "number_mat": self.assistance_type.identifier,
-            "course": context_personal_data.get("cours"),
-            "passport_serial": context_personal_data.get("passport_serial"),
-            "passport_number": context_personal_data.get("passport_number"),
-            "issue_date": context_personal_data.get("issue_date").strftime("%d.%m.%Y"),
-            "issue_by_whom": context_personal_data.get("issue_by_whom"),
-            "snils": context_personal_data.get("snils"),
-            "inn": context_personal_data.get("inn"),
-            "address": context_personal_data.get("address"),
-            "birth_date": context_personal_data.get("birth_date").strftime("%d.%m.%Y"),
+            "course": personal_data.cours,
+            "passport_serial": personal_data.passport_serial,
+            "passport_number": personal_data.passport_number,
+            "issue_date": personal_data.issue_date.strftime("%d.%m.%Y"),
+            "issue_by_whom": personal_data.issue_by_whom,
+            "snils": personal_data.snils,
+            "inn": personal_data.inn,
+            "address_reg": personal_data.address_reg,
+            "address": personal_data.address,
+            "birth_date": personal_data.birth_date.strftime("%d.%m.%Y"),
             "disability": "",
             "state_provision": "",
             "contact_number": self._get_formatted_contact_number(
-                context_personal_data.get("contact_number")
+                personal_data.contact_number
             ),
             "categories": "",
             "documents": "",
             "disability_and_state_provision": "",
-            "study_type": context_personal_data.get("study_type"),
+            "study_type": personal_data.study_type,
         }
         disability_and_state_provision = ""
 
@@ -69,24 +71,20 @@ class Generator:
         elif self.data["study_type"] == "contract":
             self.data["study_type"] = "контракт"
 
-        if context_personal_data.get("disability") == "1":
-            details = context_personal_data.get("details_disability")
-            self.data[
-                "disability"
-            ] = f"Инвалидность 1 группы\nОсобые условия: {details}"
+        if personal_data.disability == "1":
+            details = personal_data.details_disability
+            self.data["disability"] = f"Инвалидность 1 группы\nОсобые условия: {details}"
             disability_and_state_provision += self.data["disability"] + "\n"
-        elif context_personal_data.get("disability") == "2":
-            details = context_personal_data.get("details_disability")
-            self.data[
-                "disability"
-            ] = f"Инвалидность 2 группы\nОсобые условия: {details}"
+        elif personal_data.disability == "2":
+            details = personal_data.details_disability
+            self.data["disability"] = f"Инвалидность 2 группы\nОсобые условия: {details}"
             disability_and_state_provision += self.data["disability"]
 
         if (
-            context_personal_data.get("state_provision") != None
-            and context_personal_data.get("state_provision") != "нет"
+            personal_data.state_provision != None
+            and personal_data.state_provision != "нет"
         ):
-            state_provision = context_personal_data.get("state_provision")
+            state_provision = personal_data.state_provision
             self.data[
                 "state_provision"
             ] = f"Полное государственное обеспечение: {state_provision}"
@@ -112,27 +110,38 @@ class Generator:
 
     def fill_template(self):
         self.doc.render(self.data)
-
-    def save(self, response: HttpResponse, format):
+    
+    def convertapi_convert_to_pdf(self, doc_path, path):
+        convertapi.api_secret = CONVERTAPI_API_SECRET
+        convertapi.convert('pdf', {
+            'File': doc_path
+        }, from_format = 'docx').save_files(path)
+    
+    def pdf_file_save(self):
+        path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.pdf'
+        readed = None
+        with open(path, "rb") as pdf:
+            readed = pdf.read()
+        return readed
+    
+    def save(self, format):
         if format == "docx":
+            response = HttpResponse(
+                content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            )
+            response["Content-Disposition"] = f'inline; filename="document.{format}"'            
             self.doc.save(response)
+            return response
         else:
-            temp_docx = tempfile.TemporaryFile(suffix=".docx", delete=False)
-            temp_pdf = tempfile.TemporaryFile(suffix=".pdf", delete=False)
-            temp_pdf.close()
-            temp_docx.close()
-            self.doc.save(temp_docx.name)
-            print(temp_docx.name)
-            if platform.system() == "Windows":
-                from pythoncom import CoInitialize
-
-                CoInitialize()
-            convert(temp_docx.name, temp_pdf.name)
-            with open(temp_pdf.name, "rb") as pdf_file:
-                pdf_data = pdf_file.read()
-            response.write(pdf_data)
-            os.remove(temp_pdf.name)
-            os.remove(temp_docx.name)
+            doc_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.docx'
+            pdf_path = f'{os.path.dirname(os.path.abspath(__file__))}/template_docx/pdf/intermediate.pdf'
+            self.doc.save(doc_path)
+            self.convertapi_convert_to_pdf(doc_path, pdf_path)
+            response = HttpResponse(
+                self.pdf_file_save(),
+                content_type="application/pdf"
+            )
+            return response
 
     def _get_formatted_contact_number(self, number: str):
         if number[0] == "+":
@@ -142,28 +151,3 @@ class Generator:
         if number[0] == "7":
             return number.replace("7", "+7", 1)
         return f"+7{number}"
-
-    # fields_grant = [
-    #     'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address',
-    #     'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils',
-    #     'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
-    # ]
-
-    # fields_university = [
-    #     'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial',
-    #     'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-    #     'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
-    # ]
-
-
-#     fields_grant = [
-#         'surname', 'name', 'middle_name', 'study_type', 'address', 'course', 'address',
-#         'passport_number', 'passport_serial', 'issue_by_whom', 'issue_date', 'snils',
-#         'birth_date', 'contact_number', 'documents', 'dop_documents', 'names_categories'
-#     ]
-
-#     fields_university = [
-#         'number_mat', 'course', 'group', 'full_name', 'address', 'passport_number', 'passport_serial',
-#         'issue_by_whom', 'issue_date', 'snils', 'birth_date', 'contact_number',
-#         'documents', 'dop_documents', 'names_categories', 'inn', 'state_provision'
-#     ]

@@ -4,12 +4,12 @@
 
 <template>
     <div class="d-flex justify-content-around">
-        <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
-            <button type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
+        <form :action="getUrl()" method="export" @submit="isAllowed($event)">
+            <button :disabled="isLoading" type="submit" name="export" value="DOCX" class="btn btn-primary btn-lg m-4">Скачать WORD</button>
         </form>
 
-        <form action="/generator_form/export/" method="export" @submit="isAllowed($event)">
-            <button type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
+        <form :action="getUrl()" method="export" @submit="isAllowed($event)">
+            <button :disabled="isLoading" type="submit" name="export" value="PDF" class="btn btn-primary btn-lg m-4">Скачать PDF</button>
         </form>
     </div>
     
@@ -18,7 +18,7 @@
 
 <script>
     export default {
-        props: ['selectedCategories', 'selectedDocuments', 'selectedDocumentsWithHandler', 'selectDocumentsCategories'],
+        props: [ 'idType', 'selectedCategories', 'selectedDocuments', 'selectDocumentsCategories', 'selectedDocumentsWithHandler', 'isLoading'],
         data () {
             return {
                 errors: []
@@ -32,14 +32,16 @@
                         items.push(item);
                     }
                 })
-                
                 if (this.selectedCategories.length > 0 && (this.selectedDocuments.length > 0 || this.selectedDocumentsWithHandler.length > 0) && items.length == 0) {
                     errors = [];
                 } else {
                     event.preventDefault();
                     this.errors.push('Добавьте хотя бы одну категорию или выберите документ');
                 }
-                console.log(123);
+
+            },
+            getUrl(){
+                return `/generator_form/export/${this.idType}`
             }
         }
     }

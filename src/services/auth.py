@@ -1,36 +1,13 @@
+import random
+import string
+
 from django.contrib.auth import login
 from django.urls import reverse
 from django.http import HttpRequest
-
 import requests
 
 from profcom.settings import UNIENV_HOST, UNIENV_CLIENT_ID, UNIENV_CLIENT_SECRET
 from web.models import User, PersonalData
-
-
-def login_with_unienv_user_profile(request: HttpRequest, unienv_user_profile: dict):
-    email = unienv_user_profile["email"]
-    id_kfu = unienv_user_profile["id"]
-    name = unienv_user_profile["first_name"]
-    last_name = unienv_user_profile["last_name"]
-    middle_name = unienv_user_profile["middle_name"]
-    cours = unienv_user_profile["course_number"]
-    group_number = unienv_user_profile["student_group"]["title"]
-    personalData, _ = PersonalData.objects.get_or_create(
-        name=name,
-        middle_name=middle_name,
-        surname=last_name,
-        cours=cours,
-        group_number=group_number,
-    )
-    user, _ = User.objects.get_or_create(
-        email=email,
-        id_kfu=id_kfu,
-        name=name,
-        last_name=last_name,
-        personal_data=personalData,
-    )
-    login(request, user)
 
 
 def _get_redirect_uri(request):
@@ -71,11 +48,22 @@ def get_profile(token: str) -> dict:
     return response.json()
 
 
+def generate_random_string(min_length=10):
+  characters = string.ascii_letters + string.digits
+  return ''.join(random.choice(characters) for _ in range(random.randint(min_length, 20)))
+
+
+def create_unique_username(id_kfu, name, surname):
+    username = f'{id_kfu}_{generate_random_string(15)}_{name}_{surname}'
+    if (User.objects.filter(username=username).exists()):
+        return create_unique_username(id_kfu, name, username)
+    return username
+
 def login_my(request: HttpRequest, profile: dict) -> User:
     user = User.objects.filter(id_kfu=profile["id"]).first()
     if user is None:
         user = User.objects.create(
-            username=request.session.session_key,
+            username=create_unique_username(profile["id"], profile["first_name"], profile["last_name"]),
             id_kfu=profile["id"],
             email=profile["email"],
             name=profile["first_name"],
@@ -87,6 +75,13 @@ def login_my(request: HttpRequest, profile: dict) -> User:
                 group_number=profile["student_group"]["title"],
                 cours=profile["course_number"],
             ),
+            personal_data_for_form=PersonalData.objects.create(
+                name=profile["first_name"],
+                surname=profile["last_name"],
+                middle_name=profile["middle_name"],
+                group_number=profile["student_group"]["title"],
+                cours=profile["course_number"],
+            )
         )
 
     login(request, user)

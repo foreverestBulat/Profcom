@@ -1,7 +1,3 @@
-<script setup>
-
-</script>
-
 <template>
   <table class="table table-hover table-bordered mt-5">
       <tbody class="table-group-divider" style="border-top-color:#0069d9">
@@ -44,7 +40,3 @@
       }
     };
 </script>
-
-<style scoped>
-
-</style>

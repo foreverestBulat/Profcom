@@ -10,6 +10,7 @@
     
     {% csrf_token %}
     <script>
+        const idType = {{ id_type | safe }};
         const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         const categories = {{ categories_json | safe }};
         const savingCategories = {{ saving_categories | safe }};
